@@ -18,6 +18,8 @@
  *
  *   Fahrkarte      ab dem Stopp der Rest der Strecke mit Terminvorschlag in
  *                  zeitlicher Folge (Phase 4), zum Drucken.
+ *   Phase 5        Zeitplan bis zum Ende der Amtszeit, Kalenderdatei (.ics),
+ *                  Beschlussvorlagen nach § 37 Abs. 6 als ZIP (Server).
  *   Teilen-Link    Antworten, Ort und Terminwahl stehen im Link hinter #bil=.
  *                  Der Teil hinter # geht nie an den Server.
  *
@@ -295,6 +297,115 @@
 		return zeilen;
 	};
 
+	/* ---------- Phase 5: Kalender und Zeitplan ---------- */
+
+	function tagNach( iso ) {
+		var p = iso.split( '-' );
+		var t = new Date( Date.UTC( +p[ 0 ], +p[ 1 ] - 1, +p[ 2 ] + 1 ) );
+		return t.toISOString().slice( 0, 10 );
+	}
+
+	function icsText( t ) {
+		return String( t || '' ).replace( /\\/g, '\\\\' ).replace( /;/g, '\\;' ).replace( /,/g, '\\,' ).replace( /\r?\n/g, '\\n' );
+	}
+
+	/** Zeilen auf 75 Zeichen falten (RFC 5545) – grob nach Zeichen, reicht für Kalender-Apps. */
+	function falten( zeile ) {
+		var out = [];
+		while ( zeile.length > 74 ) {
+			out.push( zeile.slice( 0, 74 ) );
+			zeile = ' ' + zeile.slice( 74 );
+		}
+		out.push( zeile );
+		return out.join( '\r\n' );
+	}
+
+	/**
+	 * Kalenderdatei (.ics) für die gewählten Termine der Fahrkarte: ganztägige
+	 * Einträge von Beginn bis Ende, mit Ort und Link zum Termin.
+	 *
+	 * @param stempel UTC-Zeitstempel JJJJMMTTTHHMMSSZ (für DTSTAMP)
+	 */
+	Weg.ics = function ( zeilen, linie, stempel ) {
+		var l = [ 'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//IG Metall Bildung//Bildungsfahrplan//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH' ];
+		zeilen.forEach( function ( z ) {
+			if ( ! z.wahl ) {
+				return;
+			}
+			var t = z.wahl;
+			l.push( 'BEGIN:VEVENT' );
+			l.push( 'UID:fahrplan-' + t.id + '@bildungsprogramm' );
+			l.push( 'DTSTAMP:' + stempel );
+			l.push( 'DTSTART;VALUE=DATE:' + t.s.replace( /-/g, '' ) );
+			l.push( 'DTEND;VALUE=DATE:' + tagNach( t.e || t.s ).replace( /-/g, '' ) );
+			l.push( falten( 'SUMMARY:' + icsText( z.name ) ) );
+			if ( t.o ) {
+				l.push( falten( 'LOCATION:' + icsText( t.o ) ) );
+			}
+			l.push( falten( 'DESCRIPTION:' + icsText( 'Bildungsfahrplan ' + ( linie || '' ) + ( t.u ? ' – ' + t.u : '' ) ) ) );
+			if ( t.u ) {
+				l.push( falten( 'URL:' + t.u ) );
+			}
+			l.push( 'END:VEVENT' );
+		} );
+		l.push( 'END:VCALENDAR' );
+		return l.join( '\r\n' ) + '\r\n';
+	};
+
+	/**
+	 * Zeitplan der Amtszeit: gewählte Termine nach Halbjahr.
+	 *
+	 * @return { halbjahre: [ { titel, eintraege: [ { name, s, e, o } ] } ], ohne: [namen], spaeter: [namen], frei: n }
+	 *   ohne    Haltestellen ohne gewählten Termin
+	 *   spaeter Termine nach dem Ende der Amtszeit
+	 *   frei    Halbjahre der Amtszeit ohne Seminar (ab dem aktuellen)
+	 */
+	Weg.zeitplan = function ( zeilen, heute, ende ) {
+		var hj = {};
+		var ohne = [];
+		var spaeter = [];
+		zeilen.forEach( function ( z ) {
+			if ( ! z.wahl ) {
+				ohne.push( z.name );
+				return;
+			}
+			if ( ende && z.wahl.s > ende ) {
+				spaeter.push( z.name );
+			}
+			var j = z.wahl.s.slice( 0, 4 );
+			var h = +z.wahl.s.slice( 5, 7 ) <= 6 ? 1 : 2;
+			var k = j + '-' + h;
+			if ( ! hj[ k ] ) {
+				hj[ k ] = { schluessel: k, titel: h + '. Halbjahr ' + j, eintraege: [] };
+			}
+			hj[ k ].eintraege.push( { name: z.name, s: z.wahl.s, e: z.wahl.e, o: z.wahl.o } );
+		} );
+		var liste = Object.keys( hj ).sort().map( function ( k ) {
+			hj[ k ].eintraege.sort( function ( a, b ) {
+				return a.s < b.s ? -1 : ( a.s > b.s ? 1 : 0 );
+			} );
+			return hj[ k ];
+		} );
+		var frei = 0;
+		if ( ende && heute ) {
+			var j = +heute.slice( 0, 4 );
+			var h = +heute.slice( 5, 7 ) <= 6 ? 1 : 2;
+			var ej = +ende.slice( 0, 4 );
+			var eh = +ende.slice( 5, 7 ) <= 6 ? 1 : 2;
+			while ( j < ej || ( j === ej && h <= eh ) ) {
+				if ( ! hj[ j + '-' + h ] ) {
+					frei++;
+				}
+				h++;
+				if ( h > 2 ) {
+					h = 1;
+					j++;
+				}
+			}
+		}
+		return { halbjahre: liste, ohne: ohne, spaeter: spaeter, frei: frei };
+	};
+
 	/** Zustand für den Teilen-Link. Enthält nur Antworten und Terminwahl – nichts Persönliches. */
 	Weg.kodieren = function ( z ) {
 		var o = { v: 1, m: z.modus === 'neu' ? 'n' : 'v', a: z.antworten || [] };
@@ -541,9 +652,14 @@
 			}
 
 			var liste = el( 'ol', 'bil-fahrkarte__liste' );
+			var zeitplanEl = el( 'div', 'bil-zeitplan' );
+			var aktionenEl = el( 'div', 'bil-fahrkarte__aktionen' );
 			function zeichnen() {
 				liste.innerHTML = '';
-				Weg.fahrkarte( d, ids, ort(), gewaehlt, d.heute ).forEach( function ( z ) {
+				var zeilen = Weg.fahrkarte( d, ids, ort(), gewaehlt, d.heute );
+				zeitplanZeichnen( zeitplanEl, zeilen );
+				aktionenZeichnen( aktionenEl, zeilen );
+				zeilen.forEach( function ( z ) {
 					var li = el( 'li', 'bil-fk' );
 					if ( z.stufe ) {
 						li.appendChild( el( 'span', 'bil-stufe', String( z.stufe ) ) );
@@ -582,9 +698,86 @@
 			}
 			zeichnen();
 			karte.appendChild( liste );
+			karte.appendChild( zeitplanEl );
+			karte.appendChild( aktionenEl );
 			karte.appendChild( el( 'p', 'bil-fahrkarte__fuss', 'Termine in zeitlicher Folge vorgeschlagen: Ein Seminar beginnt erst nach dem Ende der Seminare, auf denen es aufbaut. Freistellung und Anmeldung bitte mit deinem Gremium und dem Arbeitgeber abstimmen.' ) );
 			karte.zeichnen = zeichnen;
 			return karte;
+		}
+
+		/* ---------- Zeitplan der Amtszeit (Phase 5) ---------- */
+
+		function zeitplanZeichnen( ziel, zeilen ) {
+			ziel.innerHTML = '';
+			if ( ! d.amtszeit_ende ) {
+				ziel.hidden = true;
+				return;
+			}
+			ziel.hidden = false;
+			var zp = Weg.zeitplan( zeilen, d.heute, d.amtszeit_ende );
+			ziel.appendChild( el( 'p', 'bil-zeitplan__titel', 'Zeitplan bis zum Ende der Amtszeit (' + datum( d.amtszeit_ende, true ) + ')' ) );
+			if ( ! zp.halbjahre.length ) {
+				ziel.appendChild( el( 'p', 'bil-zeitplan__info', 'Noch kein Termin gewählt.' ) );
+				return;
+			}
+			var tl = el( 'ol', 'bil-zeitplan__liste' );
+			zp.halbjahre.forEach( function ( hj ) {
+				var li = el( 'li', 'bil-zeitplan__hj' );
+				li.appendChild( el( 'span', 'bil-zeitplan__hjtitel', hj.titel ) );
+				var ul = el( 'ul' );
+				hj.eintraege.forEach( function ( e ) {
+					ul.appendChild( el( 'li', '', zeitraum( e ) + ' · ' + e.name + ( e.o ? ' (' + e.o + ')' : '' ) ) );
+				} );
+				li.appendChild( ul );
+				tl.appendChild( li );
+			} );
+			ziel.appendChild( tl );
+			var info = [];
+			if ( zp.frei ) {
+				info.push( zp.frei + ( zp.frei === 1 ? ' Halbjahr' : ' Halbjahre' ) + ' der Amtszeit noch ohne Seminar – Raum für dein Themenfeld und „Aktuell und vernetzt“.' );
+			}
+			if ( zp.spaeter.length ) {
+				info.push( 'Nach dem Ende der Amtszeit: ' + zp.spaeter.join( ', ' ) + '.' );
+			}
+			if ( zp.ohne.length ) {
+				info.push( 'Noch ohne Termin: ' + zp.ohne.join( ', ' ) + '.' );
+			}
+			info.forEach( function ( t ) {
+				ziel.appendChild( el( 'p', 'bil-zeitplan__info', t ) );
+			} );
+		}
+
+		/* ---------- Kalender und Beschlussvorlagen (Phase 5) ---------- */
+
+		function aktionenZeichnen( ziel, zeilen ) {
+			ziel.innerHTML = '';
+			var gewaehlteIds = zeilen.filter( function ( z ) {
+				return !! z.wahl;
+			} ).map( function ( z ) {
+				return z.wahl.id;
+			} );
+			if ( ! gewaehlteIds.length ) {
+				return;
+			}
+			ziel.appendChild( knopf( 'bil-link', 'In den Kalender (.ics)', function () {
+				var stempel = new Date().toISOString().replace( /[-:]/g, '' ).replace( /\.\d+/, '' );
+				var blob = new Blob( [ Weg.ics( zeilen, d.linie, stempel ) ], { type: 'text/calendar;charset=utf-8' } );
+				var a = el( 'a' );
+				a.href = URL.createObjectURL( blob );
+				a.download = 'Bildungsfahrplan.ics';
+				document.body.appendChild( a );
+				a.click();
+				setTimeout( function () {
+					URL.revokeObjectURL( a.href );
+					a.remove();
+				}, 1000 );
+			} ) );
+			if ( d.beschluss ) {
+				var b = el( 'a', 'bil-link', 'Beschlussvorlagen § 37 Abs. 6 (Word)' );
+				b.href = d.beschluss + gewaehlteIds.slice( 0, 20 ).join( '-' );
+				b.setAttribute( 'rel', 'nofollow' );
+				ziel.appendChild( b );
+			}
 		}
 
 		/* ---------- Ergebnis ---------- */

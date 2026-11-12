@@ -107,6 +107,7 @@ class BI_Fahrplan {
 			return; // Quelle: Modul bleibt stumm
 		}
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ) );
+		add_action( 'template_redirect', array( __CLASS__, 'handle_beschluss' ) );
 		add_action( 'init', array( __CLASS__, 'register' ) );
 		add_action( 'add_meta_boxes', array( __CLASS__, 'add_meta_boxes' ) );
 		add_action( 'save_post_' . self::CPT, array( __CLASS__, 'save' ), 10, 2 );
@@ -1126,6 +1127,10 @@ class BI_Fahrplan {
 		$a = shortcode_atts( array(
 			'linie'    => '',
 			'termine'  => 4,
+			// Ende der Amtszeit für den Zeitplan der Fahrkarte:
+			// „betriebsrat" = nächste regelmäßige BR-Wahl (alle vier Jahre, 2026, 2030 …),
+			// ein Datum JJJJ-MM-TT, oder „aus".
+			'amtszeit' => 'betriebsrat',
 		), $atts, 'bi_fahrplan' );
 
 		$linie = self::linie_zu( sanitize_key( $a['linie'] ) );
@@ -1139,11 +1144,108 @@ class BI_Fahrplan {
 		wp_enqueue_style( 'bi-fahrplan' );
 		wp_enqueue_script( 'bi-fahrplan' );
 
-		return self::render_linie( $linie, max( 1, (int) $a['termine'] ) );
+		return self::render_linie( $linie, max( 1, (int) $a['termine'] ), self::amtszeit_ende( $a['amtszeit'], current_time( 'Y-m-d' ) ) );
+	}
+
+	/**
+	 * Ende der Amtszeit für den Zeitplan.
+	 *
+	 * Regelmäßige Betriebsratswahlen finden alle vier Jahre vom 1. März bis
+	 * 31. Mai statt (§ 13 BetrVG): 2022, 2026, 2030 … Die Amtszeit endet
+	 * spätestens am 31. Mai des nächsten Wahljahres.
+	 *
+	 * Gezählt wird ab dem Jahr NACH dem laufenden: Wer im Wahljahr plant – auch
+	 * im März, mitten in der Wahlzeit –, ist neu gewählt oder wird es gerade,
+	 * und seine Amtszeit reicht bis zur übernächsten Wahl.
+	 *
+	 * @return string Y-m-d oder '' (kein Zeitplan)
+	 */
+	public static function amtszeit_ende( $wert, $heute ) {
+		$wert = trim( (string) $wert );
+		if ( '' === $wert || 'aus' === $wert ) {
+			return '';
+		}
+		if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $wert ) ) {
+			return $wert;
+		}
+		$jahr = (int) substr( $heute, 0, 4 ) + 1;
+		while ( 2 !== $jahr % 4 ) {
+			$jahr++;
+		}
+		return $jahr . '-05-31';
+	}
+
+	/**
+	 * Beschlussvorlagen (§ 37 Abs. 6 BetrVG) für die Termine einer Fahrkarte als
+	 * ZIP – je Seminar ein Word-Schreiben aus BI_Beschluss, Wortlaut unverändert.
+	 * Ohne Personendaten: Name, Betrieb und Sitzungsdatum bleiben Punktelinien.
+	 *
+	 *   ?bi_fahrplan_beschluss=123-456-789
+	 *
+	 * Öffentlich und ohne Nonce, weil nur öffentliche Seminardaten eingesetzt
+	 * werden und ganze Seiten im Cache liegen können. Zugelassen sind höchstens
+	 * 20 veröffentlichte, sichtbare Seminare.
+	 */
+	public static function handle_beschluss() {
+		if ( ! isset( $_GET['bi_fahrplan_beschluss'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			return;
+		}
+		$ids = self::beschluss_ids( wp_unslash( $_GET['bi_fahrplan_beschluss'] ) ); // phpcs:ignore
+		if ( ! $ids || ! class_exists( 'BI_Beschluss' ) || ! BI_Beschluss::available() ) {
+			status_header( 404 );
+			wp_die( 'Für diese Auswahl gibt es keine Beschlussvorlage.', 'Bildungsfahrplan', array( 'response' => 404 ) );
+		}
+		$zip_datei = wp_tempnam( 'bi-fahrplan-beschluss' );
+		$zip       = new ZipArchive();
+		if ( true !== $zip->open( $zip_datei, ZipArchive::CREATE | ZipArchive::OVERWRITE ) ) {
+			wp_die( 'Die Datei konnte nicht erzeugt werden.' );
+		}
+		$n = 0;
+		foreach ( $ids as $i => $id ) {
+			$bytes = BI_Beschluss::bytes( $id );
+			if ( '' !== $bytes ) {
+				$zip->addFromString( sprintf( '%02d_%s', $i + 1, BI_Beschluss::filename( $id ) ), $bytes );
+				$n++;
+			}
+		}
+		$zip->close();
+		if ( ! $n ) {
+			@unlink( $zip_datei ); // phpcs:ignore
+			wp_die( 'Die Datei konnte nicht erzeugt werden.' );
+		}
+		nocache_headers();
+		header( 'Content-Type: application/zip' );
+		header( 'Content-Disposition: attachment; filename="Beschlussvorlagen_Bildungsfahrplan.zip"' );
+		header( 'Content-Length: ' . filesize( $zip_datei ) );
+		readfile( $zip_datei ); // phpcs:ignore
+		@unlink( $zip_datei ); // phpcs:ignore
+		exit;
+	}
+
+	/** IDs aus „123-456" prüfen: nur veröffentlichte, sichtbare Seminare, höchstens 20. */
+	public static function beschluss_ids( $roh ) {
+		$out = array();
+		foreach ( preg_split( '/[^0-9]+/', (string) $roh ) as $teil ) {
+			$id = (int) $teil;
+			if ( $id <= 0 || in_array( $id, $out, true ) ) {
+				continue;
+			}
+			if ( function_exists( 'bi_is_seminar_post' ) && ! bi_is_seminar_post( $id ) ) {
+				continue;
+			}
+			if ( 'publish' !== get_post_status( $id ) || ! BI_CPT::is_visible( $id ) ) {
+				continue;
+			}
+			$out[] = $id;
+			if ( count( $out ) >= 20 ) {
+				break;
+			}
+		}
+		return $out;
 	}
 
 	/** Ganze Linienansicht. Öffentlich für Vorschau und Tests. */
-	public static function render_linie( $linie, $sichtbar = 4 ) {
+	public static function render_linie( $linie, $sichtbar = 4, $amtszeit_ende = '' ) {
 		$hs = self::haltestellen( $linie->ID );
 		if ( ! $hs ) {
 			return '';
@@ -1231,6 +1333,10 @@ class BI_Fahrplan {
 		$daten          = self::einschaetzung_daten( $hs, $g, $sp_map, $fk );
 		$daten['linie'] = get_the_title( $linie );
 		$daten['heute'] = current_time( 'Y-m-d' );
+		$daten['amtszeit_ende'] = $amtszeit_ende;
+		$daten['beschluss']     = ( class_exists( 'BI_Beschluss' ) && BI_Beschluss::available() )
+			? add_query_arg( 'bi_fahrplan_beschluss', '', home_url( '/' ) )
+			: '';
 		$panel = $daten['haupt']
 			? self::einschaetzung_panel( (int) $linie->ID )
 				. '<script type="application/json" data-bil-daten>' . wp_json_encode( $daten, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ) . '</script>'

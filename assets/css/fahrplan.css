@@ -365,6 +365,20 @@
 .bil-knopf--rand { background: #fff; border: 2px solid var(--bil-farbe); color: var(--bil-farbe); font-weight: 700; padding: 8px 16px; }
 .bil-knopf--rand:hover { background: var(--bi-rot-tint); }
 
+/* Zeitplan und Aktionen (Phase 5) */
+.bil-zeitplan { margin: 6px 16px 0; padding: 12px 0 0; border-top: 2px solid var(--bi-anthrazit); }
+.bil-zeitplan[hidden] { display: none; }
+.bil-zeitplan__titel { margin: 0 0 8px; font-family: var(--bi-head); font-weight: 900; text-transform: uppercase; font-size: 14px; letter-spacing: .03em; }
+.bil-zeitplan__liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat( auto-fill, minmax( 220px, 1fr ) ); gap: 10px; }
+.bil-zeitplan__hj { border-left: 4px solid var(--bil-farbe); padding: 2px 0 2px 10px; }
+.bil-zeitplan__hjtitel { display: block; font-weight: 700; font-size: 13px; color: var(--bi-grau); text-transform: uppercase; letter-spacing: .04em; }
+.bil-zeitplan__hj ul { margin: 4px 0 0; padding: 0; list-style: none; font-size: 14px; }
+.bil-zeitplan__hj li { margin: 2px 0; }
+.bil-zeitplan__info { margin: 8px 0 0; font-size: 13px; color: var(--bi-grau); }
+.bil-fahrkarte__aktionen { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 10px 16px 0; }
+.bil-fahrkarte__aktionen a.bil-link { text-decoration: none; }
+.bil-fahrkarte__aktionen a.bil-link:hover { text-decoration: underline; }
+
 /* Druck: nur die Fahrkarte (fahrplan.js setzt body.bil-druck vor window.print) */
 @media print {
 	body.bil-druck * { visibility: hidden !important; }
@@ -380,7 +394,8 @@
 		print-color-adjust: exact;
 	}
 	.bil-fahrkarte .bil-fk__wahl,
-	.bil-fahrkarte .bil-fk__link { display: none !important; }
+	.bil-fahrkarte .bil-fk__link,
+	.bil-fahrkarte .bil-fahrkarte__aktionen { display: none !important; }
 	.bil-fahrkarte .bil-fk__gewaehlt { display: inline !important; font-size: 14px; }
 	.bil-fk { break-inside: avoid; }
 }
