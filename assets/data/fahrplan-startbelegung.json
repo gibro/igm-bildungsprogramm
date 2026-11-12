@@ -1,0 +1,4292 @@
+{
+ "version": 1,
+ "stand": "2026-11-12",
+ "quelle": "Pruefliste-Bildungsfahrplan-BR-Linie.xlsx (fachlich bestätigt)",
+ "linien": [
+  {
+   "schluessel": "betriebsrat",
+   "titel": "Betriebsrat",
+   "farbe": "#C4161C",
+   "zielgruppe": "Neu gewählte Betriebsratsmitglieder",
+   "haltestellen": [
+    {
+     "id": "H01",
+     "name": "BR Einstieg (regional)",
+     "abschnitt": "Grundlagen",
+     "stufe": 1,
+     "art": "pflicht",
+     "titel": [
+      "Einführung in die Betriebsratsarbeit (BR I)"
+     ],
+     "nach": [],
+     "hinweis": "",
+     "besucht": "Hast du das Seminar »Einstieg für Betriebsrät*innen (BR Einstieg)« oder »Einführung in die Betriebsratsarbeit (BR I)« schon besucht?",
+     "fragen": {
+      "einstieg": "",
+      "praxis": []
+     }
+    },
+    {
+     "id": "H17",
+     "name": "AuG I – Arbeits- und Gesundheitsschutz I (regional)",
+     "abschnitt": "Grundlagen",
+     "stufe": 1,
+     "art": "regional",
+     "titel": [],
+     "nach": [],
+     "hinweis": "",
+     "besucht": "Hast du das regionale Seminar »Arbeits- und Gesundheitsschutz I« schon besucht?",
+     "fragen": {
+      "einstieg": "",
+      "praxis": []
+     }
+    },
+    {
+     "id": "H18",
+     "name": "Entgelt I (regional)",
+     "abschnitt": "Grundlagen",
+     "stufe": 1,
+     "art": "regional",
+     "titel": [],
+     "nach": [],
+     "hinweis": "",
+     "besucht": "Hast du das regionale Seminar »Entgelt I« schon besucht?",
+     "fragen": {
+      "einstieg": "",
+      "praxis": []
+     }
+    },
+    {
+     "id": "H02",
+     "name": "BR kompakt: Mitbestimmung und Betriebsratshandeln",
+     "abschnitt": "Grundlagen",
+     "stufe": 2,
+     "art": "grundlage",
+     "titel": [
+      "Mitbestimmung und Betriebsratshandeln",
+      "BR kompakt 1: Mitbestimmung und Betriebsratshandeln"
+     ],
+     "nach": [
+      {
+       "id": "H01",
+       "formal": true
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Der Arbeitgeber will eine Videoüberwachung in der Halle einführen und sagt, der Betriebsrat werde „informiert“. Wüsstest du, ob ihr hier nur informiert werdet oder mitbestimmt?",
+      "praxis": [
+       {
+        "frage": "Könntest du für ein Vorhaben im Betrieb einordnen, ob der Betriebsrat ein Informations-, Mitwirkungs- oder Mitbestimmungsrecht hat?",
+        "bezug": "Systematik der Beteiligungsrechte"
+       },
+       {
+        "frage": "Der Arbeitgeber setzt eine mitbestimmungspflichtige Maßnahme einfach um. Weißt du, welche Schritte bis zum Arbeitsgericht oder zur Einigungsstelle möglich sind?",
+        "bezug": "Beschlussverfahren, Einigungsstelle"
+       },
+       {
+        "frage": "Eine Betriebsvereinbarung soll Pausen regeln, die schon im Tarifvertrag stehen. Weißt du, was dabei gilt?",
+        "bezug": "Tarifvorrang, Tarifsperre"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H03",
+     "name": "BR kompakt: Personelle Maßnahmen",
+     "abschnitt": "Grundlagen",
+     "stufe": 2,
+     "art": "grundlage",
+     "titel": [
+      "Personelle Maßnahmen und Betriebsratshandeln",
+      "BR kompakt 2: Personelle Maßnahmen und Betriebsratshandeln"
+     ],
+     "nach": [
+      {
+       "id": "H01",
+       "formal": true
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Auf deinem Tisch liegt ein Antrag auf Zustimmung zur Versetzung einer Kollegin, Frist eine Woche. Wüsstest du, was jetzt zu prüfen und zu tun ist?",
+      "praxis": [
+       {
+        "frage": "Könntest du bei einer Einstellung, Versetzung oder Kündigung sagen, welche Rechte der Betriebsrat jeweils hat?",
+        "bezug": "Einstellung, Versetzung, Abmahnung, Kündigung"
+       },
+       {
+        "frage": "Ein befristet Beschäftigter fragt, ob seine Verlängerung rechtens ist. Wüsstest du, wo du das nachschlägst?",
+        "bezug": "Rechtsquellen, Informationen beschaffen"
+       },
+       {
+        "frage": "Eine Kollegin hat eine Abmahnung bekommen und kommt zu dir. Könntest du das Gespräch so vorbereiten, dass sie weiß, was sie tun kann?",
+        "bezug": "Beratungsgespräch aufbereiten"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H04",
+     "name": "BR kompakt: Tarifverträge anwenden (auch in einfacher Sprache)",
+     "abschnitt": "Grundlagen",
+     "stufe": 2,
+     "art": "grundlage",
+     "titel": [
+      "Mitreden bei Tarif - Einfache Wege zur Mitbestimmung",
+      "Tarifverträge erfolgreich anwenden und umsetzen",
+      "BR kompakt 3: Tarifverträge erfolgreich anwenden und umsetzen"
+     ],
+     "nach": [
+      {
+       "id": "H01",
+       "formal": true
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Ein Kollege sagt: „Bei uns gilt der Tarifvertrag sowieso nicht.“ Wüsstest du, wie du das für deinen Betrieb klärst?",
+      "praxis": [
+       {
+        "frage": "Weißt du, für wen in deinem Betrieb der Tarifvertrag gilt und was das Tarifvertragsgesetz dazu sagt?",
+        "bezug": "Wirkung von Tarifverträgen"
+       },
+       {
+        "frage": "Der Arbeitgeber schlägt eine Betriebsvereinbarung zu Zuschlägen vor, die der Tarifvertrag regelt. Weißt du, ob das geht?",
+        "bezug": "Tarifvorbehalt und Tarifvorrang"
+       },
+       {
+        "frage": "Könntest du im Betrieb prüfen, ob eine tarifliche Regelung (zum Beispiel Eingruppierung oder Zuschläge) richtig umgesetzt wird?",
+        "bezug": "Umsetzung von Tarifverträgen"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H05",
+     "name": "BR kompakt: Arbeitszeit",
+     "abschnitt": "Grundlagen",
+     "stufe": 2,
+     "art": "grundlage",
+     "titel": [
+      "Arbeitszeit - Gestaltungsmöglichkeiten des Betriebsrats",
+      "BR kompakt 4: Arbeitszeit und Gestaltungsmöglichkeiten des Betriebsrats"
+     ],
+     "nach": [
+      {
+       "id": "H01",
+       "formal": true
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "In der Fertigung sollen kurzfristig Samstagsschichten angeordnet werden. Wüsstest du, welche Rechte der Betriebsrat dabei hat?",
+      "praxis": [
+       {
+        "frage": "Könntest du benennen, was Arbeitszeitgesetz, Tarifvertrag und Betriebsverfassungsgesetz jeweils zur Arbeitszeit regeln?",
+        "bezug": "rechtlicher Rahmen"
+       },
+       {
+        "frage": "Im Büro verfallen regelmäßig Überstunden auf dem Gleitzeitkonto. Wüsstest du, wie der Betriebsrat dagegen vorgehen kann?",
+        "bezug": "Zeiterfassung, Verfall von Arbeitszeit"
+       },
+       {
+        "frage": "Könntest du eine Befragung organisieren, mit der die Beschäftigten ihre Wünsche zur Arbeitszeit einbringen?",
+        "bezug": "Beteiligung der Beschäftigten"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H06",
+     "name": "BR kompakt: Arbeitsbedingungen gestalten",
+     "abschnitt": "Grundlagen",
+     "stufe": 2,
+     "art": "grundlage",
+     "titel": [
+      "Arbeitsbedingungen gestalten",
+      "BR kompakt 5: Arbeitsbedingungen gestalten"
+     ],
+     "nach": [
+      {
+       "id": "H01",
+       "formal": true
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "An mehreren Arbeitsplätzen klagen Kolleg*innen über Zeitdruck, Belastung und fehlende Weiterbildung. Wüsstest du, wie der Betriebsrat die Arbeitsbedingungen mitgestalten kann?",
+      "praxis": [
+       {
+        "frage": "Weißt du, welche Regeln aus BetrVG, Arbeitsschutzgesetz, Arbeitszeitgesetz und Tarifvertrag für die Gestaltung der Arbeitsbedingungen gelten?",
+        "bezug": "gesetzliche und tarifliche Grundlagen"
+       },
+       {
+        "frage": "Durch neue Software ändert sich die Arbeit in deiner Abteilung. Könntest du Qualifizierung und Gesundheitsschutz als Hebel nutzen?",
+        "bezug": "Arbeits- und Gesundheitsschutz sowie Qualifizierung als Handlungsoptionen"
+       },
+       {
+        "frage": "Könntest du mit dem Gremium analysieren, wie ihr bisher mit Belastungen umgegangen seid, und neue Lösungswege entwickeln?",
+        "bezug": "Handlungsstrategien der Gremien analysieren"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H07",
+     "name": "BR kompakt: Betriebsänderung, Interessenausgleich, Sozialplan",
+     "abschnitt": "Grundlagen",
+     "stufe": 2,
+     "art": "grundlage",
+     "titel": [
+      "Betriebsänderung, Interessenausgleich und Sozialplan",
+      "BR kompakt 6: Betriebsänderung, Interessenausgleich und Sozialplan"
+     ],
+     "nach": [
+      {
+       "id": "H01",
+       "formal": true
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Gerüchte machen die Runde: Ein Teil der Produktion soll verlagert werden. Wüsstest du, ab wann der Betriebsrat einen Interessenausgleich verlangen kann?",
+      "praxis": [
+       {
+        "frage": "Könntest du aufzeichnen, wie dein Betrieb zu Unternehmen und Konzern gehört?",
+        "bezug": "Betrieb – Unternehmen – Konzern"
+       },
+       {
+        "frage": "Dein Betrieb wird verkauft. Wüsstest du, was mit Arbeitsverträgen, Tarifverträgen und Betriebsvereinbarungen passiert?",
+        "bezug": "Betriebsübergang § 613a BGB"
+       },
+       {
+        "frage": "Könntest du sagen, worin sich Interessenausgleich und Sozialplan unterscheiden und was eine Transfergesellschaft ist?",
+        "bezug": "Interessenausgleich, Sozialplan"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H08",
+     "name": "Arbeitsrecht I",
+     "abschnitt": "Grundlagen",
+     "stufe": 2,
+     "art": "grundlage",
+     "titel": [
+      "Grundlagen des Arbeitsrechts I"
+     ],
+     "nach": [
+      {
+       "id": "H02",
+       "formal": false
+      },
+      {
+       "id": "H03",
+       "formal": false
+      },
+      {
+       "id": "H04",
+       "formal": false
+      },
+      {
+       "id": "H05",
+       "formal": false
+      },
+      {
+       "id": "H06",
+       "formal": false
+      },
+      {
+       "id": "H07",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Du sollst bei einem Bewerbungsgespräch dabei sein. Der Abteilungsleiter fragt die Bewerberin nach ihrer Familienplanung. Wüsstest du, ob die Frage zulässig ist?",
+      "praxis": [
+       {
+        "frage": "Könntest du erklären, ob Gesetz, Tarifvertrag, Betriebsvereinbarung oder Arbeitsvertrag Vorrang hat (Günstigkeitsprinzip)?",
+        "bezug": "Rechtsquellen, Günstigkeitsprinzip"
+       },
+       {
+        "frage": "Eine Stelle wird nur extern ausgeschrieben. Wüsstest du, was der Betriebsrat verlangen kann?",
+        "bezug": "Stellenausschreibung, Auswahlrichtlinien"
+       },
+       {
+        "frage": "Ein neuer Kollege hat nach drei Wochen noch keinen schriftlichen Arbeitsvertrag. Wüsstest du, was gilt?",
+        "bezug": "Arbeitsvertrag: Form, Nachweis"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H09",
+     "name": "Arbeitsrecht II",
+     "abschnitt": "Grundlagen",
+     "stufe": 2,
+     "art": "grundlage",
+     "titel": [
+      "Grundlagen des Arbeitsrechts II"
+     ],
+     "nach": [
+      {
+       "id": "H08",
+       "formal": true
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Einem Kollegen wurde das Urlaubsgeld gestrichen, er meldet sich nach vier Monaten bei dir. Wüsstest du, ob er noch etwas tun kann?",
+      "praxis": [
+       {
+        "frage": "Weißt du, welche Ausschlussfristen in deinem Tarifvertrag gelten?",
+        "bezug": "Geltendmachung, Fristen"
+       },
+       {
+        "frage": "Ein Kollege beschädigt einen Gabelstapler, der Arbeitgeber will Schadenersatz. Wüsstest du, wie weit er haften muss?",
+        "bezug": "Arbeitnehmerhaftung"
+       },
+       {
+        "frage": "Eine Kollegin ist im Urlaub krank geworden. Könntest du ihr sagen, was mit den Urlaubstagen passiert?",
+        "bezug": "Urlaub, Entgeltfortzahlung"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H10",
+     "name": "Arbeitsrecht III",
+     "abschnitt": "Grundlagen",
+     "stufe": 2,
+     "art": "grundlage",
+     "titel": [
+      "Grundlagen des Arbeitsrechts III"
+     ],
+     "nach": [
+      {
+       "id": "H08",
+       "formal": true
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Der Arbeitgeber hört den Betriebsrat zu einer verhaltensbedingten Kündigung an. Wüsstest du, wie du innerhalb der Frist reagierst?",
+      "praxis": [
+       {
+        "frage": "Könntest du unterscheiden, ob eine Kündigung personen-, verhaltens- oder betriebsbedingt ist und was jeweils vorausgesetzt wird?",
+        "bezug": "Kündigungsgründe"
+       },
+       {
+        "frage": "Weißt du, welche Beschäftigtengruppen in deinem Betrieb besonderen Kündigungsschutz haben?",
+        "bezug": "besonderer Kündigungsschutz"
+       },
+       {
+        "frage": "Ein Kollege soll einen Aufhebungsvertrag unterschreiben. Könntest du ihm die Folgen erklären?",
+        "bezug": "Aufhebungsvertrag"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H11",
+     "name": "Betriebsvereinbarungen gestalten – bis zur Einigungsstelle",
+     "abschnitt": "Grundlagen",
+     "stufe": 2,
+     "art": "grundlage",
+     "titel": [
+      "Betriebsvereinbarung und Einigungsstelle",
+      "Betriebsvereinbarungen rechtssicher formulieren"
+     ],
+     "nach": [
+      {
+       "id": "H01",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Das Gremium will eine Betriebsvereinbarung zum mobilen Arbeiten abschließen. Könntest du einen ersten Entwurf aufsetzen?",
+      "praxis": [
+       {
+        "frage": "Weißt du, welche Betriebsvereinbarungen erzwingbar sind und welche nur freiwillig?",
+        "bezug": "erzwingbare und freiwillige BV"
+       },
+       {
+        "frage": "Der Arbeitgeber kündigt eine Betriebsvereinbarung. Wüsstest du, ob sie nachwirkt?",
+        "bezug": "Kündigung, Nachwirkung"
+       },
+       {
+        "frage": "Die Verhandlungen sind festgefahren. Wüsstest du, wie ihr eine Einigungsstelle anruft und eine*n Sachverständige*n beauftragt?",
+        "bezug": "Einigungsstelle, Sachverständige"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H37",
+     "name": "AuG II/1: Gefährdungsbeurteilung (auch als 2-Wochen-Block mit II/2)",
+     "abschnitt": "Arbeits- und Gesundheitsschutz",
+     "stufe": 2,
+     "art": "grundlage",
+     "titel": [
+      "Die Gefährdungsbeurteilung - Aufgaben des Betriebsrats",
+      "Grundlagen der Gefährdungsbeurteilung",
+      "Grundlagen des Arbeits- und Gesundheitsschutzes",
+      "Grundlagen der Gefährdungsbeurteilung (AuG 2 / Teil 1"
+     ],
+     "nach": [
+      {
+       "id": "H17",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "In deinem Betrieb gibt es für viele Arbeitsplätze keine aktuelle Gefährdungsbeurteilung. Wüsstest du, wie der Betriebsrat das ändern kann?",
+      "praxis": [
+       {
+        "frage": "Könntest du die Schritte einer Gefährdungsbeurteilung nennen, die auch psychische Belastungen erfasst?",
+        "bezug": "ganzheitliche Gefährdungsbeurteilung"
+       },
+       {
+        "frage": "Weißt du, wo der Betriebsrat beim Arbeitsschutz mitbestimmt?",
+        "bezug": "Mitbestimmungsrecht nach BetrVG"
+       },
+       {
+        "frage": "Könntest du die Beschäftigten eines Bereichs so einbeziehen, dass ihre Belastungen in die Beurteilung eingehen?",
+        "bezug": "Einbeziehung der Beschäftigten"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H38",
+     "name": "AuG II/2: Betriebliche Arbeitsschutzorganisation",
+     "abschnitt": "Arbeits- und Gesundheitsschutz",
+     "stufe": 2,
+     "art": "grundlage",
+     "titel": [
+      "Betriebliche Arbeitsschutzorganisation",
+      "Die Organisation des Arbeits- und Gesundheitsschutzes"
+     ],
+     "nach": [
+      {
+       "id": "H17",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Du sollst den Betriebsrat im Arbeitsschutzausschuss vertreten. Wüsstest du, wer dort sitzt und was der Ausschuss leisten muss?",
+      "praxis": [
+       {
+        "frage": "Weißt du, wer in deinem Betrieb Fachkraft für Arbeitssicherheit und Betriebsärzt*in ist und was ihre Aufgaben sind?",
+        "bezug": "Betriebsärzt*innen, Fachkräfte für Arbeitssicherheit"
+       },
+       {
+        "frage": "Nach einem Arbeitsunfall: Wüsstest du, was die Berufsgenossenschaft tut und wo der Betriebsrat beteiligt wird?",
+        "bezug": "Arbeitsunfälle, Berufsgenossenschaft"
+       },
+       {
+        "frage": "Könntest du eine Tagesordnung für den Arbeitsschutzausschuss vorschlagen?",
+        "bezug": "Arbeitsstruktur des ASA"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H36",
+     "name": "Umstieg: Arbeits- und Gesundheitsschutz",
+     "abschnitt": "Arbeits- und Gesundheitsschutz",
+     "stufe": 3,
+     "art": "umstieg",
+     "titel": [],
+     "nach": [
+      {
+       "id": "H17",
+       "formal": false
+      }
+     ],
+     "hinweis": "Erforderlich für: Arbeitsschutzausschuss",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "",
+      "praxis": []
+     }
+    },
+    {
+     "id": "H39",
+     "name": "Lärm, Lasten, Leitmerkmalmethode",
+     "abschnitt": "Arbeits- und Gesundheitsschutz",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Leitmerkmalmethoden-Führerschein",
+      "Lärm und Lasten reduzieren"
+     ],
+     "nach": [
+      {
+       "id": "H36",
+       "formal": false
+      },
+      {
+       "id": "H37",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Im Lager heben Kolleg*innen täglich schwere Kartons, viele haben Rückenprobleme. Wüsstest du, wie du die Belastung messbar machst?",
+      "praxis": [
+       {
+        "frage": "Könntest du mit einer Leitmerkmalmethode eine Hebe- oder Tragetätigkeit bewerten?",
+        "bezug": "Leitmerkmalmethoden"
+       },
+       {
+        "frage": "Weißt du, was die Lastenhandhabungsverordnung vom Arbeitgeber verlangt?",
+        "bezug": "Lastenhandhabungsverordnung"
+       },
+       {
+        "frage": "Könntest du Eckpunkte für eine Betriebsvereinbarung zum Einsatz der Leitmerkmalmethoden nennen?",
+        "bezug": "Eckpunkte einer BV"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H40",
+     "name": "Arbeitsstätten, Büro und mobile Arbeit",
+     "abschnitt": "Arbeits- und Gesundheitsschutz",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Arbeitsstätten gesundheitsgerecht gestalten",
+      "Gesund im Homeoffice",
+      "New modern? Gute Arbeit im Büro, mobil und im Homeoffice"
+     ],
+     "nach": [
+      {
+       "id": "H36",
+       "formal": false
+      },
+      {
+       "id": "H37",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Ein Großraumbüro wird umgebaut, viele arbeiten zusätzlich zu Hause. Wüsstest du, welche Regeln für beide Arbeitsorte gelten?",
+      "praxis": [
+       {
+        "frage": "Weißt du, was die Arbeitsstättenverordnung zu Licht, Lärm und Platz vorgibt?",
+        "bezug": "Arbeitsstättenverordnung, ASR"
+       },
+       {
+        "frage": "Könntest du sagen, wo der Betriebsrat beim Umbau von Arbeitsplätzen mitbestimmt?",
+        "bezug": "Neu- und Umgestaltung"
+       },
+       {
+        "frage": "Weißt du, welche Arbeitsschutzregeln im Homeoffice gelten?",
+        "bezug": "Homeoffice"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H41",
+     "name": "Maschinen und Arbeitsmittel (BetrSichV)",
+     "abschnitt": "Arbeits- und Gesundheitsschutz",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Sicher arbeiten mit Arbeitsmitteln und Maschinen – Betriebssicherheitsverordnung (BetrSichV)"
+     ],
+     "nach": [
+      {
+       "id": "H36",
+       "formal": false
+      },
+      {
+       "id": "H37",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Eine neue Maschine wird angeschafft, der Betriebsrat erfährt es bei der Lieferung. Wüsstest du, wann ihr hättet beteiligt werden müssen?",
+      "praxis": [
+       {
+        "frage": "Weißt du, was die Betriebssicherheitsverordnung vor der ersten Nutzung eines Arbeitsmittels verlangt?",
+        "bezug": "BetrSichV"
+       },
+       {
+        "frage": "Könntest du erklären, was eine CE-Kennzeichnung bedeutet und was nicht?",
+        "bezug": "CE-Kennzeichnung"
+       },
+       {
+        "frage": "Könntest du den Betriebsrat in Planung und Beschaffung nach §§ 90/91 BetrVG einbringen?",
+        "bezug": "Planungs- und Beschaffungsprozesse"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H42",
+     "name": "Gefahrstoffe (Woche oder 3-teilige Reihe)",
+     "abschnitt": "Arbeits- und Gesundheitsschutz",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Sicher mit Gefahrstoffen umgehen",
+      "Teil 1: Gefährdungen durch Gefahrstoffe ermitteln",
+      "Teil 2: Gefährdungen und Gefahrstoffe messen und beurteilen",
+      "Teil 3: Gefährdungen durch Schutzmaßnahmen verhindern"
+     ],
+     "nach": [
+      {
+       "id": "H36",
+       "formal": false
+      },
+      {
+       "id": "H37",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "In der Lackiererei klagen Kolleg*innen über Kopfschmerzen. Wüsstest du, wie du klärst, ob Gefahrstoffe die Ursache sind?",
+      "praxis": [
+       {
+        "frage": "Weißt du, wie Gefahrstoffe in den Körper gelangen und welche Schutzmaßnahmen Vorrang haben?",
+        "bezug": "Aufnahmewege, Schutzmaßnahmen"
+       },
+       {
+        "frage": "Könntest du einen Messbericht lesen und bewerten?",
+        "bezug": "Messungen, Messberichte"
+       },
+       {
+        "frage": "Weißt du, welche Rechte der Betriebsrat nach der Gefahrstoffverordnung hat?",
+        "bezug": "Mitbestimmung nach GefStoffV"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H43",
+     "name": "Psychische Belastungen beurteilen (inkl. Führung als Belastungsfaktor)",
+     "abschnitt": "Arbeits- und Gesundheitsschutz",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Damit Führungsverhalten und Führungskultur die Gesundheit fördern",
+      "Psychische Belastungen bei der Arbeit: Ermitteln - Beurteilen - Verhindern"
+     ],
+     "nach": [
+      {
+       "id": "H17",
+       "formal": true
+      },
+      {
+       "id": "H36",
+       "formal": false
+      },
+      {
+       "id": "H37",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "In einem Team häufen sich Krankmeldungen, viele nennen den Führungsstil als Grund. Wüsstest du, wie der Betriebsrat das angehen kann?",
+      "praxis": [
+       {
+        "frage": "Könntest du Führungsverhalten als Belastungsfaktor in die Gefährdungsbeurteilung einbringen?",
+        "bezug": "Führung in der Gefährdungsbeurteilung"
+       },
+       {
+        "frage": "Könntest du einen Kollegen in einem Konflikt mit seinem Vorgesetzten unterstützen?",
+        "bezug": "Unterstützung in Konflikten"
+       },
+       {
+        "frage": "Weißt du, welche Maßnahmen gegen psychische Belastungen nachweislich wirken?",
+        "bezug": "Maßnahmen bei psychischen Belastungen"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H44",
+     "name": "Inklusive Gefährdungsbeurteilung – BR und SBV",
+     "abschnitt": "Arbeits- und Gesundheitsschutz",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Inklusion in der Gefährdungsbeurteilung",
+      "Zusammenarbeit zwischen SBV und Betriebsrat in der Gefährdungsbeurteilung"
+     ],
+     "nach": [
+      {
+       "id": "H36",
+       "formal": false
+      },
+      {
+       "id": "H37",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Ein schwerbehinderter Kollege kehrt nach langer Krankheit zurück. Wüsstest du, wie du seinen Arbeitsplatz gemeinsam mit der SBV beurteilst?",
+      "praxis": [
+       {
+        "frage": "Könntest du eine persönliche Gefährdungsbeurteilung für einen Menschen mit Behinderung aufbauen?",
+        "bezug": "persönliche Gefährdungsbeurteilung"
+       },
+       {
+        "frage": "Könntest du mit einer behinderungsspezifischen Checkliste arbeiten?",
+        "bezug": "Checklisten"
+       },
+       {
+        "frage": "Weißt du, wie du die Wirksamkeit der Maßnahmen kontrollierst?",
+        "bezug": "Dokumentation und Wirksamkeitskontrolle"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H45",
+     "name": "Psychische Gesundheit: erkennen, ansprechen, unterstützen",
+     "abschnitt": "Arbeits- und Gesundheitsschutz",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Psychische Gesundheit im Betrieb fördern",
+      "Psychologische Ersthilfe im Betrieb als BR und SBV",
+      "Widerstandskräfte stärken!"
+     ],
+     "nach": [
+      {
+       "id": "H36",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Eine Kollegin wirkt seit Wochen erschöpft und zieht sich zurück. Würdest du dir zutrauen, sie anzusprechen?",
+      "praxis": [
+       {
+        "frage": "Kennst du Warnsignale für chronischen Stress, Depression oder Sucht?",
+        "bezug": "Anzeichen, Symptome"
+       },
+       {
+        "frage": "Wüsstest du, welche Stellen innerhalb und außerhalb des Betriebs du einbeziehen kannst?",
+        "bezug": "Netzwerk zur Unterstützung"
+       },
+       {
+        "frage": "Wüsstest du, was in einer akuten Krise zu tun ist, etwa wenn jemand Suizidgedanken äußert?",
+        "bezug": "Hilfe in akuten Krisen"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H46",
+     "name": "BGM und Fehlzeiten mitgestalten",
+     "abschnitt": "Arbeits- und Gesundheitsschutz",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Digitalisierung im betrieblichen Gesundheitsmanagement ONLINE-Seminar",
+      "Fehlzeiten und Fehlzeitenmanagement, Ansätze der Gesundheitsförderung",
+      "Digitalisierung im betrieblichen Gesundheitsmanagement"
+     ],
+     "nach": [
+      {
+       "id": "H36",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Der Arbeitgeber will eine Gesundheits-App für alle einführen und Fehlzeiten auswerten. Wüsstest du, was der Betriebsrat dabei mitbestimmt?",
+      "praxis": [
+       {
+        "frage": "Könntest du beurteilen, welche Kennzahlen im Gesundheitsmanagement sinnvoll sind?",
+        "bezug": "Evaluation und Kennzahlen"
+       },
+       {
+        "frage": "Weißt du, welche Datenschutzregeln bei digitalen Gesundheitsangeboten gelten?",
+        "bezug": "Datenschutz bei Gesundheitslösungen"
+       },
+       {
+        "frage": "Könntest du die Belegschaft an der Auswahl beteiligen?",
+        "bezug": "Akzeptanz und Beteiligung"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H47",
+     "name": "Fachkraft psychische Gesundheit (Projekt)",
+     "abschnitt": "Arbeits- und Gesundheitsschutz",
+     "stufe": 4,
+     "art": "wahl",
+     "titel": [
+      "Teil 1: Prävention und Handlungsmöglichkeiten für die Arbeitnehmervertretung",
+      "Teil 2: Praxismodul – Unterstützung von Menschen mit psychischen Gesundheitsproblemen"
+     ],
+     "nach": [
+      {
+       "id": "H36",
+       "formal": false
+      },
+      {
+       "id": "H45",
+       "formal": true
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Du willst im Betrieb Ansprechperson für psychische Gesundheit werden. Wüsstest du, wo deine Rolle endet und Profis gefragt sind?",
+      "praxis": [
+       {
+        "frage": "Könntest du Eckpunkte einer Betriebsvereinbarung zu psychischer Gesundheit nennen?",
+        "bezug": "Eckpunkte einer BV"
+       },
+       {
+        "frage": "Könntest du ein Unterstützungsangebot im Betrieb bekannt machen und verankern?",
+        "bezug": "Implementierung, internes Marketing"
+       },
+       {
+        "frage": "Kennst du die Grundlagen aus Arbeitsschutz und SGB IX für deine Rolle?",
+        "bezug": "rechtliche Grundlagen"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H48",
+     "name": "Betriebliche*r Gesundheitsmanager*in (Projekt)",
+     "abschnitt": "Arbeits- und Gesundheitsschutz",
+     "stufe": 4,
+     "art": "wahl",
+     "titel": [
+      "Teil 1: Einführung eines ganzheitlichen, betrieblichen Gesundheitsmanagements",
+      "Teil 2: Methoden und Handlungsfelder des betrieblichen Gesundheitsmanagements",
+      "Teil 3: Gesundheitsberatung: professionell beraten und begleiten"
+     ],
+     "nach": [
+      {
+       "id": "H36",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Dein Betrieb hat kein Gesundheitsmanagement, nur einzelne Aktionen. Könntest du ein BGM-Projekt anstoßen?",
+      "praxis": [
+       {
+        "frage": "Könntest du die Handlungsfelder eines betrieblichen Gesundheitsmanagements benennen?",
+        "bezug": "Handlungsfelder"
+       },
+       {
+        "frage": "Könntest du ein betriebliches Gesundheitsprojekt planen und präsentieren?",
+        "bezug": "Projekte anstoßen und planen"
+       },
+       {
+        "frage": "Weißt du, wo die Grenzen eines BGM liegen?",
+        "bezug": "Chancen und Grenzen"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H49",
+     "name": "BEM-Berater*in",
+     "abschnitt": "Arbeits- und Gesundheitsschutz",
+     "stufe": 4,
+     "art": "wahl",
+     "titel": [
+      "Teil 1: Wissen zum Betrieblichen Eingliederungsmanagement",
+      "Teil 2: Beratungsgespräche als BEM-Berater*in",
+      "Teil 3: BEM und BEM-Beratung in der Praxis"
+     ],
+     "nach": [
+      {
+       "id": "H36",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Ein Kollege war acht Wochen krank und bekommt ein Einladungsschreiben zum BEM. Könntest du ihn beraten und das Gespräch begleiten?",
+      "praxis": [
+       {
+        "frage": "Weißt du, was in einer Betriebsvereinbarung zum BEM stehen sollte?",
+        "bezug": "BV zum BEM"
+       },
+       {
+        "frage": "Wüsstest du, welche Rolle das BEM im Kündigungsschutz spielt?",
+        "bezug": "Kündigungsschutz"
+       },
+       {
+        "frage": "Könntest du ein BEM-Gespräch lösungsorientiert führen?",
+        "bezug": "BEM-Beratungsgespräche"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H50",
+     "name": "Ansprechperson für Suchtfragen",
+     "abschnitt": "Arbeits- und Gesundheitsschutz",
+     "stufe": 4,
+     "art": "wahl",
+     "titel": [
+      "Suchterkrankungen und psychische Belastungen – Hintergründe und Auswirkungen",
+      "Teil 1: Betriebliche Suchtprävention und Suchthilfe",
+      "Teil 2: Betriebliche Suchtprävention und Suchthilfe–Aufbauseminar",
+      "Teil 3: Verhaltenssüchte im Betrieb",
+      "Teil 4: Erfolgreich beraten - qualifiziert unterstützen",
+      "Teil 5: Supervisions-Workshop – Reflexion der eigenen Beratungsarbeit"
+     ],
+     "nach": [
+      {
+       "id": "H36",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Ein Kollege kommt mehrfach nach Alkohol riechend zur Schicht. Wüsstest du, wie du als Betriebsrat reagierst?",
+      "praxis": [
+       {
+        "frage": "Kennst du Auffälligkeiten am Arbeitsplatz, die auf eine Sucht hindeuten können?",
+        "bezug": "Merkmale am Arbeitsplatz"
+       },
+       {
+        "frage": "Weißt du, wer im Betrieb welche Rolle hat: Betriebsrat, SBV, Suchtberatung, Vorgesetzte?",
+        "bezug": "Rollen und Aufgaben"
+       },
+       {
+        "frage": "Könntest du frühzeitig eingreifen, bevor es zur Abmahnung kommt?",
+        "bezug": "frühzeitige Intervention"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H51",
+     "name": "Umstieg: Arbeitspolitik: Zeit, Geld, Leistung",
+     "abschnitt": "Arbeitspolitik: Zeit, Geld, Leistung",
+     "stufe": 3,
+     "art": "umstieg",
+     "titel": [],
+     "nach": [
+      {
+       "id": "H04",
+       "formal": false
+      },
+      {
+       "id": "H05",
+       "formal": false
+      },
+      {
+       "id": "H18",
+       "formal": false
+      }
+     ],
+     "hinweis": "Erforderlich für: Entgeltausschuss, Paritätische Kommission",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "",
+      "praxis": []
+     }
+    },
+    {
+     "id": "H52",
+     "name": "Arbeitszeitrecht vertieft: Erfassung, Konten, Modelle",
+     "abschnitt": "Arbeitspolitik: Zeit, Geld, Leistung",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Arbeitszeiterfassung: Was der Betriebsrat jetzt wissen und umsetzen muss",
+      "Arbeitszeitmodelle und Arbeitsformen auf dem Prüfstand"
+     ],
+     "nach": [
+      {
+       "id": "H51",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Der Arbeitgeber will Arbeitszeitkonten einführen und die Zeiterfassung digitalisieren. Wüsstest du, wie weit die Mitbestimmung reicht?",
+      "praxis": [
+       {
+        "frage": "Weißt du, was die neuere Rechtsprechung zur Pflicht der Arbeitszeiterfassung bedeutet?",
+        "bezug": "aktuelle Rechtsprechung"
+       },
+       {
+        "frage": "Könntest du erklären, wo Gesetzes- und Tarifvorbehalt die Mitbestimmung begrenzen?",
+        "bezug": "Grenzen der Mitbestimmung"
+       },
+       {
+        "frage": "Weißt du, was die Theorie der Wirksamkeitsvoraussetzung für eine einseitig angeordnete Mehrarbeit bedeutet?",
+        "bezug": "Wirksamkeitsvoraussetzung"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H53",
+     "name": "Schichtplangestaltung",
+     "abschnitt": "Arbeitspolitik: Zeit, Geld, Leistung",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Schichtplangestaltung (rechte Seite)"
+     ],
+     "nach": [
+      {
+       "id": "H02",
+       "formal": true
+      },
+      {
+       "id": "H03",
+       "formal": true
+      },
+      {
+       "id": "H04",
+       "formal": true
+      },
+      {
+       "id": "H05",
+       "formal": true
+      },
+      {
+       "id": "H06",
+       "formal": true
+      },
+      {
+       "id": "H07",
+       "formal": true
+      },
+      {
+       "id": "H51",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Die Produktion soll von drei auf vier Schichten umgestellt werden. Könntest du das neue Schichtmodell bewerten?",
+      "praxis": [
+       {
+        "frage": "Kennst du arbeitswissenschaftliche Regeln für gesunde Schichtpläne?",
+        "bezug": "arbeitswissenschaftliche Erkenntnisse"
+       },
+       {
+        "frage": "Könntest du die Beschäftigten an der Wahl des Schichtmodells beteiligen?",
+        "bezug": "Vorgehen unter Beteiligung"
+       },
+       {
+        "frage": "Könntest du Eckpunkte einer Betriebsvereinbarung zur Schichtarbeit nennen?",
+        "bezug": "Regelungseckpunkte"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H54",
+     "name": "Lebensphasen und Vereinbarkeit: Teilzeit, Pflege, alternsgerechte Arbeit",
+     "abschnitt": "Arbeitspolitik: Zeit, Geld, Leistung",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Als Betriebsrat und SBV das Thema Pflege aktiv begleiten",
+      "Arbeit alter(n)sgerecht gestalten",
+      "Arbeitszeitmodelle flexibel und bedarfsgerecht gestalten",
+      "Teilzeitarbeit – Grundlagen und Gestaltung"
+     ],
+     "nach": [
+      {
+       "id": "H51",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Eine Kollegin muss ihre Mutter pflegen und weiß nicht, wie sie das mit der Arbeit vereinbaren soll. Könntest du sie beraten?",
+      "praxis": [
+       {
+        "frage": "Kennst du die Ansprüche aus Pflegezeitgesetz und Familienpflegezeitgesetz?",
+        "bezug": "gesetzliche Grundlagen"
+       },
+       {
+        "frage": "Weißt du, welche Freistellungen Gesetz, Tarifvertrag und Arbeitsvertrag bieten?",
+        "bezug": "Freistellungsmöglichkeiten"
+       },
+       {
+        "frage": "Könntest du Vorschläge für betriebliche Regelungen zu Teilzeit und flexibler Arbeit machen?",
+        "bezug": "Regelungen"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H55",
+     "name": "Neue Organisationsformen: Matrix, New Work, Führungskultur",
+     "abschnitt": "Arbeitspolitik: Zeit, Geld, Leistung",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Konstruktiver Umgang des Gremiums mit fehlgeschlagenen Managementstrategien",
+      "Matrixorganisationen in der betrieblichen Praxis",
+      "Neue Führungskultur mit dem Betriebsrat",
+      "New Work zwischen Selbstbestimmung und Leistungskultur"
+     ],
+     "nach": [
+      {
+       "id": "H02",
+       "formal": true
+      },
+      {
+       "id": "H03",
+       "formal": true
+      },
+      {
+       "id": "H51",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Dein Unternehmen führt eine Matrixorganisation und „New Work“ ein, viele wissen nicht mehr, wer ihre Führungskraft ist. Wüsstest du, wo der Betriebsrat ansetzen kann?",
+      "praxis": [
+       {
+        "frage": "Könntest du erkennen, warum ein Veränderungsprozess zu scheitern droht?",
+        "bezug": "gescheiterte Transformationsprozesse"
+       },
+       {
+        "frage": "Könntest du die Folgen dauerhafter Überforderung für die Gesundheit erklären?",
+        "bezug": "Überforderung"
+       },
+       {
+        "frage": "Hättest du Argumente, mit denen der Betriebsrat die Organisation mitgestaltet?",
+        "bezug": "Rolle der Mitbestimmung"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H56",
+     "name": "Entgelt im Bezirk: Grundlagen und Eingruppierung · Leistung · Tarifarbeit (je Bezirk)",
+     "abschnitt": "Arbeitspolitik: Zeit, Geld, Leistung",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "AT-Beschäftigte: Besonderheiten bei der Vergütung (online)",
+      "Arbeit in der Paritätischen Kommission",
+      "Besser eingruppieren",
+      "ERA Grundlagen: Arbeitsbewertung",
+      "ERA Grundlagen: Leistung und Leistungsentgelt",
+      "ERA Grundlagen: Verhandlungen in der PaKo",
+      "ERA Vertiefung: Arbeitsbewertungstraining (online)",
+      "Einführung in den Manteltarivertrag (MTV)",
+      "Entgeltkonflikte - erfolgreich reklamieren",
+      "Fresh-Up: ERA-Modernisierung Baden-Württemberg",
+      "Gut eingruppieren mit dem Tarifvertrag",
+      "Leistungsbeurteilung im Zeitentgelt",
+      "Leistungsbeurteilung, Prämie und Co – Leistung im Fokus",
+      "Meine Rolle in der TaKo",
+      "Reden wir über Geld!",
+      "Tarifkommissionsmitglieder M&E-Industrie Grundlagenseminar",
+      "Veraltete Entgeltbeschreibungen - neue Aufgaben",
+      "Wahl-AT, Außertariflich, Leitende?",
+      "Welche Leistung, welches Geld?",
+      "Wie viel ist Arbeit wert?!",
+      "online-Format: Eingruppierungswerkstatt ERA NRW",
+      "AT-Beschäftigte: Besonderheiten bei der Vergütung"
+     ],
+     "nach": [
+      {
+       "id": "H01",
+       "formal": true
+      },
+      {
+       "id": "H18",
+       "formal": false
+      },
+      {
+       "id": "H51",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Eine Kollegin meint, sie sei zu niedrig eingruppiert. Könntest du ihre Eingruppierung nach dem Entgeltrahmentarifvertrag prüfen?",
+      "praxis": [
+       {
+        "frage": "Kennst du das Eingruppierungssystem deines Bezirks (ERA) mit seinen Entgeltgruppen?",
+        "bezug": "ERA-Tarifvertrag"
+       },
+       {
+        "frage": "Weißt du, wann jemand wirklich außertariflich (AT) ist und wann es Schein-AT ist?",
+        "bezug": "AT-Beschäftigte"
+       },
+       {
+        "frage": "Könntest du variable Entgeltbestandteile und Boni bewerten?",
+        "bezug": "variable Bestandteile"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H57",
+     "name": "ERA außerhalb der M+E-Industrie",
+     "abschnitt": "Arbeitspolitik: Zeit, Geld, Leistung",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "ERA verstehen – Entgeltsystematik branchengerecht anwenden"
+     ],
+     "nach": [
+      {
+       "id": "H51",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Dein Betrieb gehört nicht zur Metall- und Elektroindustrie, soll aber ein ERA-ähnliches System bekommen. Wüsstest du, wie Arbeitsaufgaben bewertet werden?",
+      "praxis": [
+       {
+        "frage": "Könntest du aus einer Tätigkeitsbeschreibung die Anforderungsmerkmale ableiten?",
+        "bezug": "Anforderungen erfassen"
+       },
+       {
+        "frage": "Könntest du den Weg von der Aufgabenanalyse zur Eingruppierung beschreiben?",
+        "bezug": "Bewertungslogik"
+       },
+       {
+        "frage": "Weißt du, welche Spielräume Betriebe ohne ERA-Tarifbindung haben?",
+        "bezug": "Gestaltungsspielräume"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H58",
+     "name": "Eingruppierung Holz und Kunststoff (Woche oder Projektreihe)",
+     "abschnitt": "Arbeitspolitik: Zeit, Geld, Leistung",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Eingruppierung in der Branche Holz und Kunststoff",
+      "Teil 1: Grundlagen der Eingruppierung",
+      "Teil 2: Vertiefung und tarifliche Anwendung",
+      "Teil 3: Umsetzung und betriebliche Praxis"
+     ],
+     "nach": [
+      {
+       "id": "H51",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Bei einer Einstellung in der Schreinerei soll der Betriebsrat der Eingruppierung zustimmen. Könntest du sie prüfen?",
+      "praxis": [
+       {
+        "frage": "Kennst du den Unterschied zwischen summarischer und analytischer Arbeitsbewertung?",
+        "bezug": "Eingruppierungsgrundsätze"
+       },
+       {
+        "frage": "Könntest du eine Arbeitsbeschreibung so verfassen, dass sie zur Eingruppierung taugt?",
+        "bezug": "Arbeitsbeschreibung"
+       },
+       {
+        "frage": "Kennst du die Entgeltgruppen deines Branchentarifvertrags?",
+        "bezug": "tarifvertragliche Regelungen"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H59",
+     "name": "Betriebsrat ohne Tarifbindung",
+     "abschnitt": "Arbeitspolitik: Zeit, Geld, Leistung",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Der Betriebsrat in Betrieben ohne Tarifbindung"
+     ],
+     "nach": [
+      {
+       "id": "H51",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Dein Arbeitgeber ist aus dem Arbeitgeberverband ausgetreten. Wüsstest du, was jetzt noch gilt und was der Betriebsrat tun kann?",
+      "praxis": [
+       {
+        "frage": "Kennst du den Unterschied zwischen Nachbindung, Nachwirkung und Anlehnung an den Tarifvertrag?",
+        "bezug": "Grundlagen des Tarifrechts"
+       },
+       {
+        "frage": "Könntest du die Rechte aus dem Entgelttransparenzgesetz nutzen?",
+        "bezug": "Entgelttransparenzgesetz"
+       },
+       {
+        "frage": "Wüsstest du, wie der Betriebsrat helfen kann, wieder eine Tarifbindung herzustellen?",
+        "bezug": "Tarifbindung herstellen"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H60",
+     "name": "Altersteilzeit nach TV FlexÜ",
+     "abschnitt": "Arbeitspolitik: Zeit, Geld, Leistung",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Tarifliche Bestimmungen zur Altersteilzeit"
+     ],
+     "nach": [
+      {
+       "id": "H51",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Ein Kollege mit 59 Jahren fragt dich nach Altersteilzeit. Könntest du ihm sagen, ob er Anspruch hat und was er bekommt?",
+      "praxis": [
+       {
+        "frage": "Weißt du, wer nach dem TV FlexÜ Anspruch auf Altersteilzeit hat?",
+        "bezug": "Anspruch"
+       },
+       {
+        "frage": "Könntest du Altersteilzeitentgelt und Aufstockung grob berechnen?",
+        "bezug": "Berechnung"
+       },
+       {
+        "frage": "Wüsstest du, welche Auswirkungen Altersteilzeit auf die Rente hat?",
+        "bezug": "Rentenrecht"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H61",
+     "name": "Entgelttransparenz umsetzen",
+     "abschnitt": "Arbeitspolitik: Zeit, Geld, Leistung",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Fair bezahlt! Mit dem Entgelttransparenzgesetz gegen den Gender Pay Gap",
+      "Umsetzung der EU-Entgelttransparenzrichtlinie – To-dos für die Interessenvertretungen"
+     ],
+     "nach": [
+      {
+       "id": "H51",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Eine Kollegin vermutet, dass ihr männlicher Kollege für dieselbe Arbeit mehr verdient. Könntest du ihr helfen, das herauszufinden?",
+      "praxis": [
+       {
+        "frage": "Weißt du, welche Rechte das Entgelttransparenzgesetz Beschäftigten und Betriebsrat gibt?",
+        "bezug": "EntgTranspG"
+       },
+       {
+        "frage": "Könntest du mit einem Prüfverfahren Entgeltlücken im Betrieb aufdecken?",
+        "bezug": "betriebliche Prüfverfahren"
+       },
+       {
+        "frage": "Könntest du im Betrieb über Geld sprechen, ohne dass Kolleg*innen sich bloßgestellt fühlen?",
+        "bezug": "über Geld sprechen"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H62",
+     "name": "Leistungspolitik-Baukasten: Arbeitsdruck, Prämie, Kennzahlen, Datenermittlung, MTM, Lean",
+     "abschnitt": "Arbeitspolitik: Zeit, Geld, Leistung",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Grundlagen der Datenermittlung - von der Zeitaufnahme zur Vorgabezeit",
+      "Kombiprämien verstehen und mitbestimmen",
+      "Lean im Betrieb: Eine Strategie für den Betriebsrat",
+      "MTM – Methods-Time-Measurement (rechte Seite)",
+      "Prämienlohn mitbestimmt und aktiv gestalten"
+     ],
+     "nach": [
+      {
+       "id": "H02",
+       "formal": true
+      },
+      {
+       "id": "H03",
+       "formal": true
+      },
+      {
+       "id": "H51",
+       "formal": false
+      },
+      {
+       "id": "H58",
+       "formal": true
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Der Arbeitgeber will ein neues Prämiensystem mit Kennzahlen einführen. Könntest du beurteilen, ob es den Leistungsdruck erhöht?",
+      "praxis": [
+       {
+        "frage": "Weißt du, wo der Betriebsrat bei Leistungsentgelt mitbestimmt?",
+        "bezug": "Mitbestimmung bei Leistungslohn"
+       },
+       {
+        "frage": "Könntest du prüfen, ob die Daten für Vorgabezeiten sauber ermittelt wurden?",
+        "bezug": "Datenermittlung"
+       },
+       {
+        "frage": "Kennst du die verschiedenen Prämienarten und ihre Wirkungen?",
+        "bezug": "Prämienarten"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H63",
+     "name": "REFA-Grundausbildung",
+     "abschnitt": "Arbeitspolitik: Zeit, Geld, Leistung",
+     "stufe": 4,
+     "art": "wahl",
+     "titel": [
+      "REFA-Abschlussworkshop: Die Umsetzung in den Betrieb in der Rolle des Betriebsrats",
+      "REFA-Auftaktworkshop: Die Arbeitsgestaltung als Querschnitt des Betriebsrates und die Grundlagen der Leistungsgestaltung",
+      "Teil 1 - Basics: Industrial Engineering und Lean Management",
+      "Teil 2 - Plus: REFA - Arbeitsdatenermittlung",
+      "Teil 3 - Expertise: Produktive und humanorientierte Prozessgestaltung",
+      "Teil 4 - Praxis: Hands-on-Methodentraining"
+     ],
+     "nach": [
+      {
+       "id": "H51",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "In deinem Betrieb werden Zeitstudien gemacht und Vorgabezeiten festgelegt. Könntest du diese Methoden fachlich prüfen?",
+      "praxis": [
+       {
+        "frage": "Könntest du Gestaltungshinweise für eine Betriebsvereinbarung zu Entgeltmethoden erarbeiten?",
+        "bezug": "BV zu Entgeltmethoden"
+       },
+       {
+        "frage": "Weißt du, welche Rechte der Betriebsrat bei der Gestaltung von Arbeitsplätzen nach §§ 90/91 BetrVG hat?",
+        "bezug": "Unterrichtungs- und Beratungsrechte"
+       },
+       {
+        "frage": "Könntest du ein betriebliches Projekt zur Arbeitsgestaltung leiten?",
+        "bezug": "Transfer in die Praxis"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H64",
+     "name": "Lean-Prozessbegleiter*in",
+     "abschnitt": "Arbeitspolitik: Zeit, Geld, Leistung",
+     "stufe": 4,
+     "art": "wahl",
+     "titel": [
+      "Teil 1: Lean Production und Lean Administration",
+      "Teil 2: Vertiefungsthemen, Beispiele, Präsentationen"
+     ],
+     "nach": [
+      {
+       "id": "H51",
+       "formal": false
+      },
+      {
+       "id": "H62",
+       "formal": true
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Die Geschäftsführung startet ein Lean-Programm. Könntest du erkennen, ob es die Arbeit verbessert oder nur verdichtet?",
+      "praxis": [
+       {
+        "frage": "Kennst du die Grundmethoden von Lean?",
+        "bezug": "Grundlagen und Methoden"
+       },
+       {
+        "frage": "Könntest du einen Workshop mit Kolleg*innen zu einem Verbesserungsprozess anleiten?",
+        "bezug": "Workshops anleiten"
+       },
+       {
+        "frage": "Könntest du mit der Geschäftsführung über die Ausgestaltung verhandeln?",
+        "bezug": "Argumentation und Verhandlung"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H78",
+     "name": "Umstieg: Digitalisierung und Datenschutz",
+     "abschnitt": "Digitalisierung und Datenschutz",
+     "stufe": 3,
+     "art": "umstieg",
+     "titel": [],
+     "nach": [
+      {
+       "id": "H02",
+       "formal": false
+      }
+     ],
+     "hinweis": "Erforderlich für: IT-Ausschuss",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "",
+      "praxis": []
+     }
+    },
+    {
+     "id": "H79",
+     "name": "KI im Betrieb: Anwendungen und Mitbestimmung",
+     "abschnitt": "Digitalisierung und Datenschutz",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Künstliche Intelligenz: Betriebliche Anwendungen und Mitbestimmung"
+     ],
+     "nach": [
+      {
+       "id": "H78",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Die Personalabteilung will eine KI zur Vorauswahl von Bewerbungen einsetzen. Wüsstest du, was der Betriebsrat dabei prüfen muss?",
+      "praxis": [
+       {
+        "frage": "Könntest du in einfachen Worten erklären, wie ein KI-System lernt?",
+        "bezug": "Technologien kennenlernen"
+       },
+       {
+        "frage": "Weißt du, was die europäische KI-Verordnung für deinen Betrieb bedeutet?",
+        "bezug": "Rechtslage"
+       },
+       {
+        "frage": "Könntest du benennen, warum die Ergebnisse einer KI oft schwer nachvollziehbar sind?",
+        "bezug": "Black Box und Erklärbarkeit"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H80",
+     "name": "Transformation und KI erleben – Lernfabrik",
+     "abschnitt": "Digitalisierung und Datenschutz",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Digitale Transformation - aktuelle Trends kennenlernen, erleben, gestalten",
+      "Künstliche Intelligenz erleben in der Lernfabrik"
+     ],
+     "nach": [
+      {
+       "id": "H02",
+       "formal": true
+      },
+      {
+       "id": "H03",
+       "formal": true
+      },
+      {
+       "id": "H78",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "In der Montage sollen kollaborierende Roboter eingesetzt werden. Wüsstest du, welche Rechte der Betriebsrat dabei hat?",
+      "praxis": [
+       {
+        "frage": "Kennst du die wichtigsten Technologien der digitalen Transformation in Büro und Produktion?",
+        "bezug": "technische Entwicklungen"
+       },
+       {
+        "frage": "Weißt du, welche Paragrafen des BetrVG dir hier Einfluss geben?",
+        "bezug": "rechtliche Möglichkeiten"
+       },
+       {
+        "frage": "Könntest du einschätzen, welche Arbeitsplätze in deinem Betrieb sich verändern werden?",
+        "bezug": "betriebliche Anwendungsfelder"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H81",
+     "name": "IT-Systeme mitbestimmen: Einstieg IT-Ausschuss, Verhaltenskontrolle",
+     "abschnitt": "Digitalisierung und Datenschutz",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Datenschutz und Mitbestimmung bei IT-Systemen - Teil 1",
+      "Leistungs- und Verhaltenskontrolle mit IT-Systemen",
+      "Neue Herausforderungen für den IT-Ausschuss"
+     ],
+     "nach": [
+      {
+       "id": "H02",
+       "formal": true
+      },
+      {
+       "id": "H03",
+       "formal": true
+      },
+      {
+       "id": "H04",
+       "formal": true
+      },
+      {
+       "id": "H05",
+       "formal": true
+      },
+      {
+       "id": "H06",
+       "formal": true
+      },
+      {
+       "id": "H07",
+       "formal": true
+      },
+      {
+       "id": "H78",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Firmenwagen sollen GPS-Tracker bekommen. Wüsstest du, ob und wie der Betriebsrat das mitbestimmt?",
+      "praxis": [
+       {
+        "frage": "Weißt du, wann ein IT-System zur Leistungs- oder Verhaltenskontrolle geeignet ist?",
+        "bezug": "Verhaltenskontrolle"
+       },
+       {
+        "frage": "Kennst du die Grundsätze der DSGVO für Beschäftigtendaten?",
+        "bezug": "Datenschutzrecht"
+       },
+       {
+        "frage": "Könntest du Eckpunkte einer IT-Rahmenbetriebsvereinbarung vorschlagen?",
+        "bezug": "IT-Rahmen-BV"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H82",
+     "name": "Microsoft 365 und Cloud-Kollaboration mitbestimmen",
+     "abschnitt": "Digitalisierung und Datenschutz",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Microsoft 365 - Social Collaboration im Betrieb gestalten",
+      "Microsoft 365: Chancen und Risiken kennen, Umsetzung mitgestalten"
+     ],
+     "nach": [
+      {
+       "id": "H78",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Dein Unternehmen führt Microsoft 365 mit Teams und Copilot ein. Wüsstest du, welche Auswertungen über Beschäftigte dabei möglich sind?",
+      "praxis": [
+       {
+        "frage": "Weißt du, welche Daten in der Cloud anfallen und wer darauf zugreifen kann?",
+        "bezug": "Cloud Computing und Datenschutz"
+       },
+       {
+        "frage": "Kennst du Regelungsansätze für Microsoft 365 in einer Betriebsvereinbarung?",
+        "bezug": "Regelungsansätze"
+       },
+       {
+        "frage": "Könntest du die Einführung in Etappen begleiten statt einmal am Anfang zuzustimmen?",
+        "bezug": "agile Mitbestimmung"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H83",
+     "name": "Datenschutz für BR und SBV",
+     "abschnitt": "Digitalisierung und Datenschutz",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Datenschutz: wissen und verstehen"
+     ],
+     "nach": [
+      {
+       "id": "H08",
+       "formal": false
+      },
+      {
+       "id": "H09",
+       "formal": false
+      },
+      {
+       "id": "H10",
+       "formal": false
+      },
+      {
+       "id": "H78",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Ein Kollege fragt, ob der Betriebsrat seine Krankmeldungen einsehen darf. Wüsstest du, was der Datenschutz dazu sagt?",
+      "praxis": [
+       {
+        "frage": "Kennst du die Grundprinzipien des Datenschutzes?",
+        "bezug": "Grundprinzipien"
+       },
+       {
+        "frage": "Weißt du, welche Rolle die*der betriebliche Datenschutzbeauftragte hat?",
+        "bezug": "Datenschutzbeauftragte"
+       },
+       {
+        "frage": "Wüsstest du, welche Folgen fehlender Datenschutz im Betriebsratsbüro hat?",
+        "bezug": "Konsequenzen"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H84",
+     "name": "HR- und ERP-Systeme: SAP, Workday & Co.",
+     "abschnitt": "Digitalisierung und Datenschutz",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Personalinformationssysteme: Workday, SuccessFactors und andere",
+      "SAP aus Mitbestimmungssicht"
+     ],
+     "nach": [
+      {
+       "id": "H78",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Das Personalsystem soll auf Workday oder SAP SuccessFactors umgestellt werden. Wüsstest du, worauf der Betriebsrat achten muss?",
+      "praxis": [
+       {
+        "frage": "Könntest du klären, wer im neuen System welche Personaldaten sieht?",
+        "bezug": "Berechtigungen"
+       },
+       {
+        "frage": "Kennst du die Mitbestimmungsrechte bei der Einführung eines Personalinformationssystems?",
+        "bezug": "Mitbestimmung bei PIS"
+       },
+       {
+        "frage": "Könntest du Prozessregelungen und technische Anlagen für eine Betriebsvereinbarung unterscheiden?",
+        "bezug": "Regelungsansätze"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H85",
+     "name": "Fachkraft betriebliche KI-Implementierung",
+     "abschnitt": "Digitalisierung und Datenschutz",
+     "stufe": 4,
+     "art": "wahl",
+     "titel": [
+      "KI-Praxis im Betrieb (Vertiefungs- und Zertifizierungsmodul) Voraussetzung ist der Besuch von 1 2 und 3"
+     ],
+     "nach": [
+      {
+       "id": "H29",
+       "formal": true
+      },
+      {
+       "id": "H78",
+       "formal": false
+      },
+      {
+       "id": "H79",
+       "formal": true
+      },
+      {
+       "id": "H92",
+       "formal": true
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Dein Betrieb will KI in mehreren Abteilungen einführen und der Betriebsrat soll die Einführung begleiten. Könntest du diese Rolle übernehmen?",
+      "praxis": [
+       {
+        "frage": "Könntest du benennen, wer bei der Einführung von KI welche Aufgabe hat?",
+        "bezug": "Rollen und Aufgaben"
+       },
+       {
+        "frage": "Könntest du Regelungsbedarf für KI-Anwendungen im Betrieb erkennen?",
+        "bezug": "Regelungsbedarfe"
+       },
+       {
+        "frage": "Wüsstest du, welche Fragen der Datensicherheit bei KI zu stellen sind?",
+        "bezug": "Datensicherheit und KI"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H86",
+     "name": "Fachkraft Datenschutz und Datensicherheit",
+     "abschnitt": "Digitalisierung und Datenschutz",
+     "stufe": 4,
+     "art": "wahl",
+     "titel": [
+      "Teil 1: Datenschutz Einstieg (Grundlagensemimnar)",
+      "Teil 2: IT-Sicherheit",
+      "Teil 3: Datenschutz Vertiefung für Fachkräfte im Bereich Datenschutz/ Datensicherheit"
+     ],
+     "nach": [
+      {
+       "id": "H78",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Du sollst den Datenschutz im Betriebsratsbüro verantworten. Wüsstest du, welche Maßnahmen nötig sind?",
+      "praxis": [
+       {
+        "frage": "Könntest du die Datensicherheit im Betriebsratsbüro prüfen?",
+        "bezug": "Datensicherheit im BR-Büro"
+       },
+       {
+        "frage": "Kennst du die Grundlagen der System- und Netzwerksicherheit?",
+        "bezug": "Netzwerksicherheit"
+       },
+       {
+        "frage": "Weißt du, welche arbeitsrechtlichen Fragen beim Datenschutz auftreten?",
+        "bezug": "arbeitsrechtliche Fragen"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H94",
+     "name": "Umstieg: Gleichstellung und Vielfalt",
+     "abschnitt": "Gleichstellung und Vielfalt",
+     "stufe": 3,
+     "art": "umstieg",
+     "titel": [],
+     "nach": [
+      {
+       "id": "H02",
+       "formal": false
+      },
+      {
+       "id": "H03",
+       "formal": false
+      },
+      {
+       "id": "H04",
+       "formal": false
+      },
+      {
+       "id": "H05",
+       "formal": false
+      },
+      {
+       "id": "H06",
+       "formal": false
+      },
+      {
+       "id": "H07",
+       "formal": false
+      }
+     ],
+     "hinweis": "Erforderlich für: Gleichstellungsausschuss",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "",
+      "praxis": []
+     }
+    },
+    {
+     "id": "H95",
+     "name": "AGG und Gleichstellung im Betrieb (inkl. Gleichstellungsbericht, Vielfalt)",
+     "abschnitt": "Gleichstellung und Vielfalt",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Der betriebliche Gleichstellungsbericht",
+      "Gleichstellungspolitik in Gesellschaft und Betrieb",
+      "Sexuelle und geschlechtliche Vielfalt im Betrieb",
+      "Teil 1: AGG und BetrVG: Wie Betriebsräte faire Arbeitsbedingungen schaffen können"
+     ],
+     "nach": [
+      {
+       "id": "H94",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Der Betriebsrat möchte wissen, wie es um die Gleichstellung im Betrieb steht. Könntest du einen Gleichstellungsbericht anstoßen?",
+      "praxis": [
+       {
+        "frage": "Kennst du die Benachteiligungsmerkmale des AGG?",
+        "bezug": "Benachteiligungskriterien"
+       },
+       {
+        "frage": "Könntest du aus Personaldaten Handlungsfelder für die Gleichstellung ableiten?",
+        "bezug": "Ableitung von Handlungsfeldern"
+       },
+       {
+        "frage": "Weißt du, welche Anforderungen an einen Gleichstellungsbericht gestellt werden?",
+        "bezug": "Anforderungen"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H96",
+     "name": "Beschwerden, Mobbing, sexuelle Belästigung: beraten und handeln",
+     "abschnitt": "Gleichstellung und Vielfalt",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Ausgrenzung, Diskriminierung, Schikane…",
+      "Beschwerden von Beschäftigten und betriebliche Beschwerdestellen",
+      "Compliance-Regeln im Unternehmen richtig mitbestimmen, überwachen und strategisch nutzen"
+     ],
+     "nach": [
+      {
+       "id": "H94",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Eine Kollegin berichtet, dass sie seit Monaten von ihrem Team ausgegrenzt wird. Wüsstest du, ob das Mobbing ist und was du tun kannst?",
+      "praxis": [
+       {
+        "frage": "Könntest du Mobbing von einem normalen Konflikt unterscheiden?",
+        "bezug": "Definitionen"
+       },
+       {
+        "frage": "Kennst du das Beschwerderecht der Beschäftigten nach dem BetrVG?",
+        "bezug": "Beschwerderecht"
+       },
+       {
+        "frage": "Könntest du ein Gespräch mit Betroffenen führen?",
+        "bezug": "Gesprächsführung"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H97",
+     "name": "Zusammenhalt stärken: gegen Rassismus, Rechtspopulismus, Fake News (Woche oder Tandem)",
+     "abschnitt": "Gleichstellung und Vielfalt",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Aktiv gegen Ausgrenzung und Spaltung im Betrieb",
+      "Diskriminierung Extremismus und \"Fremdenfeindlichkeit\" im Betrieb",
+      "Faktencheck und Fake News: Wie geht seriöse Kommunikation im Betrieb?",
+      "Teil 1: Zusammenhalt stärken – gegen fremdenfeindliche und diskriminierende Tendenzen im Betrieb",
+      "Teil 2: Zusammenhalt stärken – gegen fremdenfeindliche und diskriminierende Tendenzen im Betrieb"
+     ],
+     "nach": [
+      {
+       "id": "H02",
+       "formal": true
+      },
+      {
+       "id": "H03",
+       "formal": true
+      },
+      {
+       "id": "H04",
+       "formal": true
+      },
+      {
+       "id": "H05",
+       "formal": true
+      },
+      {
+       "id": "H06",
+       "formal": true
+      },
+      {
+       "id": "H07",
+       "formal": true
+      },
+      {
+       "id": "H94",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "In der Pause fallen rassistische Sprüche, einige lachen mit. Würdest du dir zutrauen, als Betriebsrat einzuschreiten?",
+      "praxis": [
+       {
+        "frage": "Weißt du, was BetrVG und AGG dem Betriebsrat bei Diskriminierung erlauben, etwa § 104 BetrVG?",
+        "bezug": "rechtlicher Handlungsrahmen"
+       },
+       {
+        "frage": "Hättest du Argumente gegen rechtspopulistische Parolen?",
+        "bezug": "Argumentationsfähigkeit"
+       },
+       {
+        "frage": "Könntest du auf einer Betriebsversammlung mit ausgrenzenden Wortmeldungen umgehen?",
+        "bezug": "Umgang in Versammlungen"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H98",
+     "name": "Frauen in Führung: leiten und verhandeln (nur Frauen)",
+     "abschnitt": "Gleichstellung und Vielfalt",
+     "stufe": 4,
+     "art": "wahl",
+     "titel": [
+      "Verhandlungstraining für Frauen",
+      "Wenn Frauen führen…"
+     ],
+     "nach": [
+      {
+       "id": "H94",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Du sollst für den Betriebsrat eine wichtige Verhandlung mit der Geschäftsführung führen. Fühlst du dich darauf vorbereitet?",
+      "praxis": [
+       {
+        "frage": "Kennst du die Phasen einer Verhandlung?",
+        "bezug": "Verhandlungsphasen"
+       },
+       {
+        "frage": "Könntest du mit unfairen Taktiken des Gegenübers umgehen?",
+        "bezug": "unfaire Verhandlungspartner*innen"
+       },
+       {
+        "frage": "Könntest du eine Verhandlungsstrategie entwickeln?",
+        "bezug": "Strategien und Taktiken"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H99",
+     "name": "Ansprechperson bei sexueller Belästigung: traumasensibel beraten",
+     "abschnitt": "Gleichstellung und Vielfalt",
+     "stufe": 4,
+     "art": "wahl",
+     "titel": [
+      "Beratungskompetenz bei sexueller Belästigung im Betrieb"
+     ],
+     "nach": [
+      {
+       "id": "H94",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Eine Kollegin vertraut dir an, dass ihr Vorgesetzter sie belästigt. Wüsstest du, wie du das Gespräch führst und was dann zu tun ist?",
+      "praxis": [
+       {
+        "frage": "Könntest du ein Gespräch so führen, dass die Betroffene sich nicht erneut verletzt fühlt?",
+        "bezug": "traumasensible Gesprächsführung"
+       },
+       {
+        "frage": "Kennst du die Rechte Betroffener nach AGG und BetrVG?",
+        "bezug": "rechtlicher Rahmen"
+       },
+       {
+        "frage": "Weißt du, welche externen Stellen unterstützen können?",
+        "bezug": "externe Unterstützung"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H19",
+     "name": "Umstieg: Kommunikation und Gremienarbeit",
+     "abschnitt": "Kommunikation und Gremienarbeit",
+     "stufe": 3,
+     "art": "umstieg",
+     "titel": [],
+     "nach": [
+      {
+       "id": "H02",
+       "formal": false
+      },
+      {
+       "id": "H03",
+       "formal": false
+      },
+      {
+       "id": "H04",
+       "formal": false
+      },
+      {
+       "id": "H05",
+       "formal": false
+      },
+      {
+       "id": "H06",
+       "formal": false
+      },
+      {
+       "id": "H07",
+       "formal": false
+      }
+     ],
+     "hinweis": "Erforderlich für: Vorsitz, Betriebsversammlung, Schriftführung, Verhandlungen",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "",
+      "praxis": []
+     }
+    },
+    {
+     "id": "H20",
+     "name": "Einmaleins: Reden und präsentieren",
+     "abschnitt": "Kommunikation und Gremienarbeit",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Präsentationstechniken für den Betriebsrat und SBV",
+      "Überzeugend reden und auftreten"
+     ],
+     "nach": [
+      {
+       "id": "H19",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Du sollst auf der nächsten Betriebsversammlung den Bericht des Betriebsrats vortragen. Würdest du dir das zutrauen?",
+      "praxis": [
+       {
+        "frage": "Könntest du eine Präsentation für die Betriebsversammlung aufbauen?",
+        "bezug": "Präsentation für die Betriebsversammlung"
+       },
+       {
+        "frage": "Könntest du Folien, Manuskript und Handout erstellen?",
+        "bezug": "Folien, Manuskripte, Handouts"
+       },
+       {
+        "frage": "Könntest du KI nutzen, um Texte zu kürzen oder Folien zu gestalten?",
+        "bezug": "KI und PowerPoint"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H21",
+     "name": "Einmaleins: Gespräche führen und beraten (auch als feste Gruppe)",
+     "abschnitt": "Kommunikation und Gremienarbeit",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Als Betriebsrät*in professionell beraten und begleiten",
+      "Erfolgreiche Gesprächsführung - im Dialog überzeugen und wirksam argumentieren!",
+      "Grundlagen der gekonnten Kommunikation",
+      "Grundlagen der gekonnten Konfliktkommunikation",
+      "Grundlagen der gekonnten Verhandlungskommunikation"
+     ],
+     "nach": [
+      {
+       "id": "H19",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Ein aufgebrachter Kollege kommt ins Betriebsratsbüro und will sofort Hilfe. Könntest du das Gespräch ruhig und zielgerichtet führen?",
+      "praxis": [
+       {
+        "frage": "Könntest du mit Fragen das eigentliche Problem herausarbeiten?",
+        "bezug": "Problemerfassung"
+       },
+       {
+        "frage": "Weißt du, wo die Grenzen deiner Beratung als Betriebsrat liegen?",
+        "bezug": "Grenzen der Beratung"
+       },
+       {
+        "frage": "Könntest du mit dem Kollegen ein Ziel und die nächsten Schritte vereinbaren?",
+        "bezug": "Beratungsziele und Kontrakt"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H22",
+     "name": "Einmaleins: Mit Konflikten umgehen",
+     "abschnitt": "Kommunikation und Gremienarbeit",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Mit Konflikten konstruktiv umgehen"
+     ],
+     "nach": [
+      {
+       "id": "H19",
+       "formal": false
+      },
+      {
+       "id": "H21",
+       "formal": true
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Zwei Schichtführer liegen im Streit, das Team leidet darunter. Könntest du helfen, den Konflikt zu klären?",
+      "praxis": [
+       {
+        "frage": "Könntest du einschätzen, auf welcher Eskalationsstufe ein Konflikt steht?",
+        "bezug": "Eskalationsstufen"
+       },
+       {
+        "frage": "Kennst du dein eigenes Verhalten in Konflikten?",
+        "bezug": "eigenes Konfliktverhalten"
+       },
+       {
+        "frage": "Könntest du ein Konfliktgespräch moderieren?",
+        "bezug": "Moderation im Konfliktgespräch"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H23",
+     "name": "Einmaleins: Verhandeln",
+     "abschnitt": "Kommunikation und Gremienarbeit",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Als Betriebsrat auf Augenhöhe mit dem Arbeitgeber verhandeln",
+      "Verhandlungen erfolgreich führen"
+     ],
+     "nach": [
+      {
+       "id": "H19",
+       "formal": false
+      },
+      {
+       "id": "H21",
+       "formal": true
+      },
+      {
+       "id": "H22",
+       "formal": true
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Der Betriebsrat verhandelt nächste Woche mit der Personalleitung über die Urlaubsplanung. Könntest du die Verhandlung vorbereiten?",
+      "praxis": [
+       {
+        "frage": "Könntest du Verhandlungsziele und Rückfallpositionen festlegen?",
+        "bezug": "Zielbestimmung"
+       },
+       {
+        "frage": "Könntest du die Rollen im Verhandlungsteam verteilen?",
+        "bezug": "Rollenverteilung"
+       },
+       {
+        "frage": "Könntest du hinter den Standpunkten die Interessen der Gegenseite erkennen?",
+        "bezug": "vom Standpunkt zum Interesse"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H24",
+     "name": "Sitzungen moderieren und leiten",
+     "abschnitt": "Kommunikation und Gremienarbeit",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Besprechungen moderieren und leiten"
+     ],
+     "nach": [
+      {
+       "id": "H19",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Du sollst eine Betriebsratssitzung leiten, die oft ausufert. Wüsstest du, wie du sie strukturierst?",
+      "praxis": [
+       {
+        "frage": "Könntest du eine Sitzung nach einem festen Ablauf moderieren?",
+        "bezug": "Moderationszyklus"
+       },
+       {
+        "frage": "Könntest du Ideen sammeln, sichtbar machen und zur Entscheidung führen?",
+        "bezug": "Ideensammlung, Entscheidungstechniken"
+       },
+       {
+        "frage": "Wüsstest du, wie du mit Störungen und Vielrednern umgehst?",
+        "bezug": "Störungen und Widerstände"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H25",
+     "name": "Öffentlichkeitsarbeit: Konzept, Schreiben, digital, mit KI",
+     "abschnitt": "Kommunikation und Gremienarbeit",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Betriebliche Öffentlichkeitsarbeit – Best Practice 2027",
+      "Effiziente Öffentlichkeitsarbeit mit KI",
+      "Moderne Öffentlichkeitsarbeit: digital konzipiert, digital realisiert",
+      "Schreibwerkstatt für engagierte Interessenvertretungen"
+     ],
+     "nach": [
+      {
+       "id": "H19",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Nach der Wahl will der Betriebsrat der Belegschaft zeigen, wofür er steht. Könntest du eine kleine Kampagne planen?",
+      "praxis": [
+       {
+        "frage": "Könntest du drei Kernbotschaften für den Betriebsrat formulieren?",
+        "bezug": "Kernbotschaften"
+       },
+       {
+        "frage": "Wüsstest du, welches Medium im Betrieb wen erreicht: Aushang, Mail, Intranet, Video?",
+        "bezug": "Medienkompass"
+       },
+       {
+        "frage": "Kennst du die Informationsrechte und -pflichten des Betriebsrats gegenüber der Belegschaft?",
+        "bezug": "Informationsrechte"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H26",
+     "name": "Business English für Interessenvertretungen",
+     "abschnitt": "Kommunikation und Gremienarbeit",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Teil 1:Anfänger*innen mit geringen Vorkenntnissen",
+      "Teil 2: Fortgeschrittene mit mittleren bis guten Vorkenntnissen"
+     ],
+     "nach": [
+      {
+       "id": "H19",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Dein Betrieb gehört zu einem internationalen Konzern und du sollst dich mit Kolleg*innen aus anderen Ländern abstimmen. Könntest du das auf Englisch?",
+      "praxis": [
+       {
+        "frage": "Könntest du dich und dein Unternehmen auf Englisch vorstellen?",
+        "bezug": "sich und das Unternehmen vorstellen"
+       },
+       {
+        "frage": "Könntest du die Arbeit eines Betriebsrats auf Englisch beschreiben?",
+        "bezug": "Tätigkeit eines Betriebsrats"
+       },
+       {
+        "frage": "Kämst du auf einer Dienstreise auf Englisch zurecht?",
+        "bezug": "Geschäftsreisen"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H27",
+     "name": "Gremium als Team: Zusammenarbeit, Projekte, agile Methoden",
+     "abschnitt": "Kommunikation und Gremienarbeit",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Agiles Arbeiten im Betriebsrat und in der SBV",
+      "Die Vorhaben des Betriebsrats und der SBV: Von der Planung zur Realisierung",
+      "Inkludierte Interessenvertretung: Zusammenarbeit zwischen Betriebsrat, JAV und Schwerbehindertenvertretung",
+      "Soziale Kompetenzen für die Gremienarbeit"
+     ],
+     "nach": [
+      {
+       "id": "H01",
+       "formal": true
+      },
+      {
+       "id": "H19",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Im Gremium bleiben Aufgaben liegen und keiner weiß, wer woran arbeitet. Könntest du die Zusammenarbeit neu organisieren?",
+      "praxis": [
+       {
+        "frage": "Kennst du Methoden wie Kanban oder Scrum und könntest du eine davon im Gremium nutzen?",
+        "bezug": "agile Methoden"
+       },
+       {
+        "frage": "Könntest du ein Projekt des Betriebsrats mit einem Board planen und verfolgen?",
+        "bezug": "agiles Projektmanagement"
+       },
+       {
+        "frage": "Könntest du kritisch bewerten, welche agilen Ansätze zur Interessenvertretung passen?",
+        "bezug": "kritische Bewertung"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H28",
+     "name": "Protokollführung",
+     "abschnitt": "Kommunikation und Gremienarbeit",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Protokollführung für Interessenvertretungen"
+     ],
+     "nach": [
+      {
+       "id": "H19",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Du bist Schriftführer*in und ein Beschluss wird später angefochten. Wüsstest du, ob dein Protokoll rechtlich trägt?",
+      "praxis": [
+       {
+        "frage": "Kennst du die Mindestanforderungen an eine Sitzungsniederschrift nach § 34 BetrVG?",
+        "bezug": "gesetzliche Anforderungen"
+       },
+       {
+        "frage": "Könntest du zwischen Wort-, Verlaufs- und Ergebnisprotokoll wählen?",
+        "bezug": "Protokollarten"
+       },
+       {
+        "frage": "Wüsstest du, wer das Protokoll einsehen darf und wie lange es aufbewahrt wird?",
+        "bezug": "Einsichtnahme, Aufbewahrung"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H29",
+     "name": "KI als Werkzeug in der Gremienarbeit (Präsenz + online)",
+     "abschnitt": "Kommunikation und Gremienarbeit",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Copilot für Betriebsräte /SBV – Praxis: Verstehen und anwenden",
+      "KI-Kompetenz für ein gesundes Zeitmanagement",
+      "KI-Kompetenz. Praxisnah. Rechtssicher. Zukunftsfest",
+      "Künstliche Intelligenz verstehen und nutzen: Praktischer Einsatz für Betriebsräte (ONLINE)",
+      "Toolbox KI in der BR- und SBV-Arbeit",
+      "Wie kann der Wirtschaftsausschuss Künstliche Intelligenz für die eigene Arbeit einsetzen?",
+      "Künstliche Intelligenz verstehen und nutzen: Praktischer Einsatz für BR"
+     ],
+     "nach": [
+      {
+       "id": "H19",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Du hast Copilot im Betriebsratsbüro zur Verfügung. Könntest du damit eine Sitzung vorbereiten, ohne Beschäftigtendaten preiszugeben?",
+      "praxis": [
+       {
+        "frage": "Könntest du einen Prompt so formulieren, dass das Ergebnis brauchbar ist?",
+        "bezug": "Prompts formulieren"
+       },
+       {
+        "frage": "Könntest du KI in Word und Excel für die Gremienarbeit einsetzen?",
+        "bezug": "Word, Excel"
+       },
+       {
+        "frage": "Wüsstest du, was beim Datenschutz zu beachten ist?",
+        "bezug": "datenschutzkonformer Einsatz"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H30",
+     "name": "Digital arbeiten im BR-Büro: PC, Office, Excel (Grund- und Aufbautermine)",
+     "abschnitt": "Kommunikation und Gremienarbeit",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Digitale Kompetenz für Betriebsräte und SBV: PC-Grundlagen, KI und mehr",
+      "Excel professionell im Betriebsrat eingesetzt",
+      "Excel-Grundlagen für Betriebsrat und SBV"
+     ],
+     "nach": [
+      {
+       "id": "H19",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Du sollst eine Einladung zur Betriebsversammlung als Serienbrief verschicken. Kämst du damit zurecht?",
+      "praxis": [
+       {
+        "frage": "Könntest du in Word einen Aushang mit Tabelle und Bild gestalten?",
+        "bezug": "Textverarbeitung"
+       },
+       {
+        "frage": "Könntest du die Ablage des Betriebsrats digital strukturieren?",
+        "bezug": "strukturierte Ablage"
+       },
+       {
+        "frage": "Wüsstest du, welche Hard- und Software der Betriebsrat verlangen kann?",
+        "bezug": "Hard- und Software"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H31",
+     "name": "BR-Assistenz: Büroorganisation und Rechtsgrundlagen",
+     "abschnitt": "Kommunikation und Gremienarbeit",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Das Betriebsratssekretariat: Bürokommunikation und Büroorganisation",
+      "Rechtssicherheit in der Betriebsrats-Assistenz: Grundlagen"
+     ],
+     "nach": [
+      {
+       "id": "H19",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Du arbeitest im Betriebsratsbüro und sollst Vorlagen und Ablage neu aufbauen. Könntest du das?",
+      "praxis": [
+       {
+        "frage": "Könntest du Word-Vorlagen für Einladungen und Beschlüsse anlegen?",
+        "bezug": "Dokumenten- und Formatvorlagen"
+       },
+       {
+        "frage": "Könntest du im eigenen Datenbestand schnell ein altes Dokument finden?",
+        "bezug": "Recherche"
+       },
+       {
+        "frage": "Wüsstest du, wo im BetrVG etwas zu finden ist?",
+        "bezug": "Umgang mit Gesetzen"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H32",
+     "name": "Gesund bleiben im Amt: Selbstorganisation, Stress, Resilienz (Termine für Vorsitzende und SBV)",
+     "abschnitt": "Kommunikation und Gremienarbeit",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Arbeitsorganisation und Stressmanagement in der Betriebsrats- und SBV-Arbeit",
+      "Gesund und fit trotz Betriebsratsvorsitz!",
+      "Gesundheitsmanagement für BR-Mitglieder und SBVen",
+      "Gesundheitsschutz für Schwerbehindertenvertretungen"
+     ],
+     "nach": [
+      {
+       "id": "H19",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Seit der Wahl arbeitest du oft bis spät und nimmst Probleme mit nach Hause. Hättest du Mittel, um gegenzusteuern?",
+      "praxis": [
+       {
+        "frage": "Könntest du erkennen, was dir im Alltag die meiste Zeit raubt?",
+        "bezug": "Zeitdiebe erkennen"
+       },
+       {
+        "frage": "Könntest du Aufgaben im Gremium abgeben?",
+        "bezug": "Delegation"
+       },
+       {
+        "frage": "Kennst du Warnsignale für ein Burnout?",
+        "bezug": "Burnout-Phasenmodell"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H33",
+     "name": "Rhetorik für Fortgeschrittene",
+     "abschnitt": "Kommunikation und Gremienarbeit",
+     "stufe": 4,
+     "art": "wahl",
+     "titel": [
+      "Expertinnen- und Expertentraining \"Strategische Gesprächsführung\""
+     ],
+     "nach": [
+      {
+       "id": "H19",
+       "formal": false
+      },
+      {
+       "id": "H20",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "In Verhandlungen wirst du von der Gegenseite regelmäßig unterbrochen und unter Druck gesetzt. Könntest du souverän reagieren?",
+      "praxis": [
+       {
+        "frage": "Könntest du unfaire rhetorische Tricks erkennen und abwehren?",
+        "bezug": "fiese Tricks erkennen"
+       },
+       {
+        "frage": "Könntest du ein schwieriges Gespräch planen und dabei Kurs halten?",
+        "bezug": "Gespräche planen"
+       },
+       {
+        "frage": "Könntest du mit Fragen ein Gespräch in deine Richtung lenken?",
+        "bezug": "Fragetechnik"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H34",
+     "name": "Konfliktberatung und Mediation (Reihe mit Supervision)",
+     "abschnitt": "Kommunikation und Gremienarbeit",
+     "stufe": 4,
+     "art": "wahl",
+     "titel": [
+      "Teil 1: Grundlagen der Mediation, Übung, Anwendung",
+      "Teil 1: Systemische Grundlagen und Konfliktkompetenz im Betrieb",
+      "Teil 2: Mediation - Praxis im Betrieb, Reflexion, Transfer",
+      "Teil 2: Methodenvielfalt und systemische Interventionen",
+      "Teil 3 (Aufbaukurs): Mediation in der innerbetrieblichen Praxis - Fallbearbeitung",
+      "Teil 3: Konfliktkultur in der Organisation gestalten",
+      "Teil 4 (Aufbaukurs): Organisations- und Wirtschaftsmediation, Intervision, Supervision (danach noch \"Intervision und Fallberatung\" und \"Ausbildungsabschluss und Supervision\")"
+     ],
+     "nach": [
+      {
+       "id": "H19",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Ein Konflikt zwischen zwei Abteilungen eskaliert und beide Seiten suchen beim Betriebsrat Hilfe. Könntest du eine Mediation leiten?",
+      "praxis": [
+       {
+        "frage": "Könntest du entscheiden, ob ein Konflikt für eine Mediation geeignet ist?",
+        "bezug": "Anwendungsbereiche"
+       },
+       {
+        "frage": "Könntest du allparteilich bleiben, wenn Hierarchie und Macht im Spiel sind?",
+        "bezug": "Haltung, Hierarchien und Macht"
+       },
+       {
+        "frage": "Könntest du Spielregeln aufstellen und durchsetzen?",
+        "bezug": "Rahmenbedingungen"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H35",
+     "name": "Prozessberatung und Coaching im Gremium (Reihe mit Supervision)",
+     "abschnitt": "Kommunikation und Gremienarbeit",
+     "stufe": 4,
+     "art": "wahl",
+     "titel": [
+      "Teil 1: Grundelemente des systemischen Denkens und Handelns erlernen",
+      "Teil 1: meine Rollen, meine Herausforderungen und vom Coaching zum Coach",
+      "Teil 2: Beratungsgrundlage erlernen und das eigene Beraterprofil herausarbeiten",
+      "Teil 2: Persönlichkeit, Glaubenssätze und Veränderungen",
+      "Teil 3: Ergebnissicherung im Betrieb und herausfordernde Situationen",
+      "Teil 3: Zielgerichtete Ausübung der Beraterrolle",
+      "Teil 4: Den eigenen Veränderungsprozess in der Beraterrolle darstellen",
+      "Teil 4: Konfliktbearbeitung und Coaching mit Gruppen und Teams",
+      "Teil 5: Abschlussmodul",
+      "Teil 5: Prüfungsvorbereitung und Zertifizierung als systemische*r Prozessberater*in",
+      "Teil 6: Abschlussprüfung und Zertifizierung"
+     ],
+     "nach": [
+      {
+       "id": "H19",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Im Gremium gibt es Lager, die sich gegenseitig blockieren. Könntest du den Gremiumsprozess begleiten und klären helfen?",
+      "praxis": [
+       {
+        "frage": "Könntest du Abhängigkeiten und Wechselwirkungen im Gremium sichtbar machen?",
+        "bezug": "Wechselwirkungen im Gremium"
+       },
+       {
+        "frage": "Könntest du eine Standortbestimmung des Gremiums durchführen?",
+        "bezug": "Standortbestimmung"
+       },
+       {
+        "frage": "Könntest du beobachtende von bewertender Sprache unterscheiden?",
+        "bezug": "beobachtende Sprache"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H87",
+     "name": "Umstieg: Recht und Personal",
+     "abschnitt": "Recht und Personal",
+     "stufe": 3,
+     "art": "umstieg",
+     "titel": [],
+     "nach": [
+      {
+       "id": "H02",
+       "formal": false
+      },
+      {
+       "id": "H03",
+       "formal": false
+      },
+      {
+       "id": "H04",
+       "formal": false
+      },
+      {
+       "id": "H05",
+       "formal": false
+      },
+      {
+       "id": "H06",
+       "formal": false
+      },
+      {
+       "id": "H07",
+       "formal": false
+      }
+     ],
+     "hinweis": "Erforderlich für: Personalausschuss, alle Mitglieder",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "",
+      "praxis": []
+     }
+    },
+    {
+     "id": "H88",
+     "name": "Arbeitsrecht vertiefen (für Erfahrene)",
+     "abschnitt": "Recht und Personal",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Die häufigsten Irrtümer und Fehler im Arbeitsrecht",
+      "Fresh-Up: Arbeitsrechtwissen auffrischen und aktualisieren"
+     ],
+     "nach": [
+      {
+       "id": "H87",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Du bist schon länger im Betriebsrat und merkst, dass manche deiner Rechtskenntnisse veraltet sind. Würdest du aktuelle Streitfragen sicher einordnen?",
+      "praxis": [
+       {
+        "frage": "Könntest du die Sozialauswahl bei einer betriebsbedingten Kündigung prüfen?",
+        "bezug": "Kündigung, soziale Auswahl"
+       },
+       {
+        "frage": "Kennst du die Folgen von Bezugnahmeklauseln im Arbeitsvertrag?",
+        "bezug": "Bezugnahmeklauseln"
+       },
+       {
+        "frage": "Könntest du die richtige Anhörung des Betriebsrats vor einer Kündigung beurteilen?",
+        "bezug": "Anhörung des Betriebsrats"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H89",
+     "name": "Rechte des BR sichern: Formfehler, Haftung, Behinderung",
+     "abschnitt": "Recht und Personal",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Achtung Stolperfalle! Als Betriebsrat Fehler vermeiden",
+      "Betriebsratstätigkeit: Behinderungen und Störungen"
+     ],
+     "nach": [
+      {
+       "id": "H02",
+       "formal": true
+      },
+      {
+       "id": "H03",
+       "formal": true
+      },
+      {
+       "id": "H04",
+       "formal": true
+      },
+      {
+       "id": "H05",
+       "formal": true
+      },
+      {
+       "id": "H06",
+       "formal": true
+      },
+      {
+       "id": "H07",
+       "formal": true
+      },
+      {
+       "id": "H87",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Der Arbeitgeber zweifelt einen Beschluss des Betriebsrats an, weil die Einladung fehlerhaft war. Wüsstest du, ob er recht hat?",
+      "praxis": [
+       {
+        "frage": "Könntest du eine Betriebsratssitzung so einberufen, dass die Beschlüsse rechtssicher sind?",
+        "bezug": "Geschäftsführung des BR"
+       },
+       {
+        "frage": "Kennst du den Unterschied zwischen Bedenken und Widerspruch bei einer Kündigung?",
+        "bezug": "Fehler bei personellen Maßnahmen"
+       },
+       {
+        "frage": "Wüsstest du, wann Betriebsratsmitglieder haften können?",
+        "bezug": "Haftung des Betriebsrats"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H90",
+     "name": "Leiharbeit, Werkvertrag, Auslandseinsatz",
+     "abschnitt": "Recht und Personal",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Arbeitsrecht und auswärtige Beschäftigung",
+      "Werkvertrag und Leiharbeit"
+     ],
+     "nach": [
+      {
+       "id": "H08",
+       "formal": false
+      },
+      {
+       "id": "H09",
+       "formal": false
+      },
+      {
+       "id": "H10",
+       "formal": false
+      },
+      {
+       "id": "H87",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Ein Kollege soll für drei Monate auf eine Montage ins Ausland. Wüsstest du, was der Betriebsrat dabei mitbestimmt?",
+      "praxis": [
+       {
+        "frage": "Könntest du prüfen, ob eine Versetzung nach § 99 BetrVG vorliegt?",
+        "bezug": "Begriff der Versetzung"
+       },
+       {
+        "frage": "Weißt du, wo das Direktionsrecht des Arbeitgebers endet?",
+        "bezug": "Grenzen des Direktionsrechts"
+       },
+       {
+        "frage": "Kennst du Inhalte einer Betriebsvereinbarung zur Auswärtsbeschäftigung?",
+        "bezug": "Muster-BV"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H91",
+     "name": "Sozialversicherung und Übergang in die Rente",
+     "abschnitt": "Recht und Personal",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Praxisforum: Rente und Sozialversicherung",
+      "Renten- und Sozialversicherungsrecht für den Betriebsrat und die SBV",
+      "Übergang in den Ruhestand - Aufgaben des BR"
+     ],
+     "nach": [
+      {
+       "id": "H02",
+       "formal": true
+      },
+      {
+       "id": "H03",
+       "formal": true
+      },
+      {
+       "id": "H04",
+       "formal": true
+      },
+      {
+       "id": "H05",
+       "formal": true
+      },
+      {
+       "id": "H06",
+       "formal": true
+      },
+      {
+       "id": "H07",
+       "formal": true
+      },
+      {
+       "id": "H87",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Ein Kollege mit 61 fragt, wann er ohne Abschläge in Rente gehen kann. Könntest du ihm eine erste Orientierung geben?",
+      "praxis": [
+       {
+        "frage": "Kennst du die Wege in die Rente: Altersteilzeit, Langzeitkonto, flexibler Übergang?",
+        "bezug": "Strategien des Übergangs"
+       },
+       {
+        "frage": "Wüsstest du, welche Rechte schwerbehinderte Beschäftigte beim Rentenbeginn haben?",
+        "bezug": "SGB IX"
+       },
+       {
+        "frage": "Wüsstest du, was bei drohender Arbeitslosigkeit zu Sperrzeiten zu beachten ist?",
+        "bezug": "Arbeitslosenversicherung"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H92",
+     "name": "Qualifizierung und Personalentwicklung mitbestimmen (§§ 96–98, KI-Kompetenzen, Beurteilung)",
+     "abschnitt": "Recht und Personal",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Beschäftigungssicherung durch betriebliche Qualifizierung – Gestaltungsmöglichkeiten des Betriebsrats",
+      "Beurteilungssysteme, Arbeitszeugnisse, Zielvereinbarungen und Mitarbeitergespräche",
+      "Teil 1: Personalmanagement verstehen - Personalentwicklung mitgestalten",
+      "Teil 2: Strategische Personalplanung in Zeiten des Umbruchs",
+      "Teil 3: Veränderungsprozesse beteiligungsorientiert gestalten",
+      "Wie Betriebsräte bei der Qualifizierung für KI-Systeme mitbestimmen können"
+     ],
+     "nach": [
+      {
+       "id": "H01",
+       "formal": true
+      },
+      {
+       "id": "H87",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Durch neue Technik ändern sich viele Arbeitsplätze, Weiterbildung findet kaum statt. Wüsstest du, wie der Betriebsrat Qualifizierung durchsetzen kann?",
+      "praxis": [
+       {
+        "frage": "Kennst du die Rechte des Betriebsrats nach §§ 96–98 BetrVG?",
+        "bezug": "Beteiligungsrechte"
+       },
+       {
+        "frage": "Könntest du den Bildungsbedarf in einer Abteilung ermitteln?",
+        "bezug": "Berufsbildungsbedarf"
+       },
+       {
+        "frage": "Wüsstest du, was der Betriebsrat bei Zielvereinbarungen und Mitarbeitergesprächen mitbestimmt?",
+        "bezug": "Zielvereinbarungen"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H93",
+     "name": "Zertifikat Arbeitsrecht plus",
+     "abschnitt": "Recht und Personal",
+     "stufe": 4,
+     "art": "wahl",
+     "titel": [
+      "Arbeitsrecht plus - Lehrgang 4",
+      "Arbeitsrecht plus - Lehrgang 5",
+      "Arbeitsrecht plus - Lehrgang 6"
+     ],
+     "nach": [
+      {
+       "id": "H87",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Du willst dein arbeitsrechtliches Wissen mit einem Zertifikat abschließen und im Gremium die Rechtsfragen übernehmen. Fühlst du dich dafür bereit?",
+      "praxis": []
+     }
+    },
+    {
+     "id": "H65",
+     "name": "Umstieg: Wirtschaft und Transformation",
+     "abschnitt": "Wirtschaft und Transformation",
+     "stufe": 3,
+     "art": "umstieg",
+     "titel": [],
+     "nach": [
+      {
+       "id": "H02",
+       "formal": false
+      },
+      {
+       "id": "H03",
+       "formal": false
+      },
+      {
+       "id": "H04",
+       "formal": false
+      },
+      {
+       "id": "H05",
+       "formal": false
+      },
+      {
+       "id": "H06",
+       "formal": false
+      },
+      {
+       "id": "H07",
+       "formal": false
+      }
+     ],
+     "hinweis": "Erforderlich für: Wirtschaftsausschuss",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "",
+      "praxis": []
+     }
+    },
+    {
+     "id": "H66",
+     "name": "WA III: Grundlagen der Betriebswirtschaft",
+     "abschnitt": "Wirtschaft und Transformation",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Grundlagen der Betriebswirtschaft"
+     ],
+     "nach": [
+      {
+       "id": "H02",
+       "formal": false
+      },
+      {
+       "id": "H03",
+       "formal": false
+      },
+      {
+       "id": "H04",
+       "formal": false
+      },
+      {
+       "id": "H05",
+       "formal": false
+      },
+      {
+       "id": "H06",
+       "formal": false
+      },
+      {
+       "id": "H07",
+       "formal": false
+      },
+      {
+       "id": "H65",
+       "formal": false
+      },
+      {
+       "id": "H67",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Die Geschäftsführung legt eine Kostenrechnung vor, um Einsparungen zu begründen. Könntest du die Zahlen hinterfragen?",
+      "praxis": [
+       {
+        "frage": "Kennst du die Grundlagen der Kosten- und Leistungsrechnung?",
+        "bezug": "Kosten- und Leistungsrechnung"
+       },
+       {
+        "frage": "Könntest du Unternehmensstrategie und Planung aus Beschäftigtensicht bewerten?",
+        "bezug": "Unternehmensstrategien"
+       },
+       {
+        "frage": "Hättest du betriebswirtschaftliche Gegenvorschläge parat?",
+        "bezug": "Gestaltungsansätze aus Beschäftigtensicht"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H67",
+     "name": "WA I: Einführung in die Arbeit des Wirtschaftsausschusses",
+     "abschnitt": "Wirtschaft und Transformation",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Einführung in die Arbeit des Wirtschaftsausschusses"
+     ],
+     "nach": [
+      {
+       "id": "H02",
+       "formal": false
+      },
+      {
+       "id": "H03",
+       "formal": false
+      },
+      {
+       "id": "H04",
+       "formal": false
+      },
+      {
+       "id": "H05",
+       "formal": false
+      },
+      {
+       "id": "H06",
+       "formal": false
+      },
+      {
+       "id": "H07",
+       "formal": false
+      },
+      {
+       "id": "H65",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Du wurdest in den Wirtschaftsausschuss entsandt und die erste Sitzung steht an. Wüsstest du, welche Informationen du verlangen kannst?",
+      "praxis": [
+       {
+        "frage": "Kennst du die Informations- und Beratungsrechte des Wirtschaftsausschusses?",
+        "bezug": "Informations- und Beratungsrechte"
+       },
+       {
+        "frage": "Könntest du ein Arbeitsprogramm für den Wirtschaftsausschuss entwickeln?",
+        "bezug": "Arbeitsprogramm"
+       },
+       {
+        "frage": "Könntest du erste Kennzahlen aus dem Jahresabschluss lesen?",
+        "bezug": "erste Kennzahlen"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H68",
+     "name": "WA II: Strategische Personalplanung",
+     "abschnitt": "Wirtschaft und Transformation",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Strategische Personalplanung im Wirtschaftsausschuss"
+     ],
+     "nach": [
+      {
+       "id": "H65",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Die Geschäftsführung kündigt an, in den nächsten Jahren Personal abzubauen, ohne eine Planung vorzulegen. Wüsstest du, wie du die Personalplanung einforderst?",
+      "praxis": [
+       {
+        "frage": "Könntest du aus der Unternehmensplanung den künftigen Personalbedarf ableiten?",
+        "bezug": "von der Unternehmensplanung zur Personalplanung"
+       },
+       {
+        "frage": "Kennst du Instrumente zur Beschäftigungssicherung?",
+        "bezug": "Beschäftigung sichern"
+       },
+       {
+        "frage": "Wüsstest du, wann der Wirtschaftsausschuss die Einigungsstelle nach § 109 BetrVG anrufen kann?",
+        "bezug": "Einigungsstelle § 109"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H69",
+     "name": "WA IV: Bilanzanalyse",
+     "abschnitt": "Wirtschaft und Transformation",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Bilanzanalyse leicht gemacht"
+     ],
+     "nach": [
+      {
+       "id": "H02",
+       "formal": false
+      },
+      {
+       "id": "H03",
+       "formal": false
+      },
+      {
+       "id": "H04",
+       "formal": false
+      },
+      {
+       "id": "H05",
+       "formal": false
+      },
+      {
+       "id": "H06",
+       "formal": false
+      },
+      {
+       "id": "H07",
+       "formal": false
+      },
+      {
+       "id": "H65",
+       "formal": false
+      },
+      {
+       "id": "H67",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Der Jahresabschluss zeigt einen Verlust, die Geschäftsführung fordert Verzicht. Könntest du prüfen, ob die Bilanz das hergibt?",
+      "praxis": [
+       {
+        "frage": "Könntest du Bilanz und Gewinn- und Verlustrechnung lesen?",
+        "bezug": "Bilanz, GuV"
+       },
+       {
+        "frage": "Wüsstest du, wie Bilanzierungsspielräume genutzt werden?",
+        "bezug": "Bilanzierungsspielräume"
+       },
+       {
+        "frage": "Könntest du Kennziffern bilden und deuten?",
+        "bezug": "Kennziffern"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H70",
+     "name": "WA vertieft: Konzernstrukturen und Kapitalbeteiligung",
+     "abschnitt": "Wirtschaft und Transformation",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Beteiligung von Belegschaften am Unternehmenskapital: Rolle des Betriebsrats",
+      "Wirtschaftsausschussarbeit in komplexen Unternehmensstrukturen (rechte Seite)"
+     ],
+     "nach": [
+      {
+       "id": "H02",
+       "formal": false
+      },
+      {
+       "id": "H03",
+       "formal": false
+      },
+      {
+       "id": "H04",
+       "formal": false
+      },
+      {
+       "id": "H05",
+       "formal": false
+      },
+      {
+       "id": "H06",
+       "formal": false
+      },
+      {
+       "id": "H07",
+       "formal": false
+      },
+      {
+       "id": "H65",
+       "formal": false
+      },
+      {
+       "id": "H67",
+       "formal": false
+      },
+      {
+       "id": "H68",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Dein Betrieb gehört zu einem verschachtelten Konzern und Beschäftigten werden Unternehmensanteile angeboten. Könntest du beides bewerten?",
+      "praxis": [
+       {
+        "frage": "Könntest du aus einem Konzernabschluss Informationen für die Interessenvertretung ziehen?",
+        "bezug": "Konzernabschluss"
+       },
+       {
+        "frage": "Kennst du Modelle der Mitarbeiterkapitalbeteiligung und ihre Risiken?",
+        "bezug": "Kapitalbeteiligung"
+       },
+       {
+        "frage": "Wüsstest du, welche Konzerngesellschaften zu deinem Unternehmen gehören?",
+        "bezug": "Betriebsfamilie"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H71",
+     "name": "Krise, Risiko, Standort: Frühwarnung und Handlungsoptionen",
+     "abschnitt": "Wirtschaft und Transformation",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "(Risiko)management - Analyse und strategische Planung",
+      "Das Unternehmen in der Krise",
+      "Standorte fair bewerten - Arbeitsplätze sichern!"
+     ],
+     "nach": [
+      {
+       "id": "H07",
+       "formal": false
+      },
+      {
+       "id": "H65",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Aufträge brechen ein, aber die Geschäftsführung spricht von einer „vorübergehenden Delle“. Könntest du das Risiko für den Standort einschätzen?",
+      "praxis": [
+       {
+        "frage": "Könntest du den Risikobericht im Jahresabschluss auswerten?",
+        "bezug": "Risikobericht"
+       },
+       {
+        "frage": "Könntest du mit einer Checkliste eine Risiko-Inventur machen?",
+        "bezug": "Risiko-Inventur"
+       },
+       {
+        "frage": "Könntest du Szenarien für den Standort durchspielen?",
+        "bezug": "Szenarien"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H72",
+     "name": "Sozialplan und Interessenausgleich verhandeln",
+     "abschnitt": "Wirtschaft und Transformation",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Stark verhandeln in schwierigen Zeiten"
+     ],
+     "nach": [
+      {
+       "id": "H07",
+       "formal": true
+      },
+      {
+       "id": "H65",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Die Schließung einer Abteilung ist beschlossen, morgen beginnen die Sozialplanverhandlungen. Wäre das Gremium gut aufgestellt?",
+      "praxis": [
+       {
+        "frage": "Könntest du eine Verhandlungsstrategie für den Sozialplan entwickeln?",
+        "bezug": "Strategieentwicklung"
+       },
+       {
+        "frage": "Wüsstest du, wann und wie ihr Sachverständige einbindet?",
+        "bezug": "Sachverständige"
+       },
+       {
+        "frage": "Kennst du das Harvard-Konzept und könntest du es anwenden?",
+        "bezug": "Verhandlungsführung"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H73",
+     "name": "Transformationsvereinbarungen und Zukunftstarifverträge",
+     "abschnitt": "Wirtschaft und Transformation",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Transfomationsvereinbarungen und Zukunftstarifverträge betrieblich umsetzen"
+     ],
+     "nach": [
+      {
+       "id": "H65",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Dein Arbeitgeber plant den Umstieg auf neue Produkte. Wüsstest du, wie eine Transformationsvereinbarung die Beschäftigung absichern kann?",
+      "praxis": [
+       {
+        "frage": "Kennst du den Unterschied zwischen Transformationsvereinbarung und Zukunftstarifvertrag?",
+        "bezug": "Bedeutung"
+       },
+       {
+        "frage": "Könntest du Chancen und Risiken für deinen Betrieb ermitteln?",
+        "bezug": "Handlungsbedarfe"
+       },
+       {
+        "frage": "Kennst du Beispiele aus anderen Betrieben?",
+        "bezug": "Erfahrungsaustausch"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H74",
+     "name": "Transformation im eigenen Betrieb (Termine: Büro/Engineering, Automobil, KMU)",
+     "abschnitt": "Wirtschaft und Transformation",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Neue Herausforderungen für mittelständische Betriebe",
+      "Transformation im Büro",
+      "Zukunft der Jobgruppen in der Automobil- und Zulieferindustrie gestalten"
+     ],
+     "nach": [
+      {
+       "id": "H02",
+       "formal": true
+      },
+      {
+       "id": "H03",
+       "formal": true
+      },
+      {
+       "id": "H65",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Dein Betrieb steht vor großen Veränderungen durch neue Technik und Märkte. Könntest du für das Gremium die nächsten Schritte planen?",
+      "praxis": [
+       {
+        "frage": "Könntest du die strategische Lage deines Betriebs beschreiben?",
+        "bezug": "strategische Verortung"
+       },
+       {
+        "frage": "Wüsstest du, welche Spielräume das Betriebsverfassungsrecht bei der Transformation bietet?",
+        "bezug": "Spielräume der Mitwirkung"
+       },
+       {
+        "frage": "Könntest du die Folgen neuer Steuerungssysteme wie MES für die Arbeit einschätzen?",
+        "bezug": "Fertigungssteuerung"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H75",
+     "name": "Betrieblicher Umwelt- und Klimaschutz",
+     "abschnitt": "Wirtschaft und Transformation",
+     "stufe": 3,
+     "art": "wahl",
+     "titel": [
+      "Betrieblicher Umweltschutz als Aufgabe des Betriebsrats"
+     ],
+     "nach": [
+      {
+       "id": "H65",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Der Betriebsrat will, dass der Betrieb klimafreundlicher wird. Wüsstest du, welche Rechte er dafür hat?",
+      "praxis": [
+       {
+        "frage": "Kennst du die Aufgaben des Betriebsrats im Umweltschutz nach § 80 und § 89 BetrVG?",
+        "bezug": "Aufgaben des BR"
+       },
+       {
+        "frage": "Wüsstest du, wann der Wirtschaftsausschuss beim Umweltschutz zu informieren ist?",
+        "bezug": "Wirtschaftsausschuss"
+       },
+       {
+        "frage": "Könntest du eine freiwillige Betriebsvereinbarung zum Umweltmanagement vorschlagen?",
+        "bezug": "freiwillige BV"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H76",
+     "name": "Ausbildungsreihe Zukunft der Arbeit gestalten (Projekt)",
+     "abschnitt": "Wirtschaft und Transformation",
+     "stufe": 4,
+     "art": "wahl",
+     "titel": [
+      "Teil 1: Transformation - Technologien und Treiber der Entwicklung",
+      "Teil 2: Strategie – Einflussfaktoren für eine sozial-ökologische Zukunft",
+      "Teil 3: Mitbestimmung – Transformationsperspektiven umsetzen und Rückhalt gewinnen"
+     ],
+     "nach": [
+      {
+       "id": "H65",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Dein Gremium will ein eigenes Projekt zur Zukunft des Standorts starten. Könntest du es leiten?",
+      "praxis": [
+       {
+        "frage": "Könntest du eine betriebliche Transformationslandkarte erstellen?",
+        "bezug": "Transformationslandkarten"
+       },
+       {
+        "frage": "Könntest du ein Projekt planen und steuern?",
+        "bezug": "Projektmanagement"
+       },
+       {
+        "frage": "Könntest du die Belegschaft am Projekt beteiligen?",
+        "bezug": "Kommunikation und Beteiligung"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H77",
+     "name": "Europäischer Wirtschaftsführerschein (Zertifikat)",
+     "abschnitt": "Wirtschaft und Transformation",
+     "stufe": 4,
+     "art": "wahl",
+     "titel": [
+      "Teil 1: Bilanz und Kennzahlen",
+      "Teil 2: Wirtschaftsrecht und Finanzwissen",
+      "Teil 3: Kosten und Finanzrechnung"
+     ],
+     "nach": [
+      {
+       "id": "H65",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Du willst in wirtschaftlichen Fragen mit der Geschäftsführung auf Augenhöhe sprechen und das mit einem Zertifikat belegen. Fühlst du dich dafür bereit?",
+      "praxis": [
+       {
+        "frage": "Könntest du Bilanz und Kennzahlen sicher lesen?",
+        "bezug": "Bilanz und Kennzahlen"
+       },
+       {
+        "frage": "Kennst du Grundlagen von Wirtschaftsrecht und Finanzierung?",
+        "bezug": "Wirtschaftsrecht und Finanzwissen"
+       },
+       {
+        "frage": "Würdest du dir eine schriftliche Prüfung zutrauen?",
+        "bezug": "EBC*L-Prüfung"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "schluessel": "leitung-gremien",
+   "titel": "Leitung und Gremien",
+   "farbe": "#5B2A86",
+   "zielgruppe": "Vorsitzende, Freigestellte, GBR/KBR, EBR, Aufsichtsrat",
+   "haltestellen": [
+    {
+     "id": "H12",
+     "name": "PowerPack für Vorsitzende (4 Teile, feste Gruppe)",
+     "abschnitt": "Leitung und übergreifende Gremien",
+     "stufe": 4,
+     "art": "spezialisierung",
+     "titel": [
+      "Teil 1: Rechtsgrundlagen und Organisation der Betriebsratsarbeit"
+     ],
+     "nach": [
+      {
+       "id": "H02",
+       "formal": false
+      },
+      {
+       "id": "H03",
+       "formal": false
+      },
+      {
+       "id": "H04",
+       "formal": false
+      },
+      {
+       "id": "H05",
+       "formal": false
+      },
+      {
+       "id": "H06",
+       "formal": false
+      },
+      {
+       "id": "H07",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Du wurdest zur*zum Betriebsratsvorsitzenden gewählt. Wüsstest du, wie du Sitzungen, Aufgaben und Fristen des Gremiums organisierst?",
+      "praxis": [
+       {
+        "frage": "Kennst du die rechtlichen Grundlagen der Geschäftsführung des Betriebsrats?",
+        "bezug": "Geschäftsführung"
+       },
+       {
+        "frage": "Könntest du die Arbeit im Gremium verteilen und nachhalten?",
+        "bezug": "Organisation der BR-Arbeit"
+       },
+       {
+        "frage": "Könntest du eine Bildungsplanung für das ganze Gremium aufstellen?",
+        "bezug": "Bildungs- und Qualifizierungsplanung"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H13",
+     "name": "PowerPack plus: Module für erfahrene Vorsitzende und Freigestellte (Führen, Kommunizieren, Verhandeln, Recht)",
+     "abschnitt": "Leitung und übergreifende Gremien",
+     "stufe": 4,
+     "art": "spezialisierung",
+     "titel": [
+      "Arbeitsrecht für Betriebsratsvorsitzende, Stellvertreter*innen und Freigestellte",
+      "Entgelt- und Entwicklungsansprüche der Betriebsratsmitglieder",
+      "Teil 1: Führung und Leitung des Betriebsratsgremiums",
+      "Teil 1: Führungskräfte-Intensivtraining zur besseren Führungswirksamkeit",
+      "Teil 2: Führung und Leitung des Betriebsratsgremiums",
+      "Teil 2: Führungskräfte-Intensivtraining zur besseren Führungswirksamkeit",
+      "Verhandlungsführung",
+      "Wirkungsvoll auftreten - erfolgreich kommunizieren",
+      "Zwischen Druck und Dialog: souverän kommunizieren"
+     ],
+     "nach": [
+      {
+       "id": "H02",
+       "formal": false
+      },
+      {
+       "id": "H03",
+       "formal": false
+      },
+      {
+       "id": "H04",
+       "formal": false
+      },
+      {
+       "id": "H05",
+       "formal": false
+      },
+      {
+       "id": "H06",
+       "formal": false
+      },
+      {
+       "id": "H07",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Du bist schon länger Vorsitzende*r oder freigestellt. Würdest du schwierige Rechts- und Führungsfragen im Gremium sicher lösen?",
+      "praxis": [
+       {
+        "frage": "Kennst du die Fristen, die Vorsitzende im Blick haben müssen?",
+        "bezug": "Fristen"
+       },
+       {
+        "frage": "Wüsstest du, wann ein Gesamt- oder Konzernbetriebsrat zu bilden ist?",
+        "bezug": "GBR, KBR"
+       },
+       {
+        "frage": "Wüsstest du, wie du mit Insiderinformationen umgehst?",
+        "bezug": "Insiderinformationen § 79"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H14",
+     "name": "GBR/KBR: Grundlagen",
+     "abschnitt": "Leitung und übergreifende Gremien",
+     "stufe": 4,
+     "art": "spezialisierung",
+     "titel": [
+      "Gesamt- und Konzernbetriebsrat",
+      "Neu im Gesamt- oder Konzernbetriebsrat: Grundlagen"
+     ],
+     "nach": [
+      {
+       "id": "H02",
+       "formal": false
+      },
+      {
+       "id": "H03",
+       "formal": false
+      },
+      {
+       "id": "H04",
+       "formal": false
+      },
+      {
+       "id": "H05",
+       "formal": false
+      },
+      {
+       "id": "H06",
+       "formal": false
+      },
+      {
+       "id": "H07",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Du wurdest in den Gesamtbetriebsrat entsandt. Wüsstest du, wofür der GBR zuständig ist und wofür dein örtlicher Betriebsrat?",
+      "praxis": [
+       {
+        "frage": "Könntest du die Zuständigkeit von GBR und KBR abgrenzen?",
+        "bezug": "Zuständigkeiten"
+       },
+       {
+        "frage": "Kennst du die Stimmengewichtung bei Beschlüssen im GBR?",
+        "bezug": "Geschäftsführung des GBR"
+       },
+       {
+        "frage": "Wüsstest du, wie eine Gesamtbetriebsvereinbarung zustande kommt?",
+        "bezug": "Gesamtbetriebsvereinbarung"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H15",
+     "name": "Neu im EBR/SE-BR",
+     "abschnitt": "Leitung und übergreifende Gremien",
+     "stufe": 4,
+     "art": "spezialisierung",
+     "titel": [
+      "Neu im EBR",
+      "Neu im SE-BR"
+     ],
+     "nach": [
+      {
+       "id": "H02",
+       "formal": false
+      },
+      {
+       "id": "H03",
+       "formal": false
+      },
+      {
+       "id": "H04",
+       "formal": false
+      },
+      {
+       "id": "H05",
+       "formal": false
+      },
+      {
+       "id": "H06",
+       "formal": false
+      },
+      {
+       "id": "H07",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Du bist neu im Europäischen Betriebsrat deines Konzerns. Wüsstest du, welche Rechte der EBR bei einer grenzüberschreitenden Umstrukturierung hat?",
+      "praxis": [
+       {
+        "frage": "Kennst du die EBR-Vereinbarung deines Konzerns?",
+        "bezug": "eigene EBR-Vereinbarung"
+       },
+       {
+        "frage": "Wüsstest du, wie Information und Konsultation ablaufen müssen?",
+        "bezug": "Information und Konsultation"
+       },
+       {
+        "frage": "Könntest du mit Kolleg*innen aus anderen Ländern zusammenarbeiten?",
+        "bezug": "transnationales Gremium"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H16",
+     "name": "Know-how für Aufsichtsrät*innen (4 Teile, feste Gruppe)",
+     "abschnitt": "Leitung und übergreifende Gremien",
+     "stufe": 4,
+     "art": "spezialisierung",
+     "titel": [
+      "Teil 1: Rechtliche Grundlagen für Aufsichtsratsmitglieder"
+     ],
+     "nach": [
+      {
+       "id": "H02",
+       "formal": false
+      },
+      {
+       "id": "H03",
+       "formal": false
+      },
+      {
+       "id": "H04",
+       "formal": false
+      },
+      {
+       "id": "H05",
+       "formal": false
+      },
+      {
+       "id": "H06",
+       "formal": false
+      },
+      {
+       "id": "H07",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Du wurdest in den Aufsichtsrat gewählt. Wüsstest du, welche Pflichten und Rechte du dort hast?",
+      "praxis": [
+       {
+        "frage": "Kennst du die rechtlichen Grundlagen für Aufsichtsratsmitglieder?",
+        "bezug": "rechtliche Grundlagen"
+       },
+       {
+        "frage": "Könntest du Risikomanagement und Jahresabschluss beurteilen?",
+        "bezug": "Risikomanagement"
+       },
+       {
+        "frage": "Könntest du die Unternehmensstrategie kritisch begleiten?",
+        "bezug": "Unternehmensstrategie"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "schluessel": "aktuell-vernetzt",
+   "titel": "Aktuell und vernetzt",
+   "farbe": "#6B7280",
+   "zielgruppe": "Für alle: Updates, Foren und Kongresse nach jeder Stufe",
+   "haltestellen": [
+    {
+     "id": "H100",
+     "name": "Recht aktuell: Seminar, BAG-Besuch oder Berliner Arbeitsrechtstage",
+     "abschnitt": "Ringlinie",
+     "stufe": 0,
+     "art": "ring",
+     "titel": [
+      "Berliner Arbeitsrechtstage",
+      "Neueste Rechtsprechung und Gesetzgebung: Arbeits- und Betriebsverfassungsrecht",
+      "Rechtsprechung des Bundesarbeitsgerichts"
+     ],
+     "nach": [],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Ein neues Urteil des Bundesarbeitsgerichts betrifft eine deiner Betriebsvereinbarungen. Würdest du das mitbekommen und einordnen?",
+      "praxis": [
+       {
+        "frage": "Verfolgst du die aktuelle Rechtsprechung zur Betriebsverfassung?",
+        "bezug": "aktuelle Rechtsprechung"
+       },
+       {
+        "frage": "Kennst du geplante Gesetzesänderungen im Arbeitsrecht?",
+        "bezug": "rechtspolitische Entwicklungen"
+       },
+       {
+        "frage": "Könntest du neue Urteile in die Praxis des Gremiums übertragen?",
+        "bezug": "Auswirkungen auf die Praxis"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H101",
+     "name": "AuG aktuell: Rechtsprechung und Entwicklungen",
+     "abschnitt": "Ringlinie",
+     "stufe": 0,
+     "art": "ring",
+     "titel": [
+      "Aktuelle Entwicklungen und Rechtsprechung im Arbeits- und Gesundheitsschutz"
+     ],
+     "nach": [
+      {
+       "id": "H37",
+       "formal": false
+      }
+     ],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Eine Arbeitsschutzverordnung wurde geändert. Wüsstest du, was das für die Gefährdungsbeurteilungen in deinem Betrieb bedeutet?",
+      "praxis": [
+       {
+        "frage": "Kennst du die jüngsten Änderungen bei Gesetzen und Verordnungen im Arbeitsschutz?",
+        "bezug": "Änderungen"
+       },
+       {
+        "frage": "Kennst du neuere Urteile zu BEM und Gesundheitsmanagement?",
+        "bezug": "Rechtsprechung"
+       },
+       {
+        "frage": "Wüsstest du, welche Folgen das für die Mitbestimmung hat?",
+        "bezug": "Auswirkungen auf den BR"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H102",
+     "name": "Rente aktuell (Rententagung)",
+     "abschnitt": "Ringlinie",
+     "stufe": 0,
+     "art": "ring",
+     "titel": [
+      "Freshup Rente 2027. Als Arbeitnehmervertreter*in fit in Rentenfragen"
+     ],
+     "nach": [],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Kolleg*innen fragen dich nach den neuesten Rentenregeln. Wärst du auf dem aktuellen Stand?",
+      "praxis": [
+       {
+        "frage": "Kennst du die jüngsten Gesetzesänderungen zur Rente?",
+        "bezug": "Gesetzesänderungen"
+       },
+       {
+        "frage": "Könntest du erklären, welche Rentenfallen Teilzeit und Minijobs haben?",
+        "bezug": "Teilzeit- und Minijobfalle"
+       },
+       {
+        "frage": "Weißt du, wie Pflegezeiten auf die Rente wirken?",
+        "bezug": "Pflegetätigkeiten"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H103",
+     "name": "Datenschutz und IT-Sicherheit aktuell",
+     "abschnitt": "Ringlinie",
+     "stufe": 0,
+     "art": "ring",
+     "titel": [
+      "Datenschutz: Kenntnisse auffrischen und vertiefen",
+      "Fresh-Up für EDV-/IT-/Datenschutz-Verantwortliche im Betriebsrat 2027"
+     ],
+     "nach": [],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Dein Unternehmen wurde Ziel eines Cyberangriffs. Wüsstest du, welche Folgen das für Beschäftigtendaten hat?",
+      "praxis": [
+       {
+        "frage": "Ist dein Wissen zum Beschäftigtendatenschutz aktuell?",
+        "bezug": "Beschäftigtendatenschutz"
+       },
+       {
+        "frage": "Könntest du das Schutzniveau im Betriebsratsbüro prüfen?",
+        "bezug": "Datensicherheit im BR-Büro"
+       },
+       {
+        "frage": "Könntest du die Abhängigkeit deines Betriebs von IT- und KI-Anbietern einschätzen?",
+        "bezug": "digitale Souveränität"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H104",
+     "name": "GBR/KBR-Praxisforum",
+     "abschnitt": "Ringlinie",
+     "stufe": 0,
+     "art": "ring",
+     "titel": [
+      "Praxisforum für Gesamt- und Konzernbetriebsräte"
+     ],
+     "nach": [],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Als GBR-Mitglied willst du wissen, wie andere Gremien standortübergreifend arbeiten. Hast du Austausch mit anderen GBR?",
+      "praxis": [
+       {
+        "frage": "Könntest du standortübergreifende Verhandlungen vorbereiten?",
+        "bezug": "Verhandlungen"
+       },
+       {
+        "frage": "Könntest du die Zusammenarbeit über mehrere Standorte digital organisieren?",
+        "bezug": "virtuelle Zusammenarbeit"
+       },
+       {
+        "frage": "Könntest du Beispiele aus anderen Betrieben in deinen übertragen?",
+        "bezug": "Transfer"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H105",
+     "name": "EBR-/SE-BR-Forum",
+     "abschnitt": "Ringlinie",
+     "stufe": 0,
+     "art": "ring",
+     "titel": [
+      "EBR/SE-BR-Forum 2027"
+     ],
+     "nach": [],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Dein Konzern restrukturiert europaweit. Hast du Kontakt zu anderen EBR, um Erfahrungen auszutauschen?",
+      "praxis": [
+       {
+        "frage": "Kennst du die aktuellen Herausforderungen transnationaler Unternehmenspolitik?",
+        "bezug": "Herausforderungen"
+       },
+       {
+        "frage": "Könntest du die Folgen der sozial-ökologischen Transformation für deinen Konzern einschätzen?",
+        "bezug": "Transformation"
+       },
+       {
+        "frage": "Nutzt du Netzwerke europäischer Interessenvertretungen?",
+        "bezug": "Vernetzung"
+       }
+      ]
+     }
+    },
+    {
+     "id": "H106",
+     "name": "Forum Politische Bildung (Neujahrs- und Sommerforum)",
+     "abschnitt": "Ringlinie",
+     "stufe": 0,
+     "art": "ring",
+     "titel": [
+      "Die Welt in Bewegung - und wir mittendrin: Chancen und Zukunft in Zeiten geopolitischer Umbrüche",
+      "Wie wir stärker werden"
+     ],
+     "nach": [],
+     "hinweis": "",
+     "besucht": "",
+     "fragen": {
+      "einstieg": "Weltpolitische Krisen wirken bis in deinen Betrieb, etwa über Lieferketten und Energiepreise. Könntest du das der Belegschaft erklären?",
+      "praxis": [
+       {
+        "frage": "Könntest du das Geschäftsmodell der deutschen Industrie und seine Risiken beschreiben?",
+        "bezug": "Geschäftsmodell Deutschland AG"
+       },
+       {
+        "frage": "Könntest du aktuelle Angriffe auf Arbeitsbedingungen einordnen?",
+        "bezug": "Angriffe auf Arbeits- und Lebensbedingungen"
+       },
+       {
+        "frage": "Wüsstest du, was die betriebliche Interessenvertretung dagegen tun kann?",
+        "bezug": "Möglichkeiten der Interessenvertretung"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

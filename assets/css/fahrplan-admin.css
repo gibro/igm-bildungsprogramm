@@ -1,0 +1,49 @@
+/* Bildungsfahrplan – Admin (Linie bearbeiten, Linienliste) */
+
+.bil-farbpunkt {
+	display: inline-block;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	vertical-align: middle;
+}
+
+/* Prüfliste */
+.bil-summe { display: flex; gap: 8px; flex-wrap: wrap; }
+.bil-chip {
+	display: inline-block;
+	padding: 2px 10px;
+	border-radius: 12px;
+	font-weight: 600;
+	font-size: 12px;
+}
+.bil-chip.bil-ok { background: #e2efda; color: #2f5c1f; }
+.bil-chip.bil-warn { background: #fff2cc; color: #7a5b00; }
+.bil-chip.bil-fehler { background: #f8d7da; color: #8a1c24; }
+.bil-pruef-tabelle tr.bil-fehler td:first-child { border-left: 4px solid #c4161c; }
+.bil-pruef-tabelle tr.bil-warn td:first-child { border-left: 4px solid #e0a800; }
+
+/* Haltestellen-Editor */
+.bil-hs-tabelle input[type="text"],
+.bil-hs-tabelle select,
+.bil-hs-tabelle textarea { width: 100%; box-sizing: border-box; }
+.bil-hs-tabelle td { vertical-align: top; }
+.bil-hs-tabelle .bil-c-zug { width: 28px; text-align: center; }
+.bil-hs-tabelle .bil-c-zug .button-link { display: block; line-height: 1.1; }
+.bil-hs-tabelle .bil-c-aktion { width: 70px; white-space: nowrap; }
+.bil-hs-tabelle .bil-loeschen { color: #b32d2e; margin-left: 6px; }
+.bil-hs-tabelle tr.bil-hs > td { border-top: 1px solid #dcdcde; }
+.bil-hs-tabelle .bil-breit { min-width: 180px; }
+
+.bil-hs-fragen td { background: #f6f7f7; }
+.bil-fragen-raster {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px 16px;
+	padding: 6px 0 10px;
+}
+.bil-fragen-raster label { display: flex; flex-direction: column; gap: 2px; font-weight: 600; font-size: 12px; }
+.bil-fragen-raster label input,
+.bil-fragen-raster label textarea { font-weight: 400; }
+.bil-fragen-raster .bil-voll { grid-column: 1 / -1; }
+.bil-fragen-raster .bil-haken { flex-direction: row; align-items: center; gap: 6px; font-weight: 400; }

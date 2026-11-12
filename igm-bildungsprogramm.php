@@ -38,6 +38,7 @@
  *    class-bi-sync.php          – Abgleich mehrerer Installationen (Sprockhövel/Berlin → Zentrale)
  *    class-bi-cache.php         – Seiten-Cache leeren, wenn sich Seminardaten ändern
  *    class-bi-admin.php         – Admin-Menü-Struktur
+ *    class-bi-fahrplan.php      – Bildungsfahrplan: Linien mit Haltestellen, Selbsteinschätzung (nur Zentrale)
  * ============================================================
  */
 
@@ -211,6 +212,14 @@ if ( file_exists( $bi_regeln_datei ) ) {
 	require_once $bi_regeln_datei;
 } else {
 	error_log( 'Bildungsprogramm: includes/class-bi-regeln.php fehlt – es gelten die alten Regeln aus 1.146.0, die Seite „Regeln“ fehlt. Datei nachträglich hochladen.' );
+}
+// Bildungsfahrplan: ein Zusatzmodul. Fehlt die Datei nach einem Handdeploy,
+// gibt es eben keine Linien – Suche, Reihen und Anmeldung bleiben unberührt.
+$bi_fahrplan_datei = BI_PATH . 'includes/class-bi-fahrplan.php';
+if ( file_exists( $bi_fahrplan_datei ) ) {
+	require_once $bi_fahrplan_datei;
+} else {
+	error_log( 'Bildungsprogramm: includes/class-bi-fahrplan.php fehlt – der Bildungsfahrplan bleibt aus. Datei nachträglich hochladen.' );
 }
 
 /** DB-Schema bei Plugin-Update aktualisieren (Aktivierungshook läuft bei Updates nicht) */
@@ -512,6 +521,12 @@ add_action( 'plugins_loaded', function () {
 	// class_exists: siehe die Begründung beim Laden weiter oben.
 	if ( class_exists( 'BI_Themenplan' ) ) {
 		BI_Themenplan::init();
+	}
+	// Nach dem Abgleich: Der Fahrplan fragt BI_Sync, ob diese Installation eine
+	// Quelle ist – dort bleibt er stumm.
+	// class_exists: siehe die Begründung beim Laden weiter oben.
+	if ( class_exists( 'BI_Fahrplan' ) ) {
+		BI_Fahrplan::init();
 	}
 } );
 
