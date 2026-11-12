@@ -992,6 +992,34 @@ class BI_Fahrplan {
 	}
 
 	/**
+	 * Kommende Termine einer Haltestelle über alle ihre Titel, nach Datum.
+	 *
+	 * @param array $h       Haltestelle
+	 * @param array $termine termine_zu_titeln()
+	 * @return array post_id => ['id','pt','start']
+	 */
+	public static function termine_fuer_halt( $h, $termine ) {
+		$out = array();
+		foreach ( $h['titel'] as $t ) {
+			foreach ( $termine[ self::norm( $t ) ] ?? array() as $termin ) {
+				$out[ $termin['id'] ] = $termin;
+			}
+		}
+		uasort( $out, function ( $a, $b ) {
+			return strcmp( $a['start'], $b['start'] ) ?: $a['id'] - $b['id'];
+		} );
+		return $out;
+	}
+
+	/** Ort eines Termins in Kurzform – „Online" für Online-Seminare. */
+	private static function ort_label( $post_id, $post_type ) {
+		if ( BI_ONLINE === $post_type ) {
+			return 'Online';
+		}
+		return BI_Reihen::ort_kurz( BI_CPT::ort_anzeige( $post_id ) );
+	}
+
+	/**
 	 * Gliederung einer Linie für die Ansicht: Hauptstrecke und Zweige.
 	 *
 	 * Ein Abschnitt mit einer Umstieg-Haltestelle wird zum Zweig: Auf der
@@ -1185,7 +1213,24 @@ class BI_Fahrplan {
 		foreach ( $hs as $h ) {
 			$sp_map[ $h['id'] ] = self::stichpunkte_fuer( $h, $termine );
 		}
-		$daten = self::einschaetzung_daten( $hs, $g, $sp_map );
+		// Fahrkarte (Phase 4): je Haltestelle die kommenden Termine in Kurzform.
+		$fk = array();
+		foreach ( $hs as $h ) {
+			$fk[ $h['id'] ] = array();
+			foreach ( self::termine_fuer_halt( $h, $termine ) as $tid => $t ) {
+				$fk[ $h['id'] ][] = array(
+					'id' => $tid,
+					's'  => $t['start'],
+					'e'  => (string) get_post_meta( $tid, '_bi_enddatum', true ),
+					'o'  => self::ort_label( $tid, $t['pt'] ),
+					'u'  => (string) get_permalink( $tid ),
+					'x'  => BI_Detail::nicht_buchbar( $tid ),
+				);
+			}
+		}
+		$daten          = self::einschaetzung_daten( $hs, $g, $sp_map, $fk );
+		$daten['linie'] = get_the_title( $linie );
+		$daten['heute'] = current_time( 'Y-m-d' );
 		$panel = $daten['haupt']
 			? self::einschaetzung_panel( (int) $linie->ID )
 				. '<script type="application/json" data-bil-daten>' . wp_json_encode( $daten, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ) . '</script>'
@@ -1224,7 +1269,7 @@ class BI_Fahrplan {
 	 * @param array $sp_map id => aktuelle Stichpunkte
 	 * @return array [ halte => {id: {...}}, haupt => [ids], zweige => [ {id,name,hinweis,ids} ] ]
 	 */
-	public static function einschaetzung_daten( $hs, $g, $sp_map ) {
+	public static function einschaetzung_daten( $hs, $g, $sp_map, $fk = array() ) {
 		$halte = array();
 		foreach ( $hs as $h ) {
 			$f = self::fragen( $h, $sp_map[ $h['id'] ] ?? array() );
@@ -1237,6 +1282,8 @@ class BI_Fahrplan {
 					return $p['frage'];
 				}, $f['praxis'] ) ),
 				'nach'     => $h['nach'],
+				'stufe'    => $h['stufe'],
+				'termine'  => $fk[ $h['id'] ] ?? array(),
 			);
 		}
 		$fragt = function ( $id ) use ( $halte ) {
@@ -1298,15 +1345,7 @@ class BI_Fahrplan {
 		$kopf .= '<span class="bil-halt__name">' . esc_html( $h['name'] ) . '</span>';
 
 		// Termine und Tarifzone
-		$termine = array();
-		foreach ( $h['titel'] as $t ) {
-			foreach ( $ctx['termine'][ self::norm( $t ) ] ?? array() as $termin ) {
-				$termine[ $termin['id'] ] = $termin;
-			}
-		}
-		uasort( $termine, function ( $a, $b ) {
-			return strcmp( $a['start'], $b['start'] ) ?: $a['id'] - $b['id'];
-		} );
+		$termine = self::termine_fuer_halt( $h, $ctx['termine'] );
 
 		$badges = '';
 		if ( $termine ) {
@@ -1340,10 +1379,7 @@ class BI_Fahrplan {
 			$zeilen = '';
 			$i      = 0;
 			foreach ( $termine as $tid => $t ) {
-				$ort = BI_Reihen::ort_kurz( BI_CPT::ort_anzeige( $tid ) );
-				if ( BI_ONLINE === $t['pt'] ) {
-					$ort = 'Online';
-				}
+				$ort = self::ort_label( $tid, $t['pt'] );
 				if ( '' !== $ort ) {
 					$ctx['orte'][ $ort ] = true;
 				}

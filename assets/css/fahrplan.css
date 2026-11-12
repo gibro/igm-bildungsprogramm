@@ -314,6 +314,77 @@
 }
 .bil-ergebnis__quer ul { margin: 6px 0 0 18px; }
 
+/* ---------------- Fahrkarte (Phase 4) ---------------- */
+
+.bil-fahrkarte {
+	margin: 18px 0 4px;
+	background: #fff;
+	border: 2px solid var(--bi-anthrazit);
+	border-left-width: 10px;
+	border-left-color: var(--bil-farbe);
+}
+.bil-fahrkarte__kopf {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 14px;
+	padding: 10px 16px;
+	background: var(--bi-anthrazit);
+	color: #fff;
+}
+.bil-fahrkarte__kicker { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .8; }
+.bil-fahrkarte__linie { font-family: var(--bi-head); font-weight: 900; font-size: 19px; text-transform: uppercase; }
+.bil-fahrkarte__stand { font-size: 13px; opacity: .8; margin-left: auto; }
+.bil-fahrkarte__quer { margin: 12px 16px 0; padding: 8px 12px; background: var(--bi-gelb-tint); border-left: 4px solid var(--bi-gelb); font-size: 14px; }
+.bil-fahrkarte__leer,
+.bil-fahrkarte__fuss { margin: 12px 16px 14px; font-size: 13px; color: var(--bi-grau); }
+
+.bil-fahrkarte__liste { list-style: none; margin: 0; padding: 4px 16px 0; counter-reset: fk; }
+.bil-fk {
+	display: flex;
+	gap: 12px;
+	align-items: flex-start;
+	padding: 12px 0;
+	border-bottom: 1px dashed var(--bi-lichtgrau);
+}
+.bil-fk .bil-stufe { margin-top: 2px; }
+.bil-fk__rumpf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-width: 0; flex: 1; }
+.bil-fk__name { flex: 1 1 100%; font-weight: 700; color: var(--bi-anthrazit); }
+.bil-fk__wahl {
+	border: 1px solid var(--bi-lichtgrau);
+	border-radius: 0;
+	padding: 6px 8px;
+	font-size: 14px;
+	background: #fff;
+	max-width: 100%;
+}
+.bil-fk__gewaehlt { display: none; }
+.bil-fk__link { font-size: 14px; font-weight: 700; }
+.bil-fk__keiner { font-size: 14px; color: var(--bi-grau); }
+
+.bil-knopf--rand { background: #fff; border: 2px solid var(--bil-farbe); color: var(--bil-farbe); font-weight: 700; padding: 8px 16px; }
+.bil-knopf--rand:hover { background: var(--bi-rot-tint); }
+
+/* Druck: nur die Fahrkarte (fahrplan.js setzt body.bil-druck vor window.print) */
+@media print {
+	body.bil-druck * { visibility: hidden !important; }
+	body.bil-druck .bil-fahrkarte.is-druck,
+	body.bil-druck .bil-fahrkarte.is-druck * { visibility: visible !important; }
+	body.bil-druck .bil-fahrkarte.is-druck {
+		position: absolute;
+		left: 0;
+		top: 0;
+		width: 100%;
+		margin: 0;
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+	}
+	.bil-fahrkarte .bil-fk__wahl,
+	.bil-fahrkarte .bil-fk__link { display: none !important; }
+	.bil-fahrkarte .bil-fk__gewaehlt { display: inline !important; font-size: 14px; }
+	.bil-fk { break-inside: avoid; }
+}
+
 /* Markierungen auf der Strecke */
 .bil-marke {
 	align-self: center;
