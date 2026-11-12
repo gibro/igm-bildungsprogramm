@@ -1,0 +1,242 @@
+/* ============================================================
+   Bildungsfahrplan – Linienansicht [bi_fahrplan]
+   ------------------------------------------------------------
+   Baut auf detailseiten.css auf (Tokens --bi-*, .igm-breite,
+   .igm-abschnitt, Terminzeilen .igm-termin). Eigene Klassen: bil-*.
+
+   Die Linie ist eine senkrechte Strecke: ein farbiger Strich links,
+   jede Haltestelle ein Punkt darauf. Senkrecht, weil sie so auf dem
+   Handy genauso funktioniert wie am Schreibtisch – eine waagerechte
+   Bahnkarte mit 94 Haltestellen müsste man seitlich schieben.
+
+   Ecken: Das Corporate Design kennt keine runden Ecken. Rund sind
+   nur die Haltestellenpunkte – sie sind Zeichen, keine Flächen.
+   ============================================================ */
+
+.igm-seite--fahrplan {
+	--bil-farbe: var(--bi-rot);
+	--bil-strich: 6px;
+	--bil-punkt: 22px;
+	--bil-einzug: 44px;
+	padding: 24px 0 48px;
+}
+
+.bil-entwurf {
+	background: var(--bi-gelb-tint);
+	border-left: 4px solid var(--bi-gelb);
+	padding: 10px 14px;
+	margin: 0 0 20px;
+	font-weight: 700;
+}
+
+.bil-einleitung { max-width: 760px; margin: 18px 0 8px; }
+
+/* ---------------- Legende und Filter ---------------- */
+
+.bil-legende {
+	list-style: none;
+	margin: 20px 0 12px;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 22px;
+	font-size: 14px;
+	color: var(--bi-grau);
+}
+.bil-legende li { display: flex; align-items: center; gap: 8px; }
+
+.bil-punkt {
+	display: inline-block;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: #fff;
+	border: 4px solid var(--bil-farbe);
+	flex: none;
+}
+.bil-punkt--umstieg { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--bil-farbe); }
+.bil-punkt--regional { border-style: dashed; }
+
+.bil-stufe {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 22px;
+	height: 22px;
+	padding: 0 4px;
+	background: var(--bi-anthrazit);
+	color: #fff;
+	font-family: var(--bi-head);
+	font-weight: 900;
+	font-size: 13px;
+	line-height: 1;
+	flex: none;
+}
+
+.bil-filter {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 6px 0 22px;
+	font-weight: 700;
+}
+.bil-filter select {
+	border: 1px solid var(--bi-lichtgrau);
+	border-radius: 0;
+	padding: 8px 10px;
+	font-size: 15px;
+	background: #fff;
+	min-width: 220px;
+	max-width: 100%;
+}
+
+/* ---------------- Strecke ---------------- */
+
+.bil-linie {
+	list-style: none;
+	margin: 0;
+	padding: 0 0 0 var(--bil-einzug);
+	position: relative;
+}
+.bil-linie::before {
+	content: "";
+	position: absolute;
+	left: calc( ( var(--bil-punkt) - var(--bil-strich) ) / 2 );
+	top: 10px;
+	bottom: 10px;
+	width: var(--bil-strich);
+	background: var(--bil-farbe);
+}
+
+.bil-halt {
+	position: relative;
+	padding: 0 0 26px;
+	margin: 0;
+}
+.bil-halt__punkt {
+	position: absolute;
+	left: calc( var(--bil-einzug) * -1 );
+	top: 1px;
+	width: var(--bil-punkt);
+	height: var(--bil-punkt);
+	border-radius: 50%;
+	background: #fff;
+	border: 5px solid var(--bil-farbe);
+	z-index: 1;
+}
+.bil-halt--umstieg > .bil-halt__punkt { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--bil-farbe); }
+.bil-halt--regional > .bil-halt__punkt { border-style: dashed; }
+.bil-halt--ring > .bil-halt__punkt { border-color: var(--bi-grau); }
+
+.bil-halt__kopf {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	font-family: var(--bi-head);
+	font-weight: 900;
+	font-size: 19px;
+	line-height: 1.25;
+	color: var(--bi-anthrazit);
+}
+.bil-halt__kopf .bil-stufe { margin-top: 1px; }
+.bil-halt--umstieg > .bil-halt__kopf { color: var(--bil-farbe); }
+
+.bil-halt__badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0 32px; }
+.bil-tarif {
+	font-size: 12px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .03em;
+	padding: 3px 8px;
+	border: 1px solid var(--bi-lichtgrau);
+	color: var(--bi-grau);
+}
+.bil-tarif--ag { border-color: var(--bi-gruen); color: var(--bi-gruen); }
+.bil-tarif--igm { border-color: var(--bi-rot); color: var(--bi-rot); }
+
+.bil-halt__hinweis,
+.bil-halt__vor,
+.bil-halt__regional,
+.bil-tafel__keine {
+	margin: 6px 0 0 32px;
+	font-size: 14px;
+	color: var(--bi-grau);
+}
+.bil-halt__vor { color: var(--bi-anthrazit); }
+
+/* ---------------- Abfahrtstafel ---------------- */
+
+.bil-tafel { margin: 10px 0 0 32px; }
+.bil-tafel > summary {
+	cursor: pointer;
+	list-style: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 12px;
+	background: var(--bi-anthrazit);
+	color: #fff;
+	font-size: 14px;
+}
+.bil-tafel > summary::-webkit-details-marker { display: none; }
+.bil-tafel > summary::before { content: "▸"; transition: transform .15s; }
+.bil-tafel[open] > summary::before { transform: rotate(90deg); }
+.bil-tafel__titel { font-family: var(--bi-head); font-weight: 900; text-transform: uppercase; letter-spacing: .04em; }
+.bil-tafel__info { opacity: .85; }
+.bil-tafel__zeilen { margin-top: 8px; border-top: 3px solid var(--bi-anthrazit); }
+.bil-termin--mehr { display: none; }
+.bil-tafel.ist-alle .bil-termin--mehr { display: block; }
+.bil-termin[hidden] { display: none !important; }
+.bil-tafel__leer { margin: 8px 0 0; font-size: 14px; color: var(--bi-grau); }
+
+.bil-mehr {
+	margin-top: 8px;
+	background: none;
+	border: 0;
+	padding: 4px 0;
+	color: var(--bi-rot);
+	font-weight: 700;
+	cursor: pointer;
+}
+.bil-mehr:hover { text-decoration: underline; }
+
+/* ---------------- Zweige (Themenfelder) ---------------- */
+
+.bil-zweig { margin: 10px 0 0 32px; }
+.bil-zweig > summary {
+	cursor: pointer;
+	font-weight: 700;
+	color: var(--bil-farbe);
+	padding: 4px 0;
+}
+.bil-linie--zweig {
+	margin-top: 14px;
+	--bil-punkt: 18px;
+}
+.bil-linie--zweig::before { opacity: .55; }
+.bil-linie--zweig .bil-halt__kopf { font-size: 17px; }
+
+/* ---------------- Fokus ---------------- */
+
+.igm-seite--fahrplan summary:focus-visible,
+.bil-mehr:focus-visible,
+.bil-filter select:focus-visible {
+	outline: 2px solid var(--bil-farbe);
+	outline-offset: 2px;
+}
+
+/* ---------------- Schmal ---------------- */
+
+@media (max-width: 640px) {
+	.igm-seite--fahrplan { --bil-einzug: 34px; --bil-punkt: 20px; }
+	.bil-halt__kopf { font-size: 17px; }
+	.bil-halt__badges,
+	.bil-halt__hinweis,
+	.bil-halt__vor,
+	.bil-halt__regional,
+	.bil-tafel__keine,
+	.bil-tafel,
+	.bil-zweig { margin-left: 0; }
+	.bil-filter { flex-wrap: wrap; }
+	.bil-filter select { min-width: 0; width: 100%; }
+}

@@ -14,6 +14,10 @@
  *  Das Modul ist ZUSÄTZLICH. Suche, Detailseiten und Reihen bleiben, wie sie
  *  sind; der Fahrplan liest nur.
  *
+ *  Öffentlich: [bi_fahrplan linie="betriebsrat"] zeigt eine Linie als
+ *  senkrechte Strecke mit Abfahrtstafeln (kommende Termine, Ortsfilter).
+ *  Themenfelder hängen als aufklappbare Zweige an ihrem Umsteigebahnhof.
+ *
  * ============================================================================
  *  DATENMODELL (Phase 1)
  * ============================================================================
@@ -96,9 +100,13 @@ class BI_Fahrplan {
 	const SKALA_BESUCHT  = array( 'ja' => 'ja', 'nein' => 'nein' );
 
 	public static function init() {
+		// Den Shortcode gibt es überall, damit er auf einer Quelle nicht als
+		// roher Text „[bi_fahrplan]" auf der Seite steht. Dort bleibt er leer.
+		add_shortcode( 'bi_fahrplan', array( __CLASS__, 'shortcode' ) );
 		if ( ! self::aktiv() ) {
 			return; // Quelle: Modul bleibt stumm
 		}
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ) );
 		add_action( 'init', array( __CLASS__, 'register' ) );
 		add_action( 'add_meta_boxes', array( __CLASS__, 'add_meta_boxes' ) );
 		add_action( 'save_post_' . self::CPT, array( __CLASS__, 'save' ), 10, 2 );
@@ -576,6 +584,11 @@ class BI_Fahrplan {
 			<input type="color" id="bil-farbe" name="bil_farbe" value="<?php echo esc_attr( $farbe ? $farbe : '#C4161C' ); ?>"></p>
 		<p><label for="bil-zielgruppe"><strong>Zielgruppe</strong></label><br>
 			<textarea id="bil-zielgruppe" name="bil_zielgruppe" class="widefat" rows="2"><?php echo esc_textarea( $ziel ); ?></textarea></p>
+		<?php if ( '' !== $schl ) : ?>
+			<p><strong>Auf einer Seite einbinden</strong><br>
+				<code>[bi_fahrplan linie="<?php echo esc_html( $schl ); ?>"]</code><br>
+				<span class="description">Entwürfe sieht nur die Redaktion.</span></p>
+		<?php endif; ?>
 		<p><a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=bi_fahrplan_export&linie=' . $post->ID ), 'bi_fahrplan_export' ) ); ?>">Linie als JSON exportieren</a></p>
 		<?php
 	}
@@ -955,6 +968,333 @@ class BI_Fahrplan {
 		header( 'Content-Disposition: attachment; filename="fahrplan-' . sanitize_file_name( $schl ? $schl : 'linie-' . $pid ) . '.json"' );
 		echo wp_json_encode( $paket, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ); // phpcs:ignore WordPress.Security.EscapeOutput
 		exit;
+	}
+
+	/* ===================================================================
+	 *  Frontend: Linienansicht [bi_fahrplan] (Phase 2, ohne Einschätzung)
+	 * =================================================================== */
+
+	public static function register_assets() {
+		wp_register_style( 'bi-fahrplan', BI_URL . 'assets/css/fahrplan.css', array( 'bi-detailseiten' ), BI_VERSION );
+		wp_register_script( 'bi-fahrplan', BI_URL . 'assets/js/fahrplan.js', array(), BI_VERSION, true );
+	}
+
+	/**
+	 * Gliederung einer Linie für die Ansicht: Hauptstrecke und Zweige.
+	 *
+	 * Ein Abschnitt mit einer Umstieg-Haltestelle wird zum Zweig: Auf der
+	 * Hauptstrecke steht nur der Umsteigebahnhof, seine Haltestellen hängen
+	 * darunter. So bleibt die Betriebsrat-Linie lesbar, obwohl sie 94
+	 * Haltestellen hat – wer im Wirtschaftsausschuss sitzt, klappt genau
+	 * diesen Zweig auf. Innerhalb gilt die Fahrtrichtung aus reihenfolge().
+	 *
+	 * @return array [ 'haupt' => [ids], 'zweige' => [ umstieg_id => [ids] ] ]
+	 */
+	public static function gliederung( $hs ) {
+		$ordnung = self::reihenfolge( $hs )['ids'];
+		$nach_id = array();
+		foreach ( $hs as $h ) {
+			$nach_id[ $h['id'] ] = $h;
+		}
+		$umstieg_von = array(); // abschnitt => id des Umsteigebahnhofs
+		foreach ( $ordnung as $id ) {
+			$h = $nach_id[ $id ];
+			if ( 'umstieg' === $h['art'] && '' !== $h['abschnitt'] && ! isset( $umstieg_von[ $h['abschnitt'] ] ) ) {
+				$umstieg_von[ $h['abschnitt'] ] = $id;
+			}
+		}
+		$haupt  = array();
+		$zweige = array();
+		foreach ( $ordnung as $id ) {
+			$h  = $nach_id[ $id ];
+			$um = $umstieg_von[ $h['abschnitt'] ] ?? null;
+			if ( null === $um || $um === $id ) {
+				$haupt[] = $id;
+				// Nicht überschreiben: Haltestellen des Zweigs können in der
+				// Fahrtrichtung VOR ihrem Umsteigebahnhof liegen (AuG II nach AuG I).
+				if ( $um === $id && ! isset( $zweige[ $id ] ) ) {
+					$zweige[ $id ] = array();
+				}
+			} else {
+				$zweige[ $um ][] = $id;
+			}
+		}
+		// Umsteigebahnhöfe ans Ende der Hauptstrecke: Erst die Grundlagen
+		// durchfahren, dann umsteigen. So steht es auch auf der Karte.
+		$vorne  = array();
+		$hinten = array();
+		foreach ( $haupt as $id ) {
+			if ( isset( $zweige[ $id ] ) ) {
+				$hinten[] = $id;
+			} else {
+				$vorne[] = $id;
+			}
+		}
+		return array( 'haupt' => array_merge( $vorne, $hinten ), 'zweige' => $zweige );
+	}
+
+	/**
+	 * Kurzfassung der Freistellung als „Tarifzone": wer zahlt.
+	 *
+	 * @param array $namen Begriffe der Taxonomie Freistellung
+	 * @return array [ ['text'=>…, 'variante'=>'ag'|'igm'|'sonst'] ]
+	 */
+	public static function tarifzonen( $namen ) {
+		$out  = array();
+		$seen = array();
+		foreach ( (array) $namen as $n ) {
+			$k = preg_replace( '/\s+/', '', strtolower( (string) $n ) );
+			if ( preg_match( '/37(,|abs\.?|\()6/', $k ) || false !== strpos( $k, '179' ) || preg_match( '/65/', $k ) ) {
+				$z = array( 'text' => 'Arbeitgeber zahlt', 'variante' => 'ag' );
+			} elseif ( preg_match( '/37(,|abs\.?|\()7/', $k ) || false !== strpos( $k, 'bildungsurlaub' ) || false !== strpos( $k, 'igmetall' ) ) {
+				$z = array( 'text' => 'IG Metall zahlt', 'variante' => 'igm' );
+			} else {
+				continue;
+			}
+			if ( empty( $seen[ $z['variante'] ] ) ) {
+				$seen[ $z['variante'] ] = true;
+				$out[]                  = $z;
+			}
+		}
+		return $out;
+	}
+
+	/** Die Linie zum Schlüssel (veröffentlicht; Entwürfe nur für die Redaktion). */
+	private static function linie_zu( $schluessel ) {
+		$status = current_user_can( BI_CAP ) ? array( 'publish', 'draft', 'pending', 'private' ) : array( 'publish' );
+		$posts  = get_posts( array(
+			'post_type'      => self::CPT,
+			'post_status'    => $status,
+			'posts_per_page' => -1,
+			'orderby'        => 'menu_order title',
+			'order'          => 'ASC',
+			'no_found_rows'  => true,
+		) );
+		foreach ( $posts as $p ) {
+			if ( '' === $schluessel || get_post_meta( $p->ID, self::META_SCHLUESSEL, true ) === $schluessel ) {
+				return $p;
+			}
+		}
+		return null;
+	}
+
+	/** [bi_fahrplan linie="betriebsrat"] */
+	public static function shortcode( $atts ) {
+		if ( ! self::aktiv() ) {
+			return '';
+		}
+		$a = shortcode_atts( array(
+			'linie'    => '',
+			'termine'  => 4,
+		), $atts, 'bi_fahrplan' );
+
+		$linie = self::linie_zu( sanitize_key( $a['linie'] ) );
+		if ( ! $linie ) {
+			return current_user_can( BI_CAP )
+				? '<p class="bil-leer"><strong>Bildungsfahrplan:</strong> Linie „' . esc_html( $a['linie'] ) . '“ nicht gefunden. Schlüssel unter Bildungsprogramm → Bildungsfahrplan prüfen.</p>'
+				: '';
+		}
+
+		wp_enqueue_style( 'bi-detailseiten' );
+		wp_enqueue_style( 'bi-fahrplan' );
+		wp_enqueue_script( 'bi-fahrplan' );
+
+		return self::render_linie( $linie, max( 1, (int) $a['termine'] ) );
+	}
+
+	/** Ganze Linienansicht. Öffentlich für Vorschau und Tests. */
+	public static function render_linie( $linie, $sichtbar = 4 ) {
+		$hs = self::haltestellen( $linie->ID );
+		if ( ! $hs ) {
+			return '';
+		}
+		$nach_id = array();
+		$titel   = array();
+		foreach ( $hs as $h ) {
+			$nach_id[ $h['id'] ] = $h;
+			$titel               = array_merge( $titel, $h['titel'] );
+		}
+		// Namen von Vorgängern aus anderen Linien (Leitung und Gremien → BR kompakt)
+		$namen = array();
+		foreach ( self::alle_linien() as $l ) {
+			foreach ( $l['haltestellen'] as $x ) {
+				$namen[ $x['id'] ] = $x['name'];
+			}
+		}
+		$termine = self::termine_zu_titeln( $titel );
+
+		// Meta und Begriffe aller gezeigten Termine auf einmal laden statt je Zeile.
+		$ids = array();
+		foreach ( $termine as $liste ) {
+			foreach ( $liste as $t ) {
+				$ids[] = $t['id'];
+			}
+		}
+		if ( $ids && function_exists( 'update_meta_cache' ) ) {
+			update_meta_cache( 'post', $ids );
+			if ( function_exists( 'update_object_term_cache' ) ) {
+				update_object_term_cache( $ids, bi_seminar_post_types() );
+			}
+		}
+
+		$farbe = (string) get_post_meta( $linie->ID, self::META_FARBE, true );
+		$ziel  = (string) get_post_meta( $linie->ID, self::META_ZIELGRUPPE, true );
+		$g     = self::gliederung( $hs );
+		$orte  = array();
+
+		$ctx = array(
+			'nach_id'  => $nach_id,
+			'namen'    => $namen,
+			'termine'  => $termine,
+			'sichtbar' => $sichtbar,
+			'orte'     => &$orte,
+		);
+
+		$stationen = '';
+		foreach ( $g['haupt'] as $id ) {
+			$zweig = $g['zweige'][ $id ] ?? null;
+			$stationen .= self::render_halt( $nach_id[ $id ], $ctx, $zweig );
+		}
+
+		ksort( $orte, SORT_NATURAL | SORT_FLAG_CASE );
+		$filter = '';
+		if ( count( $orte ) > 1 ) {
+			$filter = '<div class="bil-filter"><label for="bil-ort-' . (int) $linie->ID . '">Bildungszentrum</label>'
+				. '<select id="bil-ort-' . (int) $linie->ID . '" data-bil-ort><option value="">alle</option>';
+			foreach ( array_keys( $orte ) as $o ) {
+				$filter .= '<option value="' . esc_attr( $o ) . '">' . esc_html( $o ) . '</option>';
+			}
+			$filter .= '</select></div>';
+		}
+
+		$entwurf = 'publish' !== $linie->post_status
+			? '<p class="bil-entwurf">Entwurf – nur für die Redaktion sichtbar.</p>'
+			: '';
+
+		$einleitung = trim( (string) $linie->post_content );
+		$einleitung = '' !== $einleitung ? '<div class="bil-einleitung">' . wpautop( wp_kses_post( $einleitung ) ) . '</div>' : '';
+
+		$stil = $farbe ? ' style="--bil-farbe:' . esc_attr( $farbe ) . '"' : '';
+
+		return '<div class="igm-seite igm-seite--fahrplan" data-bil-fahrplan' . $stil . '>'
+			. '<div class="igm-breite">'
+			. $entwurf
+			. BI_Detail::abschnitt( get_the_title( $linie ), $ziel, 'Bildungsfahrplan' )
+			. $einleitung
+			. self::legende()
+			. $filter
+			. '<ol class="bil-linie">' . $stationen . '</ol>'
+			. '</div></div>';
+	}
+
+	/** Kleine Legende: Stufen und Zeichen. */
+	private static function legende() {
+		return '<ul class="bil-legende" aria-label="Legende">'
+			. '<li><span class="bil-punkt bil-punkt--grundlage"></span>Haltestelle</li>'
+			. '<li><span class="bil-punkt bil-punkt--umstieg"></span>Umsteigen: Themenfeld nach Aufgabe oder Ausschuss</li>'
+			. '<li><span class="bil-punkt bil-punkt--regional"></span>regional bei deiner Geschäftsstelle</li>'
+			. '<li><span class="bil-stufe">2</span>Stufe 1 Einstieg · 2 Überblick · 3 Spezialisierung · 4 Vernetzung, Leitung</li>'
+			. '</ul>';
+	}
+
+	/** Eine Haltestelle samt Abfahrtstafel – und bei einem Umsteigebahnhof sein Zweig. */
+	private static function render_halt( $h, &$ctx, $zweig = null ) {
+		$art     = $h['art'];
+		$klassen = 'bil-halt bil-halt--' . $art;
+		$kopf    = '';
+		if ( $h['stufe'] > 0 ) {
+			$kopf .= '<span class="bil-stufe" title="Stufe ' . (int) $h['stufe'] . '">' . (int) $h['stufe'] . '</span>';
+		}
+		$kopf .= '<span class="bil-halt__name">' . esc_html( $h['name'] ) . '</span>';
+
+		// Termine und Tarifzone
+		$termine = array();
+		foreach ( $h['titel'] as $t ) {
+			foreach ( $ctx['termine'][ self::norm( $t ) ] ?? array() as $termin ) {
+				$termine[ $termin['id'] ] = $termin;
+			}
+		}
+		uasort( $termine, function ( $a, $b ) {
+			return strcmp( $a['start'], $b['start'] ) ?: $a['id'] - $b['id'];
+		} );
+
+		$badges = '';
+		if ( $termine ) {
+			$frei = wp_get_object_terms( (int) array_key_first( $termine ), BI_TAX_FREI, array( 'fields' => 'names' ) );
+			foreach ( self::tarifzonen( is_wp_error( $frei ) ? array() : $frei ) as $z ) {
+				$badges .= '<span class="bil-tarif bil-tarif--' . esc_attr( $z['variante'] ) . '">' . esc_html( $z['text'] ) . '</span>';
+			}
+		}
+
+		// Voraussetzungen aus den Vorgängern
+		$formal = array();
+		foreach ( $h['nach'] as $n ) {
+			if ( $n['formal'] && isset( $ctx['namen'][ $n['id'] ] ) ) {
+				$formal[] = '»' . $ctx['namen'][ $n['id'] ] . '«';
+			}
+		}
+		$info = '';
+		if ( '' !== $h['hinweis'] ) {
+			$info .= '<p class="bil-halt__hinweis">' . esc_html( $h['hinweis'] ) . '</p>';
+		}
+		if ( $formal ) {
+			$info .= '<p class="bil-halt__vor">Voraussetzung: ' . esc_html( implode( ', ', $formal ) ) . '</p>';
+		}
+		if ( 'regional' === $art || '' !== $h['besucht'] ) {
+			$info .= '<p class="bil-halt__regional">Regional bei deiner Geschäftsstelle. '
+				. '<a href="' . esc_url( BI_Detail::gs_such_url() ) . '" target="_blank" rel="noopener">Geschäftsstelle finden</a></p>';
+		}
+
+		$tafel = '';
+		if ( $termine ) {
+			$zeilen = '';
+			$i      = 0;
+			foreach ( $termine as $tid => $t ) {
+				$ort = BI_Reihen::ort_kurz( BI_CPT::ort_anzeige( $tid ) );
+				if ( BI_ONLINE === $t['pt'] ) {
+					$ort = 'Online';
+				}
+				if ( '' !== $ort ) {
+					$ctx['orte'][ $ort ] = true;
+				}
+				$zeilen .= '<div class="bil-termin' . ( $i >= $ctx['sichtbar'] ? ' bil-termin--mehr' : '' ) . '" data-ort="' . esc_attr( $ort ) . '">'
+					. BI_Detail::termin_zeile( $tid ) . '</div>';
+				$i++;
+			}
+			$mehr = count( $termine ) > $ctx['sichtbar']
+				? '<button type="button" class="bil-mehr" data-bil-mehr>Alle ' . count( $termine ) . ' Termine zeigen</button>'
+				: '';
+			$naechster = reset( $termine );
+			$tafel     = '<details class="bil-tafel">'
+				. '<summary><span class="bil-tafel__titel">Abfahrtstafel</span> '
+				. '<span class="bil-tafel__info" data-bil-anzahl>' . count( $termine ) . ( 1 === count( $termine ) ? ' Termin' : ' Termine' )
+				. ' · nächster am ' . esc_html( date_i18n( 'd.m.Y', strtotime( $naechster['start'] ) ) ) . '</span></summary>'
+				. '<div class="bil-tafel__zeilen igm-termine">' . $zeilen . '</div>'
+				. '<p class="bil-tafel__leer" hidden>An diesem Bildungszentrum gibt es zurzeit keinen Termin.</p>'
+				. $mehr
+				. '</details>';
+		} elseif ( ! in_array( $art, array( 'umstieg', 'regional', 'ring' ), true ) && '' === $h['besucht'] ) {
+			$tafel = '<p class="bil-tafel__keine">Zurzeit kein Termin ausgeschrieben.</p>';
+		}
+
+		$inhalt = '<div class="bil-halt__kopf">' . $kopf . '</div>'
+			. ( $badges ? '<div class="bil-halt__badges">' . $badges . '</div>' : '' )
+			. $info . $tafel;
+
+		if ( null !== $zweig ) {
+			$unter = '';
+			foreach ( $zweig as $zid ) {
+				$unter .= self::render_halt( $ctx['nach_id'][ $zid ], $ctx );
+			}
+			return '<li class="' . esc_attr( $klassen ) . '" id="halt-' . esc_attr( $h['id'] ) . '">'
+				. '<span class="bil-halt__punkt" aria-hidden="true"></span>'
+				. $inhalt
+				. '<details class="bil-zweig"><summary>' . count( $zweig ) . ' Haltestellen in diesem Themenfeld</summary>'
+				. '<ol class="bil-linie bil-linie--zweig">' . $unter . '</ol></details></li>';
+		}
+		return '<li class="' . esc_attr( $klassen ) . '" id="halt-' . esc_attr( $h['id'] ) . '">'
+			. '<span class="bil-halt__punkt" aria-hidden="true"></span>'
+			. $inhalt . '</li>';
 	}
 
 	/* ===================================================================
