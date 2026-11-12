@@ -334,7 +334,7 @@
 			}
 			var t = z.wahl;
 			l.push( 'BEGIN:VEVENT' );
-			l.push( 'UID:fahrplan-' + t.id + '@bildungsprogramm' );
+			l.push( 'UID:fahrplan-' + ( z.uid || t.id ) + '@bildungsprogramm' );
 			l.push( 'DTSTAMP:' + stempel );
 			l.push( 'DTSTART;VALUE=DATE:' + t.s.replace( /-/g, '' ) );
 			l.push( 'DTEND;VALUE=DATE:' + tagNach( t.e || t.s ).replace( /-/g, '' ) );
@@ -406,6 +406,75 @@
 		return { halbjahre: liste, ohne: ohne, spaeter: spaeter, frei: frei };
 	};
 
+	/* ---------- Phase 5: Gremienplanung ---------- */
+
+	/** Kürzel säubern: höchstens 12 Zeichen, sonst „Mitglied n“. Kürzel gehen nie in den Link. */
+	Weg.kuerzel = function ( text, n ) {
+		var k = String( text || '' ).replace( /\s+/g, ' ' ).trim().slice( 0, 12 );
+		return k || 'Mitglied ' + n;
+	};
+
+	/**
+	 * Plan für das ganze Gremium.
+	 *
+	 * @param personen [ { kuerzel, modus, antworten, gewaehlt } ]
+	 * @return { personen: [ { kuerzel, nr, stopp, quer, zeilen } ], halbjahre: [ { titel, eintraege: [ { kuerzel, name, s, e, o, id } ] } ], gemeinsam: [ { name, s, o, wer: [kuerzel] } ] }
+	 */
+	Weg.gremium = function ( d, personen, ort ) {
+		var out = [];
+		var hj = {};
+		var proTermin = {};
+		personen.forEach( function ( p, i ) {
+			var kuerzel = Weg.kuerzel( p.kuerzel, i + 1 );
+			var s = Weg.wiederholen( d, p.modus, p.antworten || [] );
+			var erg = Weg.ergebnis( d, s );
+			var zeilen = Weg.fahrkarte( d, Weg.strecke( d, s ), ort, p.gewaehlt || {}, d.heute );
+			out.push( { kuerzel: kuerzel, nr: i + 1, stopp: erg.stopp, quer: erg.quer, zeilen: zeilen } );
+			zeilen.forEach( function ( z ) {
+				if ( ! z.wahl ) {
+					return;
+				}
+				var t = z.wahl;
+				var k = t.s.slice( 0, 4 ) + '-' + ( +t.s.slice( 5, 7 ) <= 6 ? 1 : 2 );
+				if ( ! hj[ k ] ) {
+					hj[ k ] = { schluessel: k, titel: k.slice( 5 ) + '. Halbjahr ' + k.slice( 0, 4 ), eintraege: [] };
+				}
+				hj[ k ].eintraege.push( { kuerzel: kuerzel, name: z.name, s: t.s, e: t.e, o: t.o, id: t.id } );
+				if ( ! proTermin[ t.id ] ) {
+					proTermin[ t.id ] = { name: z.name, s: t.s, e: t.e, o: t.o, wer: [] };
+				}
+				proTermin[ t.id ].wer.push( kuerzel );
+			} );
+		} );
+		var halbjahre = Object.keys( hj ).sort().map( function ( k ) {
+			hj[ k ].eintraege.sort( function ( a, b ) {
+				return a.s < b.s ? -1 : ( a.s > b.s ? 1 : ( a.kuerzel < b.kuerzel ? -1 : 1 ) );
+			} );
+			return hj[ k ];
+		} );
+		var gemeinsam = Object.keys( proTermin ).map( function ( id ) {
+			return proTermin[ id ];
+		} ).filter( function ( t ) {
+			return t.wer.length > 1;
+		} ).sort( function ( a, b ) {
+			return a.s < b.s ? -1 : 1;
+		} );
+		return { personen: out, halbjahre: halbjahre, gemeinsam: gemeinsam };
+	};
+
+	/** Kalender für das Gremium: je Person und Termin ein Eintrag, Kürzel vorn im Titel. */
+	Weg.gremiumIcs = function ( plan, linie, stempel ) {
+		var zeilen = [];
+		plan.personen.forEach( function ( p ) {
+			p.zeilen.forEach( function ( z ) {
+				if ( z.wahl ) {
+					zeilen.push( { name: p.kuerzel + ': ' + z.name, wahl: z.wahl, uid: p.nr + '-' + z.wahl.id } );
+				}
+			} );
+		} );
+		return Weg.ics( zeilen, linie, stempel );
+	};
+
 	/** Zustand für den Teilen-Link. Enthält nur Antworten und Terminwahl – nichts Persönliches. */
 	Weg.kodieren = function ( z ) {
 		var o = { v: 1, m: z.modus === 'neu' ? 'n' : 'v', a: z.antworten || [] };
@@ -414,6 +483,16 @@
 		}
 		if ( z.gewaehlt && Object.keys( z.gewaehlt ).length ) {
 			o.w = z.gewaehlt;
+		}
+		// Gremium: Antworten und Terminwahl je Person – bewusst OHNE Kürzel.
+		if ( z.gremium && z.gremium.length ) {
+			o.g = z.gremium.map( function ( p ) {
+				var x = { m: p.modus === 'neu' ? 'n' : 'v', a: p.antworten || [] };
+				if ( p.gewaehlt && Object.keys( p.gewaehlt ).length ) {
+					x.w = p.gewaehlt;
+				}
+				return x;
+			} );
 		}
 		return encodeURIComponent( JSON.stringify( o ) );
 	};
@@ -424,15 +503,28 @@
 			if ( ! o || o.v !== 1 || ! Array.isArray( o.a ) ) {
 				return null;
 			}
-			var w = {};
-			if ( o.w && typeof o.w === 'object' ) {
-				Object.keys( o.w ).forEach( function ( k ) {
-					if ( /^[A-Z0-9_-]{1,16}$/.test( k ) ) {
-						w[ k ] = /^\d*$/.test( String( o.w[ k ] ) ) ? String( o.w[ k ] ) : '';
-					}
-				} );
-			}
+			var wahl = function ( roh ) {
+				var w = {};
+				if ( roh && typeof roh === 'object' ) {
+					Object.keys( roh ).forEach( function ( k ) {
+						if ( /^[A-Z0-9_-]{1,16}$/.test( k ) ) {
+							w[ k ] = /^\d*$/.test( String( roh[ k ] ) ) ? String( roh[ k ] ) : '';
+						}
+					} );
+				}
+				return w;
+			};
+			var antw = function ( roh ) {
+				return ( Array.isArray( roh ) ? roh : [] ).filter( function ( x ) {
+					return typeof x === 'string' && x.length < 20;
+				} ).slice( 0, 200 );
+			};
+			var w = wahl( o.w );
+			var gremium = ( Array.isArray( o.g ) ? o.g : [] ).slice( 0, 40 ).map( function ( p, i ) {
+				return { kuerzel: 'Mitglied ' + ( i + 1 ), modus: p && p.m === 'n' ? 'neu' : 'vorwissen', antworten: antw( p && p.a ), gewaehlt: wahl( p && p.w ) };
+			} );
 			return {
+				gremium: gremium,
 				modus: o.m === 'n' ? 'neu' : 'vorwissen',
 				antworten: o.a.filter( function ( x ) {
 					return typeof x === 'string' && x.length < 20;
@@ -592,6 +684,9 @@
 		var antworten = [];
 		var gewaehlt = {};
 		var s = null;
+		var gremium = []; // [ { kuerzel, modus, antworten, gewaehlt } ] – nur im Browser
+		var gremiumBox = weiche.querySelector( '[data-bil-gremium]' );
+		var planOffen = false;
 
 		function ort() {
 			return ortWahl ? ortWahl.value : '';
@@ -602,12 +697,16 @@
 				return;
 			}
 			var basis = location.href.split( '#' )[ 0 ];
-			if ( ! s ) {
+			if ( ! s && ! gremium.length ) {
 				history.replaceState( null, '', basis );
 				return;
 			}
 			history.replaceState( null, '', basis + '#' + HASH + Weg.kodieren( {
-				modus: s.modus, antworten: antworten, ort: ort(), gewaehlt: gewaehlt
+				modus: s ? s.modus : 'vorwissen',
+				antworten: s ? antworten : [],
+				ort: ort(),
+				gewaehlt: s ? gewaehlt : {},
+				gremium: gremium
 			} ) );
 		}
 
@@ -774,7 +873,7 @@
 			} ) );
 			if ( d.beschluss ) {
 				var b = el( 'a', 'bil-link', 'Beschlussvorlagen § 37 Abs. 6 (Word)' );
-				b.href = d.beschluss + gewaehlteIds.slice( 0, 20 ).join( '-' );
+				b.href = d.beschluss + gewaehlteIds.slice( 0, 30 ).join( '-' );
 				b.setAttribute( 'rel', 'nofollow' );
 				ziel.appendChild( b );
 			}
@@ -822,35 +921,35 @@
 				} ) );
 			}
 			leiste.appendChild( knopf( 'bil-knopf bil-knopf--rand', 'Fahrkarte drucken', function () {
-				document.body.classList.add( 'bil-druck' );
-				karteAktiv.classList.add( 'is-druck' );
-				var weg = function () {
-					document.body.classList.remove( 'bil-druck' );
-					karteAktiv.classList.remove( 'is-druck' );
-					window.removeEventListener( 'afterprint', weg );
-				};
-				window.addEventListener( 'afterprint', weg );
-				window.print();
+				drucken( karteAktiv );
 			} ) );
-			var kopieren = knopf( 'bil-link', 'Link kopieren', function () {
-				var url = location.href;
-				var fertig = function () {
-					kopieren.textContent = 'Link kopiert';
-					setTimeout( function () {
-						kopieren.textContent = 'Link kopieren';
-					}, 2500 );
-				};
-				if ( navigator.clipboard && navigator.clipboard.writeText ) {
-					navigator.clipboard.writeText( url ).then( fertig, function () {
-						window.prompt( 'Link zum Kopieren:', url );
-					} );
-				} else {
-					window.prompt( 'Link zum Kopieren:', url );
-				}
-			} );
-			leiste.appendChild( kopieren );
+			leiste.appendChild( kopierKnopf() );
 			leiste.appendChild( knopf( 'bil-link', 'Neu einschätzen', zuruecksetzen ) );
 			h.appendChild( leiste );
+
+			// Gremienplanung: diese Einschätzung mit Kürzel übernehmen
+			var gr = el( 'div', 'bil-uebernehmen' );
+			var lab = el( 'label', 'bil-uebernehmen__label', 'Für das Gremium: ' );
+			var inp = el( 'input', 'bil-uebernehmen__kuerzel' );
+			inp.type = 'text';
+			inp.maxLength = 12;
+			inp.placeholder = 'Mitglied ' + ( gremium.length + 1 );
+			inp.setAttribute( 'aria-label', 'Kürzel für diese Person (keine Namen nötig)' );
+			lab.appendChild( inp );
+			gr.appendChild( lab );
+			gr.appendChild( knopf( 'bil-knopf bil-knopf--rand', 'Ins Gremium übernehmen', function () {
+				gremium.push( {
+					kuerzel: Weg.kuerzel( inp.value, gremium.length + 1 ),
+					modus: s.modus,
+					antworten: antworten.slice(),
+					gewaehlt: JSON.parse( JSON.stringify( gewaehlt ) )
+				} );
+				planOffen = true;
+				zuruecksetzen();
+				gremiumZeichnen();
+				weiche.scrollIntoView( { behavior: 'smooth', block: 'start' } );
+			} ) );
+			h.appendChild( gr );
 			box.appendChild( h );
 			linkSchreiben();
 		}
@@ -915,6 +1014,201 @@
 			}
 		}
 
+		function drucken( bereich ) {
+			if ( ! bereich ) {
+				return;
+			}
+			document.body.classList.add( 'bil-druck' );
+			bereich.classList.add( 'is-druck' );
+			var weg = function () {
+				document.body.classList.remove( 'bil-druck' );
+				bereich.classList.remove( 'is-druck' );
+				window.removeEventListener( 'afterprint', weg );
+			};
+			window.addEventListener( 'afterprint', weg );
+			window.print();
+		}
+
+		function kopierKnopf() {
+			var b = knopf( 'bil-link', 'Link kopieren', function () {
+				var url = location.href;
+				var fertig = function () {
+					b.textContent = 'Link kopiert';
+					setTimeout( function () {
+						b.textContent = 'Link kopieren';
+					}, 2500 );
+				};
+				if ( navigator.clipboard && navigator.clipboard.writeText ) {
+					navigator.clipboard.writeText( url ).then( fertig, function () {
+						window.prompt( 'Link zum Kopieren:', url );
+					} );
+				} else {
+					window.prompt( 'Link zum Kopieren:', url );
+				}
+			} );
+			return b;
+		}
+
+		/* ---------- Gremienplanung (Phase 5) ---------- */
+
+		function gremiumZeichnen() {
+			if ( ! gremiumBox ) {
+				return;
+			}
+			gremiumBox.innerHTML = '';
+			gremiumBox.hidden = ! gremium.length;
+			if ( ! gremium.length ) {
+				linkSchreiben();
+				return;
+			}
+			var plan = Weg.gremium( d, gremium, ort() );
+
+			var kopf = el( 'div', 'bil-gremium__kopf' );
+			kopf.appendChild( el( 'span', 'bil-gremium__titel', 'Gremium · ' + gremium.length + ( gremium.length === 1 ? ' Person' : ' Personen' ) ) );
+			var chips = el( 'ul', 'bil-gremium__personen' );
+			plan.personen.forEach( function ( p, i ) {
+				var li = el( 'li', 'bil-gremium__person' );
+				li.appendChild( el( 'strong', '', p.kuerzel ) );
+				li.appendChild( el( 'span', '', p.stopp ? ' · Einstieg: ' + name( d, p.stopp ) : ' · Strecke bekannt' ) );
+				var x = knopf( 'bil-gremium__weg', '✕', function () {
+					gremium.splice( i, 1 );
+					gremiumZeichnen();
+				} );
+				x.setAttribute( 'aria-label', p.kuerzel + ' aus dem Gremium entfernen' );
+				li.appendChild( x );
+				chips.appendChild( li );
+			} );
+			kopf.appendChild( chips );
+			gremiumBox.appendChild( kopf );
+
+			var leiste = el( 'div', 'bil-frage__leiste' );
+			leiste.appendChild( knopf( 'bil-knopf bil-knopf--voll', planOffen ? 'Gremiumsplan ausblenden' : 'Gremiumsplan anzeigen', function () {
+				planOffen = ! planOffen;
+				gremiumZeichnen();
+			} ) );
+			leiste.appendChild( el( 'span', 'bil-gremium__tipp', 'Weitere Person: oben neu einschätzen und übernehmen.' ) );
+			gremiumBox.appendChild( leiste );
+
+			if ( planOffen ) {
+				gremiumBox.appendChild( gremiumPlan( plan ) );
+			}
+			linkSchreiben();
+		}
+
+		function gremiumPlan( plan ) {
+			var sek = el( 'section', 'bil-gremiumsplan' );
+			sek.setAttribute( 'aria-label', 'Gremiumsplan' );
+			var kopf = el( 'div', 'bil-fahrkarte__kopf' );
+			kopf.appendChild( el( 'span', 'bil-fahrkarte__kicker', 'Gremiumsplan · Bildungsfahrplan' ) );
+			kopf.appendChild( el( 'span', 'bil-fahrkarte__linie', d.linie || '' ) );
+			kopf.appendChild( el( 'span', 'bil-fahrkarte__stand', 'Stand ' + datum( d.heute, true ) + ( ort() ? ' · ' + ort() : '' ) ) );
+			sek.appendChild( kopf );
+
+			// Gesamtübersicht nach Halbjahr
+			var ue = el( 'div', 'bil-gremiumsplan__teil' );
+			ue.appendChild( el( 'p', 'bil-zeitplan__titel', 'Übersicht nach Halbjahr' + ( d.amtszeit_ende ? ' (Amtszeit bis ' + datum( d.amtszeit_ende, true ) + ')' : '' ) ) );
+			if ( ! plan.halbjahre.length ) {
+				ue.appendChild( el( 'p', 'bil-zeitplan__info', 'Noch keine Termine gewählt.' ) );
+			}
+			plan.halbjahre.forEach( function ( hj ) {
+				ue.appendChild( el( 'p', 'bil-gremiumsplan__hj', hj.titel ) );
+				var tab = el( 'table', 'bil-gremiumsplan__tabelle' );
+				var thead = el( 'thead' );
+				var tr = el( 'tr' );
+				[ 'Zeitraum', 'Seminar', 'Ort', 'Wer' ].forEach( function ( t ) {
+					tr.appendChild( el( 'th', '', t ) );
+				} );
+				thead.appendChild( tr );
+				tab.appendChild( thead );
+				var tb = el( 'tbody' );
+				hj.eintraege.forEach( function ( e ) {
+					var r = el( 'tr' );
+					r.appendChild( el( 'td', 'bil-nowrap', zeitraum( e ) ) );
+					r.appendChild( el( 'td', '', e.name ) );
+					r.appendChild( el( 'td', '', e.o || '' ) );
+					r.appendChild( el( 'td', 'bil-nowrap', e.kuerzel ) );
+					tb.appendChild( r );
+				} );
+				tab.appendChild( tb );
+				ue.appendChild( tab );
+			} );
+			if ( plan.gemeinsam.length ) {
+				ue.appendChild( el( 'p', 'bil-zeitplan__info', 'Gemeinsam unterwegs: ' + plan.gemeinsam.map( function ( g ) {
+					return g.name + ' (' + datum( g.s, true ) + ', ' + g.wer.join( ' + ' ) + ')';
+				} ).join( '; ' ) + '. Fahrgemeinschaft und Vertretung im Gremium bedenken.' ) );
+			}
+			sek.appendChild( ue );
+
+			// Einzelkarten
+			var ek = el( 'div', 'bil-gremiumsplan__teil' );
+			ek.appendChild( el( 'p', 'bil-zeitplan__titel', 'Fahrkarten je Person' ) );
+			var raster = el( 'div', 'bil-einzelkarten' );
+			plan.personen.forEach( function ( p ) {
+				var k = el( 'div', 'bil-einzelkarte' );
+				k.appendChild( el( 'p', 'bil-einzelkarte__wer', p.kuerzel ) );
+				k.appendChild( el( 'p', 'bil-einzelkarte__einstieg', p.stopp ? 'Einstieg: ' + name( d, p.stopp ) : 'Strecke bekannt – Themenfeld oder „Aktuell und vernetzt“' ) );
+				if ( p.quer.length ) {
+					k.appendChild( el( 'p', 'bil-einzelkarte__quer', 'Vorher klären: ' + p.quer.map( function ( id ) {
+						return name( d, id );
+					} ).join( ', ' ) ) );
+				}
+				var ul = el( 'ul' );
+				p.zeilen.forEach( function ( z ) {
+					ul.appendChild( el( 'li', '', z.name + ' – ' + ( z.wahl ? terminText( z.wahl ) : ( z.typ === 'besucht' ? 'regional, Geschäftsstelle' : 'Termin offen' ) ) ) );
+				} );
+				k.appendChild( ul );
+				raster.appendChild( k );
+			} );
+			ek.appendChild( raster );
+			sek.appendChild( ek );
+
+			// Aktionen
+			var akt = el( 'div', 'bil-fahrkarte__aktionen' );
+			akt.appendChild( knopf( 'bil-link', 'Gremiumsplan drucken', function () {
+				drucken( sek );
+			} ) );
+			var ids = [];
+			plan.personen.forEach( function ( p ) {
+				p.zeilen.forEach( function ( z ) {
+					if ( z.wahl ) {
+						ids.push( z.wahl.id );
+					}
+				} );
+			} );
+			if ( ids.length ) {
+				akt.appendChild( knopf( 'bil-link', 'Kalender für alle (.ics)', function () {
+					var stempel = new Date().toISOString().replace( /[-:]/g, '' ).replace( /\.\d+/, '' );
+					var blob = new Blob( [ Weg.gremiumIcs( plan, d.linie, stempel ) ], { type: 'text/calendar;charset=utf-8' } );
+					var a = el( 'a' );
+					a.href = URL.createObjectURL( blob );
+					a.download = 'Bildungsfahrplan-Gremium.ics';
+					document.body.appendChild( a );
+					a.click();
+					setTimeout( function () {
+						URL.revokeObjectURL( a.href );
+						a.remove();
+					}, 1000 );
+				} ) );
+				if ( d.beschluss ) {
+					var b = el( 'a', 'bil-link', 'Beschlussvorlagen für alle (Word, ' + Math.min( ids.length, 30 ) + ' Schreiben)' );
+					b.href = d.beschluss + ids.slice( 0, 30 ).join( '-' );
+					b.setAttribute( 'rel', 'nofollow' );
+					akt.appendChild( b );
+				}
+			}
+			akt.appendChild( kopierKnopf() );
+			akt.appendChild( knopf( 'bil-link', 'Gremium leeren', function () {
+				if ( window.confirm( 'Alle Personen aus dem Gremiumsplan entfernen?' ) ) {
+					gremium = [];
+					planOffen = false;
+					gremiumZeichnen();
+				}
+			} ) );
+			sek.appendChild( akt );
+			sek.appendChild( el( 'p', 'bil-fahrkarte__fuss', 'Kürzel stehen nur auf dieser Seite. Ein geteilter Link enthält keine Kürzel – dort heißen die Personen „Mitglied 1, 2 …“.' ) );
+			return sek;
+		}
+
 		function zuruecksetzen() {
 			s = null;
 			stapel = [];
@@ -954,11 +1248,21 @@
 					karteAktiv.zeichnen();
 					linkSchreiben();
 				}
+				if ( gremium.length ) {
+					gremiumZeichnen();
+				}
 			} );
 		}
 
 		// Geteilter Link: Antworten abspielen und Ergebnis zeigen.
 		var h = location.hash.indexOf( '#' + HASH ) === 0 ? Weg.dekodieren( location.hash.slice( HASH.length + 1 ) ) : null;
+		if ( h && h.gremium && h.gremium.length ) {
+			gremium = h.gremium;
+			planOffen = true;
+		}
+		if ( h && ! h.antworten.length && 'neu' !== h.modus ) {
+			h = null; // nur Gremium im Link, keine laufende Einschätzung
+		}
 		if ( h ) {
 			starten( h.modus );
 			s = Weg.wiederholen( d, h.modus, h.antworten );
@@ -974,6 +1278,16 @@
 				}
 			}
 			zeigeFrage();
+		}
+		if ( gremium.length ) {
+			if ( ortWahl && location.hash ) {
+				var hh = Weg.dekodieren( location.hash.slice( HASH.length + 1 ) );
+				if ( hh && hh.ort && ! ortWahl.value ) {
+					ortWahl.value = hh.ort;
+					ortWahl.dispatchEvent( new Event( 'change' ) );
+				}
+			}
+			gremiumZeichnen();
 		}
 	}
 

@@ -1184,7 +1184,9 @@ class BI_Fahrplan {
 	 *
 	 * Öffentlich und ohne Nonce, weil nur öffentliche Seminardaten eingesetzt
 	 * werden und ganze Seiten im Cache liegen können. Zugelassen sind höchstens
-	 * 20 veröffentlichte, sichtbare Seminare.
+	 * 30 Schreiben zu veröffentlichten, sichtbaren Seminaren. Ein Seminar darf
+	 * mehrfach vorkommen: In der Gremienplanung braucht jede Person ihr eigenes
+	 * Schreiben.
 	 */
 	public static function handle_beschluss() {
 		if ( ! isset( $_GET['bi_fahrplan_beschluss'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
@@ -1222,22 +1224,24 @@ class BI_Fahrplan {
 		exit;
 	}
 
-	/** IDs aus „123-456" prüfen: nur veröffentlichte, sichtbare Seminare, höchstens 20. */
+	/** IDs aus „123-456" prüfen: nur veröffentlichte, sichtbare Seminare, höchstens 30 (Wiederholung erlaubt). */
 	public static function beschluss_ids( $roh ) {
 		$out = array();
+		$ok  = array();
 		foreach ( preg_split( '/[^0-9]+/', (string) $roh ) as $teil ) {
 			$id = (int) $teil;
-			if ( $id <= 0 || in_array( $id, $out, true ) ) {
+			if ( $id <= 0 ) {
 				continue;
 			}
-			if ( function_exists( 'bi_is_seminar_post' ) && ! bi_is_seminar_post( $id ) ) {
-				continue;
+			if ( ! isset( $ok[ $id ] ) ) {
+				$ok[ $id ] = ( ! function_exists( 'bi_is_seminar_post' ) || bi_is_seminar_post( $id ) )
+					&& 'publish' === get_post_status( $id ) && BI_CPT::is_visible( $id );
 			}
-			if ( 'publish' !== get_post_status( $id ) || ! BI_CPT::is_visible( $id ) ) {
+			if ( ! $ok[ $id ] ) {
 				continue;
 			}
 			$out[] = $id;
-			if ( count( $out ) >= 20 ) {
+			if ( count( $out ) >= 30 ) {
 				break;
 			}
 		}
@@ -1425,7 +1429,9 @@ class BI_Fahrplan {
 			. '<button type="button" class="bil-knopf" data-bil-modus="neu"><strong>Ich fange neu an</strong><span>Dein Fahrplan beginnt an der ersten Haltestelle.</span></button>'
 			. '<button type="button" class="bil-knopf" data-bil-modus="vorwissen"><strong>Ich habe schon Vorwissen</strong><span>Ich möchte wissen, wo ich stehe. Ein paar Fragen, Haltestelle für Haltestelle.</span></button>'
 			. '</div>'
+			. '<p class="bil-weiche__gremium">Du planst für das ganze Gremium? Schätze nacheinander für jede Person ein und übernimm sie mit einem Kürzel ins Gremium. Namen werden nirgends gespeichert.</p>'
 			. '<div class="bil-frage" data-bil-frage hidden aria-live="polite"></div>'
+			. '<div class="bil-gremium" data-bil-gremium hidden></div>'
 			. '<noscript><p>Für die Einschätzung wird JavaScript benötigt. Die Linie mit allen Terminen steht unten.</p></noscript>'
 			. '</section>';
 	}

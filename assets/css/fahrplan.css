@@ -379,12 +379,57 @@
 .bil-fahrkarte__aktionen a.bil-link { text-decoration: none; }
 .bil-fahrkarte__aktionen a.bil-link:hover { text-decoration: underline; }
 
-/* Druck: nur die Fahrkarte (fahrplan.js setzt body.bil-druck vor window.print) */
+/* Gremienplanung (Phase 5) */
+.bil-weiche__gremium { margin: 12px 0 0; font-size: 14px; color: var(--bi-grau); }
+.bil-uebernehmen {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	margin-top: 16px;
+	padding-top: 14px;
+	border-top: 1px solid var(--bi-lichtgrau);
+}
+.bil-uebernehmen__label { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+.bil-uebernehmen__kuerzel { width: 9em; border: 1px solid var(--bi-lichtgrau); border-radius: 0; padding: 7px 8px; font: inherit; }
+
+.bil-gremium { margin-top: 18px; padding-top: 14px; border-top: 4px solid var(--bi-anthrazit); }
+.bil-gremium[hidden] { display: none; }
+.bil-gremium__titel { display: block; font-family: var(--bi-head); font-weight: 900; font-size: 18px; text-transform: uppercase; margin-bottom: 8px; }
+.bil-gremium__personen { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.bil-gremium__person { display: inline-flex; align-items: center; gap: 4px; padding: 4px 4px 4px 10px; background: #fff; border: 1px solid var(--bi-lichtgrau); font-size: 14px; }
+.bil-gremium__weg { background: none; border: 0; padding: 2px 6px; color: var(--bi-grau); cursor: pointer; font: inherit; }
+.bil-gremium__weg:hover { color: var(--bi-rot); }
+.bil-gremium__tipp { font-size: 13px; color: var(--bi-grau); }
+
+.bil-gremiumsplan { margin-top: 16px; background: #fff; border: 2px solid var(--bi-anthrazit); border-left: 10px solid var(--bil-farbe); }
+.bil-gremiumsplan__teil { margin: 12px 16px 0; }
+.bil-gremiumsplan__hj { margin: 12px 0 4px; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--bi-grau); }
+.bil-gremiumsplan__tabelle { width: 100%; border-collapse: collapse; font-size: 14px; }
+.bil-gremiumsplan__tabelle th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--bi-grau); border-bottom: 2px solid var(--bi-anthrazit); padding: 4px 8px 4px 0; }
+.bil-gremiumsplan__tabelle td { border-bottom: 1px dashed var(--bi-lichtgrau); padding: 6px 8px 6px 0; vertical-align: top; }
+.bil-nowrap { white-space: nowrap; }
+.bil-einzelkarten { display: grid; grid-template-columns: repeat( auto-fill, minmax( 260px, 1fr ) ); gap: 10px; }
+.bil-einzelkarte { border: 1px solid var(--bi-lichtgrau); border-top: 4px solid var(--bil-farbe); padding: 8px 12px; font-size: 14px; break-inside: avoid; }
+.bil-einzelkarte p { margin: 0 0 4px; }
+.bil-einzelkarte__wer { font-family: var(--bi-head); font-weight: 900; font-size: 17px; }
+.bil-einzelkarte__einstieg { font-weight: 700; color: var(--bil-farbe); }
+.bil-einzelkarte__quer { background: var(--bi-gelb-tint); padding: 3px 6px; }
+.bil-einzelkarte ul { margin: 6px 0 0 18px; padding: 0; }
+.bil-gremiumsplan .bil-fahrkarte__aktionen { margin-bottom: 4px; }
+
+@media (max-width: 640px) {
+	.bil-gremiumsplan__tabelle th:nth-child(3),
+	.bil-gremiumsplan__tabelle td:nth-child(3) { display: none; }
+}
+
+/* Druck: nur der gewählte Bereich – Fahrkarte oder Gremiumsplan
+   (fahrplan.js setzt body.bil-druck und .is-druck vor window.print) */
 @media print {
 	body.bil-druck * { visibility: hidden !important; }
-	body.bil-druck .bil-fahrkarte.is-druck,
-	body.bil-druck .bil-fahrkarte.is-druck * { visibility: visible !important; }
-	body.bil-druck .bil-fahrkarte.is-druck {
+	body.bil-druck .is-druck,
+	body.bil-druck .is-druck * { visibility: visible !important; }
+	body.bil-druck .is-druck {
 		position: absolute;
 		left: 0;
 		top: 0;
@@ -395,7 +440,7 @@
 	}
 	.bil-fahrkarte .bil-fk__wahl,
 	.bil-fahrkarte .bil-fk__link,
-	.bil-fahrkarte .bil-fahrkarte__aktionen { display: none !important; }
+	.is-druck .bil-fahrkarte__aktionen { display: none !important; }
 	.bil-fahrkarte .bil-fk__gewaehlt { display: inline !important; font-size: 14px; }
 	.bil-fk { break-inside: avoid; }
 }
