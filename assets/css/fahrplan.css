@@ -216,9 +216,136 @@
 .bil-linie--zweig::before { opacity: .55; }
 .bil-linie--zweig .bil-halt__kopf { font-size: 17px; }
 
+/* ---------------- Weiche und Fragen (Phase 3) ---------------- */
+
+.bil-weiche {
+	margin: 22px 0 26px;
+	padding: 18px 20px 20px;
+	background: var(--bi-grau-tint);
+	border-top: 4px solid var(--bil-farbe);
+}
+.bil-weiche__titel {
+	margin: 0 0 12px;
+	font-family: var(--bi-head);
+	font-weight: 900;
+	font-size: 22px;
+	text-transform: uppercase;
+	color: var(--bi-anthrazit);
+}
+.bil-weiche__wahl {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 12px;
+}
+.bil-weiche__wahl[hidden] { display: none; }
+
+.bil-knopf {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 4px;
+	text-align: left;
+	padding: 14px 16px;
+	background: #fff;
+	border: 2px solid var(--bil-farbe);
+	border-radius: 0;
+	color: var(--bi-anthrazit);
+	font: inherit;
+	cursor: pointer;
+}
+.bil-knopf strong { font-family: var(--bi-head); font-weight: 900; font-size: 17px; color: var(--bil-farbe); }
+.bil-knopf span { font-size: 14px; color: var(--bi-grau); }
+.bil-knopf:hover { background: var(--bi-rot-tint); }
+.bil-knopf--voll { background: var(--bil-farbe); color: #fff; font-weight: 700; padding: 10px 16px; }
+.bil-knopf--voll:hover { background: var(--bi-rot-dark); }
+
+.bil-frage { outline: none; }
+.bil-frage__kopf { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.bil-frage__fortschritt { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--bi-grau); }
+.bil-frage__halt { font-family: var(--bi-head); font-weight: 900; font-size: 18px; color: var(--bil-farbe); }
+.bil-frage__unter { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--bi-grau); }
+.bil-frage__text { margin: 0 0 14px; font-size: 18px; line-height: 1.45; color: var(--bi-anthrazit); max-width: 760px; }
+
+.bil-frage__antworten {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.bil-frage__antworten--wahl { display: grid; grid-template-columns: repeat( auto-fill, minmax( 230px, 1fr ) ); }
+
+.bil-antwort {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 2px;
+	padding: 10px 16px;
+	background: #fff;
+	border: 1px solid var(--bi-lichtgrau);
+	border-radius: 0;
+	font: inherit;
+	font-weight: 700;
+	color: var(--bi-anthrazit);
+	text-align: left;
+	cursor: pointer;
+}
+.bil-antwort:hover { border-color: var(--bil-farbe); color: var(--bil-farbe); }
+.bil-antwort__hinweis { font-weight: 400; font-size: 13px; color: var(--bi-grau); }
+
+.bil-frage__leiste { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 16px; }
+.bil-link {
+	background: none;
+	border: 0;
+	padding: 4px 0;
+	color: var(--bi-rot);
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+}
+.bil-link:hover { text-decoration: underline; }
+
+.bil-ergebnis__kicker { margin: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--bi-grau); }
+.bil-ergebnis__titel { margin: 2px 0 8px; font-family: var(--bi-head); font-weight: 900; font-size: 21px; color: var(--bil-farbe); }
+.bil-ergebnis p { margin-top: 0; }
+.bil-ergebnis__quer {
+	margin-top: 10px;
+	padding: 10px 14px;
+	background: var(--bi-gelb-tint);
+	border-left: 4px solid var(--bi-gelb);
+}
+.bil-ergebnis__quer ul { margin: 6px 0 0 18px; }
+
+/* Markierungen auf der Strecke */
+.bil-marke {
+	align-self: center;
+	font-family: inherit;
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .04em;
+	padding: 3px 7px;
+	white-space: nowrap;
+}
+.bil-marke--erreicht { background: var(--bi-grau-tint); color: var(--bi-grau); }
+.bil-marke--quer { background: var(--bi-gelb-tint); color: #7a5b00; }
+.bil-marke--hier { background: var(--bil-farbe); color: #fff; }
+
+.bil-halt.is-erreicht > .bil-halt__kopf .bil-halt__name,
+.bil-halt.is-erreicht > .bil-halt__badges,
+.bil-halt.is-erreicht > p { opacity: .5; }
+.bil-halt.is-erreicht > .bil-halt__punkt { background: var(--bil-farbe); opacity: .45; }
+.bil-halt.is-quer > .bil-halt__punkt { border-color: var(--bi-gelb); }
+.bil-halt.is-hier > .bil-halt__punkt {
+	background: var(--bil-farbe);
+	box-shadow: 0 0 0 5px var(--bi-rot-tint);
+}
+.bil-halt.is-hier { scroll-margin-top: 90px; }
+
 /* ---------------- Fokus ---------------- */
 
 .igm-seite--fahrplan summary:focus-visible,
+.bil-knopf:focus-visible,
+.bil-antwort:focus-visible,
+.bil-link:focus-visible,
 .bil-mehr:focus-visible,
 .bil-filter select:focus-visible {
 	outline: 2px solid var(--bil-farbe);
@@ -238,5 +365,9 @@
 	.bil-tafel,
 	.bil-zweig { margin-left: 0; }
 	.bil-filter { flex-wrap: wrap; }
+	.bil-weiche { padding: 14px 14px 16px; }
+	.bil-weiche__wahl { grid-template-columns: 1fr; }
+	.bil-frage__text { font-size: 17px; }
+	.bil-antwort { flex: 1 1 100%; }
 	.bil-filter select { min-width: 0; width: 100%; }
 }

@@ -153,8 +153,17 @@ class BI_Fahrplan {
 	 * Vergleichsform eines Titels – dieselbe Regel wie BI_Verweise::norm(),
 	 * hier eigenständig, damit der Fahrplan auch ohne das Verweise-Modul läuft.
 	 */
+	/** Ungültiges UTF-8 ersetzen – sonst liefern die /u-Muster null statt Text. */
+	public static function utf8( $s ) {
+		$s = (string) $s;
+		if ( '' === $s || preg_match( '//u', $s ) ) {
+			return $s;
+		}
+		return function_exists( 'mb_convert_encoding' ) ? mb_convert_encoding( $s, 'UTF-8', 'UTF-8' ) : utf8_encode( $s );
+	}
+
 	public static function norm( $s ) {
-		$s = html_entity_decode( (string) $s, ENT_QUOTES, 'UTF-8' );
+		$s = self::utf8( html_entity_decode( (string) $s, ENT_QUOTES, 'UTF-8' ) );
 		$s = str_replace( "\xC2\xAD", '', $s );
 		$s = str_replace( array( '–', '—', '‑', '‐' ), '-', $s );
 		$s = str_replace( array( '„', '“', '”', '»', '«', '‚', '‘', '’' ), '"', $s );
@@ -279,7 +288,7 @@ class BI_Fahrplan {
 	 * GBi-Tabelle und die Online-Daten).
 	 */
 	public static function stichpunkte( $themen ) {
-		$t = (string) $themen;
+		$t = self::utf8( $themen );
 		if ( preg_match_all( '#<li[^>]*>(.*?)</li>#is', $t, $m ) ) {
 			$items = $m[1];
 		} else {
@@ -287,7 +296,10 @@ class BI_Fahrplan {
 		}
 		$out = array();
 		foreach ( $items as $i ) {
-			$i = trim( preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( $i ), ENT_QUOTES, 'UTF-8' ) ), " \t\n•▸-" );
+			// Nicht trim() mit „•▸" in der Zeichenliste: trim arbeitet byteweise und
+			// schnitte so das letzte Byte eines anderen Mehrbyte-Zeichens ab.
+			$i = (string) preg_replace( '/\s+/u', ' ', self::utf8( html_entity_decode( wp_strip_all_tags( $i ), ENT_QUOTES, 'UTF-8' ) ) );
+			$i = trim( (string) preg_replace( '/^[\s•▸-]+|[\s•▸-]+$/u', '', $i ) );
 			if ( '' !== $i && ! in_array( $i, $out, true ) && 'Themen im Seminar' !== $i ) {
 				$out[] = $i;
 			}
@@ -1167,6 +1179,18 @@ class BI_Fahrplan {
 			$filter .= '</select></div>';
 		}
 
+		// Selbsteinschätzung (Phase 3): Fragen je Haltestelle, aus gespeicherten
+		// Fragen oder – ohne KI – aus den Stichpunkten der Themen.
+		$sp_map = array();
+		foreach ( $hs as $h ) {
+			$sp_map[ $h['id'] ] = self::stichpunkte_fuer( $h, $termine );
+		}
+		$daten = self::einschaetzung_daten( $hs, $g, $sp_map );
+		$panel = $daten['haupt']
+			? self::einschaetzung_panel( (int) $linie->ID )
+				. '<script type="application/json" data-bil-daten>' . wp_json_encode( $daten, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ) . '</script>'
+			: '';
+
 		$entwurf = 'publish' !== $linie->post_status
 			? '<p class="bil-entwurf">Entwurf – nur für die Redaktion sichtbar.</p>'
 			: '';
@@ -1181,10 +1205,76 @@ class BI_Fahrplan {
 			. $entwurf
 			. BI_Detail::abschnitt( get_the_title( $linie ), $ziel, 'Bildungsfahrplan' )
 			. $einleitung
+			. $panel
 			. self::legende()
 			. $filter
 			. '<ol class="bil-linie">' . $stationen . '</ol>'
 			. '</div></div>';
+	}
+
+	/**
+	 * Daten für die Selbsteinschätzung im Browser.
+	 *
+	 * Die Strecke wird in Fahrtrichtung abgefragt: erst die Hauptstrecke, dann –
+	 * nach Wahl des Ausschusses oder der Aufgabe – ein Zweig. Umsteigebahnhöfe
+	 * und Ringlinie stellen keine Fragen und fehlen deshalb in den Listen.
+	 *
+	 * @param array $hs     Haltestellen der Linie
+	 * @param array $g      gliederung( $hs )
+	 * @param array $sp_map id => aktuelle Stichpunkte
+	 * @return array [ halte => {id: {...}}, haupt => [ids], zweige => [ {id,name,hinweis,ids} ] ]
+	 */
+	public static function einschaetzung_daten( $hs, $g, $sp_map ) {
+		$halte = array();
+		foreach ( $hs as $h ) {
+			$f = self::fragen( $h, $sp_map[ $h['id'] ] ?? array() );
+			$halte[ $h['id'] ] = array(
+				'id'       => $h['id'],
+				'name'     => $h['name'],
+				'typ'      => $f['art'], // besucht | fragen | keine
+				'einstieg' => $f['einstieg'],
+				'praxis'   => array_values( array_map( function ( $p ) {
+					return $p['frage'];
+				}, $f['praxis'] ) ),
+				'nach'     => $h['nach'],
+			);
+		}
+		$fragt = function ( $id ) use ( $halte ) {
+			return isset( $halte[ $id ] ) && 'keine' !== $halte[ $id ]['typ'];
+		};
+		$zweige = array();
+		foreach ( $g['zweige'] as $um => $ids ) {
+			$nach_id = null;
+			foreach ( $hs as $h ) {
+				if ( $h['id'] === $um ) {
+					$nach_id = $h;
+				}
+			}
+			$zweige[] = array(
+				'id'      => $um,
+				'name'    => preg_replace( '/^Umstieg:\s*/u', '', $nach_id ? $nach_id['name'] : $um ),
+				'hinweis' => $nach_id ? $nach_id['hinweis'] : '',
+				'ids'     => array_values( array_filter( $ids, $fragt ) ),
+			);
+		}
+		return array(
+			'halte'  => $halte,
+			'haupt'  => array_values( array_filter( $g['haupt'], $fragt ) ),
+			'zweige' => $zweige,
+		);
+	}
+
+	/** Weiche und Fragebereich. Der Inhalt der Fragen kommt von fahrplan.js. */
+	private static function einschaetzung_panel( $linie_id ) {
+		return '<section class="bil-weiche" data-bil-weiche aria-labelledby="bil-weiche-titel-' . (int) $linie_id . '">'
+			. '<h3 class="bil-weiche__titel" id="bil-weiche-titel-' . (int) $linie_id . '">Wo steigst du ein?</h3>'
+			. '<div class="bil-weiche__wahl" data-bil-start>'
+			. '<button type="button" class="bil-knopf" data-bil-modus="neu"><strong>Ich fange neu an</strong><span>Dein Fahrplan beginnt an der ersten Haltestelle.</span></button>'
+			. '<button type="button" class="bil-knopf" data-bil-modus="vorwissen"><strong>Ich habe schon Vorwissen</strong><span>Ich möchte wissen, wo ich stehe. Ein paar Fragen, Haltestelle für Haltestelle.</span></button>'
+			. '</div>'
+			. '<div class="bil-frage" data-bil-frage hidden aria-live="polite"></div>'
+			. '<noscript><p>Für die Einschätzung wird JavaScript benötigt. Die Linie mit allen Terminen steht unten.</p></noscript>'
+			. '</section>';
 	}
 
 	/** Kleine Legende: Stufen und Zeichen. */
