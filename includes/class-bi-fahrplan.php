@@ -699,12 +699,12 @@ class BI_Fahrplan {
 		if ( ! $screen || self::CPT !== $screen->post_type ) {
 			return;
 		}
-		wp_enqueue_style( 'bi-fahrplan-admin', BI_URL . 'assets/css/fahrplan-admin.css', array(), BI_VERSION );
+		wp_enqueue_style( 'bi-fahrplan-admin', BI_URL . 'assets/css/fahrplan-admin.css', array(), self::ver( 'assets/css/fahrplan-admin.css' ) );
 		if ( in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
 			// Für die Live-Vorschau: dieselben Dateien wie auf der Website.
-			wp_enqueue_style( 'bi-fahrplan', BI_URL . 'assets/css/fahrplan.css', array(), BI_VERSION );
-			wp_enqueue_script( 'bi-fahrplan', BI_URL . 'assets/js/fahrplan.js', array(), BI_VERSION, true );
-			wp_enqueue_script( 'bi-fahrplan-admin', BI_URL . 'assets/js/fahrplan-admin.js', array( 'bi-fahrplan' ), BI_VERSION, true );
+			wp_enqueue_style( 'bi-fahrplan', BI_URL . 'assets/css/fahrplan.css', array(), self::ver( 'assets/css/fahrplan.css' ) );
+			wp_enqueue_script( 'bi-fahrplan', BI_URL . 'assets/js/fahrplan.js', array(), self::ver( 'assets/js/fahrplan.js' ), true );
+			wp_enqueue_script( 'bi-fahrplan-admin', BI_URL . 'assets/js/fahrplan-admin.js', array( 'bi-fahrplan' ), self::ver( 'assets/js/fahrplan-admin.js' ), true );
 			wp_localize_script( 'bi-fahrplan-admin', 'BIL_ADMIN', array(
 				'ajax'  => admin_url( 'admin-ajax.php' ),
 				'nonce' => wp_create_nonce( 'bi_fahrplan_admin' ),
@@ -1216,8 +1216,18 @@ class BI_Fahrplan {
 	 * =================================================================== */
 
 	public static function register_assets() {
-		wp_register_style( 'bi-fahrplan', BI_URL . 'assets/css/fahrplan.css', array(), BI_VERSION );
-		wp_register_script( 'bi-fahrplan', BI_URL . 'assets/js/fahrplan.js', array(), BI_VERSION, true );
+		wp_register_style( 'bi-fahrplan', BI_URL . 'assets/css/fahrplan.css', array(), self::ver( 'assets/css/fahrplan.css' ) );
+		wp_register_script( 'bi-fahrplan', BI_URL . 'assets/js/fahrplan.js', array(), self::ver( 'assets/js/fahrplan.js' ), true );
+	}
+
+	/**
+	 * Version einer Datei für den Browser-Cache: Plugin-Version plus
+	 * Änderungszeit. Beim Handdeploy ändert sich oft nur die Datei, nicht die
+	 * Plugin-Version – ohne Zeitstempel behielte der Browser die alte Fassung.
+	 */
+	private static function ver( $datei ) {
+		$t = @filemtime( BI_PATH . $datei ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		return BI_VERSION . ( $t ? '.' . $t : '' );
 	}
 
 	/**
