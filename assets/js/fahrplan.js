@@ -209,6 +209,65 @@
 		return n.slice( 0, -1 ).join( ', ' ) + ' und ' + n[ n.length - 1 ];
 	}
 
+	/**
+	 * Spalten sind senkrecht mittig ausgerichtet. Klappt ein Kasten seine
+	 * Seminare auf, würde alles springen: die Zeile wird höher, jede Spalte
+	 * rutscht neu in die Mitte. Deshalb vor dem ersten Aufklappen die
+	 * aktuelle Lage festhalten (Abstand oben je Spalte, Höhe der Pfeile) –
+	 * danach klappt der Kasten nur noch nach unten aus.
+	 */
+	function einfrieren( ol ) {
+		if ( ! ol || ol.getAttribute( 'data-fest' ) || global.getComputedStyle( ol ).display !== 'grid' ) {
+			return;
+		}
+		var olTop = ol.getBoundingClientRect().top;
+		var hoehe = ol.getBoundingClientRect().height;
+		var spalten = Array.prototype.slice.call( ol.children );
+		var abstaende = spalten.map( function ( sp ) {
+			var ul = sp.firstElementChild;
+			return ul ? ul.getBoundingClientRect().top - sp.getBoundingClientRect().top : 0;
+		} );
+		spalten.forEach( function ( sp, i ) {
+			sp.style.justifyContent = 'flex-start';
+			sp.style.paddingTop = abstaende[ i ] + 'px';
+		} );
+		ol.style.setProperty( '--bil-pfeil', ( hoehe / 2 ) + 'px' );
+		ol.setAttribute( 'data-fest', '1' );
+		return olTop;
+	}
+
+	function auftauen( ol ) {
+		Array.prototype.slice.call( ol.children ).forEach( function ( sp ) {
+			sp.style.justifyContent = '';
+			sp.style.paddingTop = '';
+		} );
+		ol.style.removeProperty( '--bil-pfeil' );
+		ol.removeAttribute( 'data-fest' );
+	}
+
+	// Vor dem Aufklappen festhalten (click kommt vor dem Öffnen, auch per Tastatur).
+	document.addEventListener( 'click', function ( e ) {
+		var s = e.target.closest && e.target.closest( '.bil-seminare > summary' );
+		if ( s ) {
+			einfrieren( s.closest( '.bil-spalten' ) );
+		}
+	}, true );
+
+	// Neue Fensterbreite: Lage neu bestimmen, sobald nichts mehr offen ist.
+	var breite = global.innerWidth;
+	global.addEventListener( 'resize', function () {
+		if ( global.innerWidth === breite ) {
+			return;
+		}
+		breite = global.innerWidth;
+		document.querySelectorAll( '.bil-spalten[data-fest]' ).forEach( function ( ol ) {
+			ol.querySelectorAll( '.bil-seminare[open]' ).forEach( function ( d ) {
+				d.open = false;
+			} );
+			auftauen( ol );
+		} );
+	} );
+
 	function initWeg( sektion ) {
 		var datenEl = sektion.querySelector( '[data-bil-daten]' );
 		var panel = sektion.querySelector( '[data-bil-einstieg]' );
@@ -388,6 +447,7 @@
 				if ( el ) {
 					var d = el.querySelector( 'details' );
 					if ( d ) {
+						einfrieren( el.closest( '.bil-spalten' ) );
 						d.open = true;
 					}
 					el.scrollIntoView( { behavior: 'smooth', block: 'center' } );

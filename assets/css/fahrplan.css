@@ -165,7 +165,7 @@
 	content: "";
 	position: absolute;
 	left: -30px;
-	top: 50%;
+	top: var(--bil-pfeil, 50%);
 	width: 24px;
 	height: 3px;
 	background: #c5c9cf;
@@ -174,7 +174,7 @@
 	content: "";
 	position: absolute;
 	left: -12px;
-	top: calc(50% - 5px);
+	top: calc(var(--bil-pfeil, 50%) - 5px);
 	border: 6.5px solid transparent;
 	border-left: 8px solid #c5c9cf;
 }
