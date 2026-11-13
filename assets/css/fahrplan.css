@@ -370,8 +370,3 @@
 	.bil-kasten { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
-/* Gleichwertiger Halt (gleiche Stufe wie der vorige): kleinerer Ring */
-.bil-halt--parallel .bil-halt__punkt { width: 24px; height: 24px; left: -50px; top: calc(var(--bil-mitte) - 12px); border-width: 5px; }
-@media (max-width: 760px) {
-	.bil-halt--parallel .bil-halt__punkt { width: 20px; height: 20px; left: -39px; top: calc(var(--bil-mitte) - 10px); border-width: 4px; }
-}

@@ -33,7 +33,8 @@
  *
  *      id       eindeutig über alle Wege (B01, J02 …)
  *      name     Überschrift wie im Heft
- *      stufe    Reihenfolge auf der Strecke, 1–12 (1 = Einstieg); gleiche Stufe = parallel
+ *      stufe    Abschnitt der Strecke, 1–12 (1 = Einstieg). Mehrere Halte mit gleicher
+ *               Stufe folgen nacheinander im selben Abschnitt (z. B. zwei Einstiegs-Halte).
  *      art      einstieg | grundlage | spezialisierung | politisch |
  *               referent | optional  (Farbe wie im Heft)
  *      punkte   Aufzählung im Kasten
@@ -798,7 +799,7 @@ class BI_Fahrplan {
 		</div>
 		<details class="bil-hilfe"><summary>So funktioniert ein Halt</summary>
 			<ul>
-				<li><strong>Stufe</strong>: Reihenfolge auf der Strecke. Halte mit <em>gleicher</em> Stufe sind gleichwertig („parallel“) und werden beim Quereinstieg gemeinsam abgefragt.</li>
+				<li><strong>Stufe</strong>: Abschnitt der Strecke (1 = Einstieg). Halte mit <em>gleicher</em> Stufe folgen nacheinander im selben Abschnitt, z. B. JAV-Seminar und danach Jugend I im Einstieg. Beim Quereinstieg wird ein Abschnitt ganz abgefragt.</li>
 				<li><strong>Seminartitel</strong>: einer je Zeile, am besten über die Suche. Ein <code>*</code> am Ende heißt „beginnt mit“ (für alle Teile einer Reihe).</li>
 				<li><strong>Fragen</strong>: bis zu drei Ja/Nein-Fragen in Du-Form. Die erste Antwort „nein“ ist der Einstieg. „Fragen vorschlagen“ holt Vorschläge aus den Themen der Seminare.</li>
 				<li><strong>Voraussetzung</strong>: Haken setzen, wenn die Teilnahme formal Voraussetzung für spätere Halte ist. Die Prüfliste oben erkennt das aus dem Feld „Voraussetzungen“ der Seminare.</li>
@@ -824,7 +825,7 @@ class BI_Fahrplan {
 			<div class="bil-kf-kopf">
 				<input type="text" data-f="id" value="<?php echo esc_attr( $k['id'] ); ?>" size="4" aria-label="ID">
 				<input type="text" data-f="name" value="<?php echo esc_attr( $k['name'] ); ?>" class="bil-kf-name" placeholder="Überschrift wie im Heft" aria-label="Überschrift">
-				<label title="Gleiche Stufe = parallel">Stufe <select data-f="stufe">
+				<label title="Gleiche Stufe = selber Abschnitt, Halte folgen nacheinander">Stufe <select data-f="stufe">
 					<?php for ( $i = 1; $i <= self::MAX_STUFE; $i++ ) : ?>
 						<option value="<?php echo (int) $i; ?>" <?php selected( $k['stufe'], $i ); ?>><?php echo (int) $i; ?></option>
 					<?php endfor; ?>
@@ -1293,22 +1294,18 @@ class BI_Fahrplan {
 	/**
 	 * Halte der Strecke: jede Haltestelle ist ein eigener Halt, in der
 	 * gepflegten Reihenfolge, sortiert nach Stufe. Haltestellen derselben
-	 * Stufe sind gleichwertig („parallel“) – die Einstiegshilfe fragt sie
+	 * Stufe gehören zum selben Abschnitt (z. B. Einstieg) – die Einstiegshilfe fragt sie
 	 * gemeinsam ab.
 	 *
-	 * @return array [ ['kasten'=>…, 'nr'=>1, 'parallel_zu'=>0|nr], … ]
+	 * @return array [ ['kasten'=>…, 'nr'=>1], … ]
 	 */
 	public static function halte( $kaesten ) {
 		$out   = array();
 		$nr    = 0;
 		foreach ( self::spalten( $kaesten ) as $liste ) {
-			$erster = 0;
-			foreach ( $liste as $i => $k ) {
+			foreach ( $liste as $k ) {
 				$nr++;
-				if ( 0 === $i ) {
-					$erster = $nr;
-				}
-				$out[] = array( 'kasten' => $k, 'nr' => $nr, 'parallel_zu' => $i > 0 ? $erster : 0 );
+				$out[] = array( 'kasten' => $k, 'nr' => $nr );
 			}
 		}
 		return $out;
@@ -1330,10 +1327,7 @@ class BI_Fahrplan {
 			$k       = $h['kasten'];
 			$letzter = count( $halte ) - 1 === $i;
 			$label   = ( 1 === $h['nr'] ? 'Einstieg · ' : '' ) . $h['nr'] . '. Halt';
-			if ( $h['parallel_zu'] ) {
-				$label .= ' · parallel zu Halt ' . $h['parallel_zu'];
-			}
-			$strecke .= '<li class="bil-halt' . ( $letzter ? ' bil-halt--ziel' : '' ) . ( $h['parallel_zu'] ? ' bil-halt--parallel' : '' ) . '" data-stufe="' . (int) $k['stufe'] . '">'
+			$strecke .= '<li class="bil-halt' . ( $letzter ? ' bil-halt--ziel' : '' ) . '" data-stufe="' . (int) $k['stufe'] . '">'
 				. '<span class="bil-halt__punkt" aria-hidden="true"></span>'
 				. '<ul class="bil-halt__stellen">' . self::render_kasten( $k, $treffer[ $k['id'] ], $label ) . '</ul></li>';
 		}
