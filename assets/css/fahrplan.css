@@ -178,7 +178,9 @@
 	border: 6.5px solid transparent;
 	border-left: 8px solid #c5c9cf;
 }
+/* Kästen derselben Spalte stehen immer als eigene Boxen untereinander. */
 .bil-spalte__kaesten { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.bil-spalte__kaesten > .bil-kasten { margin: 0; }
 
 .bil-kasten {
 	--bil-k: var(--bil-gruen);
@@ -299,19 +301,16 @@
 	.bil-spalten[data-spalten="6"] .bil-spalte + .bil-spalte::before { left: calc(50% - 1.5px); top: 6px; width: 3px; height: 18px; }
 	.bil-spalten[data-spalten="6"] .bil-spalte + .bil-spalte::after { left: calc(50% - 6.5px); top: 20px; border: 6.5px solid transparent; border-top: 8px solid #c5c9cf; }
 	.bil-spalten[data-spalten="6"] .bil-spalte + .bil-spalte { padding-top: 34px; }
-	.bil-spalten[data-spalten="6"] .bil-spalte__kaesten { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 }
 @container (max-width: 1040px) {
 	.bil-spalten[data-spalten="5"] .bil-spalte + .bil-spalte::before { left: calc(50% - 1.5px); top: 6px; width: 3px; height: 18px; }
 	.bil-spalten[data-spalten="5"] .bil-spalte + .bil-spalte::after { left: calc(50% - 6.5px); top: 20px; border: 6.5px solid transparent; border-top: 8px solid #c5c9cf; }
 	.bil-spalten[data-spalten="5"] .bil-spalte + .bil-spalte { padding-top: 34px; }
-	.bil-spalten[data-spalten="5"] .bil-spalte__kaesten { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 }
 @container (max-width: 840px) {
 	.bil-spalten[data-spalten="4"] .bil-spalte + .bil-spalte::before { left: calc(50% - 1.5px); top: 6px; width: 3px; height: 18px; }
 	.bil-spalten[data-spalten="4"] .bil-spalte + .bil-spalte::after { left: calc(50% - 6.5px); top: 20px; border: 6.5px solid transparent; border-top: 8px solid #c5c9cf; }
 	.bil-spalten[data-spalten="4"] .bil-spalte + .bil-spalte { padding-top: 34px; }
-	.bil-spalten[data-spalten="4"] .bil-spalte__kaesten { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 }
 @container (max-width: 640px) {
 	.bil-spalte + .bil-spalte::before { left: calc(50% - 1.5px); top: 6px; width: 3px; height: 18px; }
