@@ -33,7 +33,7 @@
  *
  *      id       eindeutig über alle Wege (B01, J02 …)
  *      name     Überschrift wie im Heft
- *      stufe    Halt auf der Strecke, 1–6 (1 = Einstieg)
+ *      stufe    Reihenfolge auf der Strecke, 1–12 (1 = Einstieg); gleiche Stufe = parallel
  *      art      einstieg | grundlage | spezialisierung | politisch |
  *               referent | optional  (Farbe wie im Heft)
  *      punkte   Aufzählung im Kasten
@@ -88,7 +88,7 @@ class BI_Fahrplan {
 	/** Arten, die nicht abgefragt werden */
 	const OHNE_FRAGEN = array( 'referent', 'optional' );
 
-	const MAX_STUFE  = 6;
+	const MAX_STUFE  = 12;
 	const MAX_FRAGEN = 3;
 
 	public static function init() {
@@ -106,6 +106,11 @@ class BI_Fahrplan {
 		add_action( 'admin_notices', array( __CLASS__, 'hinweis_startbelegung' ) );
 		add_action( 'admin_post_bi_fahrplan_start', array( __CLASS__, 'handle_startbelegung' ) );
 		add_action( 'admin_post_bi_fahrplan_export', array( __CLASS__, 'handle_export' ) );
+		add_action( 'admin_post_bi_fahrplan_kopie', array( __CLASS__, 'handle_kopie' ) );
+		add_action( 'wp_ajax_bi_fahrplan_suche', array( __CLASS__, 'ajax_suche' ) );
+		add_action( 'wp_ajax_bi_fahrplan_analyse', array( __CLASS__, 'ajax_analyse' ) );
+		add_action( 'wp_ajax_bi_fahrplan_vorschau', array( __CLASS__, 'ajax_vorschau' ) );
+		add_filter( 'post_row_actions', array( __CLASS__, 'zeilen_aktionen' ), 10, 2 );
 		add_filter( 'manage_' . self::CPT . '_posts_columns', array( __CLASS__, 'admin_columns' ) );
 		add_action( 'manage_' . self::CPT . '_posts_custom_column', array( __CLASS__, 'admin_column_content' ), 10, 2 );
 	}
@@ -297,7 +302,7 @@ class BI_Fahrplan {
 	 * @param array $treffer id => Termine (seminare_je_kasten)
 	 * @return array [ ['id','name','stufe'=>'ok'|'warn'|'fehler','befund'=>[]] ]
 	 */
-	public static function pruef_zeilen( $kaesten, $treffer ) {
+	public static function pruef_zeilen( $kaesten, $treffer, $voraus_befunde = array() ) {
 		$out = array();
 		foreach ( $kaesten as $k ) {
 			$befund = array();
@@ -316,7 +321,244 @@ class BI_Fahrplan {
 				$befund[] = 'keine eigenen Fragen – Ersatzfragen aus den Punkten';
 				$stufe    = 'fehler' === $stufe ? $stufe : 'warn';
 			}
+			foreach ( $voraus_befunde[ $k['id'] ] ?? array() as $v ) {
+				$befund[] = $v['text'];
+				$stufe    = 'fehler' === $stufe || 'fehler' === $v['stufe'] ? 'fehler' : 'warn';
+			}
 			$out[] = array( 'id' => $k['id'], 'name' => $k['name'], 'stufe' => $stufe, 'befund' => $befund );
+		}
+		return $out;
+	}
+
+	/* ===================================================================
+	 *  Hilfen beim Anlegen (rein, ohne Datenbank)
+	 * =================================================================== */
+
+	/**
+	 * Stichpunkte aus „Themen im Seminar“. Verstanden werden <li>-Listen (so
+	 * speichert der Import) und Aufzählungszeichen • und ▸ (GBi, Online).
+	 */
+	public static function stichpunkte( $themen ) {
+		$t = self::utf8( $themen );
+		if ( preg_match_all( '#<li[^>]*>(.*?)</li>#is', $t, $m ) ) {
+			$items = $m[1];
+		} else {
+			$items = preg_split( '/\s*[•▸]\s*|\r\n|\r|\n|<br\s*\/?>/u', $t );
+		}
+		$out = array();
+		foreach ( (array) $items as $i ) {
+			$i = (string) preg_replace( '/\s+/u', ' ', self::utf8( html_entity_decode( wp_strip_all_tags( $i ), ENT_QUOTES, 'UTF-8' ) ) );
+			// Kein trim() mit „•▸“: trim arbeitet byteweise und zerstört Mehrbyte-Zeichen.
+			$i = trim( (string) preg_replace( '/^[\s•▸\-–]+|[\s•▸\-–]+$/u', '', $i ) );
+			if ( '' !== $i && ! in_array( $i, $out, true ) && 'themen im seminar' !== self::norm( $i ) ) {
+				$out[] = $i;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Kurzform eines Stichpunkts: „Bewerbung: zulässige Fragen …“ → „Bewerbung“.
+	 * Ohne Doppelpunkt bleibt er, zu lange werden an einer Wortgrenze gekürzt.
+	 */
+	public static function kurzform( $sp, $max = 70 ) {
+		$sp = trim( (string) preg_replace( '/[\s.:;,]+$/u', '', (string) $sp ) );
+		if ( mb_strlen( $sp ) <= $max ) {
+			return $sp;
+		}
+		$kopf = trim( (string) preg_replace( '/:.*$/us', '', $sp ) );
+		if ( $kopf !== $sp && mb_strlen( $kopf ) >= 3 && mb_strlen( $kopf ) <= $max ) {
+			return $kopf;
+		}
+		$kurz = mb_substr( $sp, 0, $max );
+		$kurz = preg_replace( '/\s+\S*$/u', '', $kurz );
+		return rtrim( (string) $kurz, ' ,;:-–' ) . ' …';
+	}
+
+	/**
+	 * Fragen-Vorschläge aus Stichpunkten – ohne KI, mit wechselnden
+	 * Satzanfängen, damit sie nicht wie eine Liste klingen. Ein Stichpunkt,
+	 * der schon eine Frage ist, bleibt, wie er ist.
+	 *
+	 * @return string[]
+	 */
+	public static function fragen_vorschlaege( $stichpunkte, $max = 6 ) {
+		$vorlagen = array(
+			'Könntest du einer Kollegin oder einem Kollegen erklären, worum es bei „%s“ geht?',
+			'Wüsstest du, was du im Betrieb konkret tun kannst, wenn es um „%s“ geht?',
+			'Kennst du dich bei „%s“ so gut aus, dass du es im Gremium vertreten könntest?',
+		);
+		// Kurze Stichpunkte geben lesbarere Fragen – sie kommen zuerst (sonst Reihenfolge der Themen).
+		$liste = array_values( (array) $stichpunkte );
+		$rang  = array();
+		foreach ( $liste as $i => $sp ) {
+			$rang[] = array( mb_strlen( (string) $sp ) > 70 ? 1 : 0, $i, $sp );
+		}
+		sort( $rang );
+		$out = array();
+		foreach ( array_column( $rang, 2 ) as $i => $sp ) {
+			$sp = trim( (string) preg_replace( '/[\s.:;,]+$/u', '', (string) $sp ) );
+			if ( '' === $sp ) {
+				continue;
+			}
+			$out[] = '?' === substr( $sp, -1 ) ? $sp : sprintf( $vorlagen[ $i % count( $vorlagen ) ], self::kurzform( $sp ) );
+			if ( count( $out ) >= $max ) {
+				break;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Art eines Halts aus Themenfeld und Titel vorschlagen.
+	 *
+	 * @return array [ 'art' => …, 'grund' => Text für die Pflege ]
+	 */
+	public static function art_vorschlag( $themenfelder, $titel ) {
+		$t = self::norm( $titel );
+		if ( preg_match( '/^(einstieg|einführung in die betriebsratsarbeit|zentrale aufgaben der schwerbehindertenvertretung|jav-seminar|jugend i\b(?! ?i))/u', $t ) ) {
+			return array( 'art' => 'einstieg', 'grund' => 'Titel klingt nach Einstieg' );
+		}
+		if ( preg_match( '/^jugend i{2,3}\b/u', $t ) ) {
+			return array( 'art' => 'politisch', 'grund' => 'Jugend II/III gehören zur politischen Bildung' );
+		}
+		foreach ( (array) $themenfelder as $f ) {
+			$n = self::norm( $f );
+			$g = 'Themenfeld „' . $f . '“';
+			if ( false !== strpos( $n, 'gesellschaftspolitisch' ) || false !== strpos( $n, 'politische jugendbildung' ) ) {
+				return array( 'art' => 'politisch', 'grund' => $g );
+			}
+			if ( false !== strpos( $n, 'referent' ) ) {
+				return array( 'art' => 'referent', 'grund' => $g );
+			}
+			if ( false !== strpos( $n, 'kompakt' ) ) {
+				return array( 'art' => 'grundlage', 'grund' => $g );
+			}
+		}
+		$f = array_values( (array) $themenfelder );
+		return array( 'art' => 'spezialisierung', 'grund' => $f ? 'Themenfeld „' . $f[0] . '“' : 'kein Themenfeld' );
+	}
+
+	/**
+	 * Voraussetzungen aus dem Feld „Voraussetzungen“ lesen.
+	 *
+	 * Erkannt werden Titel in »…«, „…“ oder "…", dazu ein Kurzname in
+	 * Klammern direkt dahinter („… im Betrieb I« (Jugend I)“). Formal ist
+	 * eine Voraussetzung, wenn von „Teilnahme am/an …“ die Rede ist – nicht,
+	 * wenn sie nur empfohlen wird oder es Alternativen gibt („und/oder“).
+	 *
+	 * @return array [ [ 'titel' => …, 'kurz' => …, 'formal' => bool ], … ]
+	 */
+	public static function voraussetzungen_lesen( $text ) {
+		$text = self::utf8( html_entity_decode( wp_strip_all_tags( (string) $text ), ENT_QUOTES, 'UTF-8' ) );
+		if ( '' === trim( $text ) ) {
+			return array();
+		}
+		$n      = self::norm( $text );
+		$formal = (bool) preg_match( '/teilnahme a[mn]\b/u', $n )
+			&& ! preg_match( '/empf(ehl|ohl)/u', $n )
+			&& ! preg_match( '/\boder\b/u', $n );
+		$out = array();
+		if ( preg_match_all( '/(?:»([^«]+)«|„([^“”"]+)[“”"]|"([^"]+)")(?:\s*\(([^)]{2,40})\))?/u', $text, $m, PREG_SET_ORDER ) ) {
+			foreach ( $m as $x ) {
+				$titel = trim( $x[1] . ( $x[2] ?? '' ) . ( $x[3] ?? '' ) );
+				if ( '' === $titel ) {
+					continue;
+				}
+				$kurz = isset( $x[4] ) ? trim( $x[4] ) : '';
+				if ( '' !== $kurz && preg_match( '/^früher\b/ui', $kurz ) ) {
+					$kurz = '';
+				}
+				$out[] = array( 'titel' => $titel, 'kurz' => $kurz, 'formal' => $formal );
+			}
+		}
+		return $out;
+	}
+
+	/** Kern eines Namens: norm(), ohne Klammerzusätze. */
+	private static function kern( $s ) {
+		return trim( (string) preg_replace( '/\s*\([^)]*\)\s*/u', ' ', self::norm( $s ) ) );
+	}
+
+	/** Enthält $a das Wort/die Wortfolge $b – nicht mitten im Wort („… I“ ist nicht „… II“)? */
+	private static function enthaelt_wort( $a, $b ) {
+		if ( mb_strlen( $b ) < 4 ) {
+			return $a === $b;
+		}
+		$pos = strpos( $a, $b );
+		while ( false !== $pos ) {
+			$vor  = $pos > 0 ? substr( $a, 0, $pos ) : '';
+			$nach = (string) substr( $a, $pos + strlen( $b ) );
+			if ( ! preg_match( '/[\p{L}\p{N}]$/u', $vor ) && ! preg_match( '/^[\p{L}\p{N}]/u', $nach ) ) {
+				return true;
+			}
+			$pos = strpos( $a, $b, $pos + 1 );
+		}
+		return false;
+	}
+
+	/** Steht die Voraussetzung $v für diesen Halt? (Name, Punkte, Seminartitel) */
+	public static function halt_erfuellt( $k, $v ) {
+		$such = array_filter( array( self::kern( $v['titel'] ), self::kern( $v['kurz'] ?? '' ) ), 'strlen' );
+		$hier = array( self::kern( $k['name'] ) );
+		foreach ( array_merge( $k['punkte'], $k['titel'] ) as $x ) {
+			$hier[] = self::kern( rtrim( $x, '*' ) );
+		}
+		foreach ( $such as $a ) {
+			foreach ( array_filter( $hier, 'strlen' ) as $b ) {
+				// Nur in eine Richtung: Der Halt nennt die Voraussetzung („Grundlagenbildung:
+				// BR kompakt“ enthält „BR kompakt“). Umgekehrt träfe „Arbeits- und
+				// Gesundheitsschutz“ fälschlich „Arbeits- und Gesundheitsschutz I“.
+				if ( $a === $b || self::enthaelt_wort( $b, $a ) ) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Voraussetzungen gegen die Strecke prüfen.
+	 *
+	 * @param array $kaesten Halte des Weges
+	 * @param array $voraus  id => [ voraussetzungen_lesen()-Einträge ]
+	 * @return array id => [ [ 'stufe' => 'warn'|'fehler', 'text' => …, 'pflicht_bei' => id|'' ], … ]
+	 */
+	public static function voraussetzung_befunde( $kaesten, $voraus ) {
+		$out = array();
+		foreach ( $kaesten as $k ) {
+			$gesehen = array();
+			foreach ( $voraus[ $k['id'] ] ?? array() as $v ) {
+				$schl = self::kern( $v['titel'] );
+				if ( isset( $gesehen[ $schl ] ) ) {
+					continue;
+				}
+				$gesehen[ $schl ] = true;
+				$ziel = null;
+				foreach ( $kaesten as $t ) {
+					// Referent*in ist nie Voraussetzung, nennt aber oft Seminartitel („Fit als Referent*in des Seminars …“).
+					if ( $t['id'] !== $k['id'] && 'referent' !== $t['art'] && self::halt_erfuellt( $t, $v ) ) {
+						$ziel = $t;
+						break;
+					}
+				}
+				if ( self::halt_erfuellt( $k, $v ) && ! $ziel ) {
+					continue; // verweist auf sich selbst, z. B. Teil 2 setzt Teil 1 derselben Reihe voraus
+				}
+				if ( $ziel && $ziel['stufe'] >= $k['stufe'] ) {
+					$out[ $k['id'] ][] = $v['formal']
+						? array( 'stufe' => 'fehler', 'pflicht_bei' => '',
+							'text' => '„' . $v['titel'] . '“ ist formal Voraussetzung, liegt aber nicht vor diesem Halt („' . $ziel['name'] . '“) – Stufe erhöhen' )
+						: array( 'stufe' => 'warn', 'pflicht_bei' => '',
+							'text' => '„' . $v['titel'] . '“ wird vorher empfohlen, liegt aber nicht vor diesem Halt („' . $ziel['name'] . '“)' );
+				} elseif ( $ziel && $v['formal'] && ! $ziel['pflicht'] ) {
+					$out[ $k['id'] ][] = array( 'stufe' => 'warn', 'pflicht_bei' => $ziel['id'],
+						'text' => 'setzt „' . $v['titel'] . '“ formal voraus – Haken „Voraussetzung“ bei „' . $ziel['name'] . '“ setzen' );
+				} elseif ( ! $ziel && $v['formal'] ) {
+					$out[ $k['id'] ][] = array( 'stufe' => 'warn', 'pflicht_bei' => '',
+						'text' => 'setzt „' . $v['titel'] . '“ formal voraus – das steht auf keinem Halt dieses Weges' );
+				}
+			}
 		}
 		return $out;
 	}
@@ -458,14 +700,23 @@ class BI_Fahrplan {
 		}
 		wp_enqueue_style( 'bi-fahrplan-admin', BI_URL . 'assets/css/fahrplan-admin.css', array(), BI_VERSION );
 		if ( in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
-			wp_enqueue_script( 'bi-fahrplan-admin', BI_URL . 'assets/js/fahrplan-admin.js', array(), BI_VERSION, true );
+			// Für die Live-Vorschau: dieselben Dateien wie auf der Website.
+			wp_enqueue_style( 'bi-fahrplan', BI_URL . 'assets/css/fahrplan.css', array(), BI_VERSION );
+			wp_enqueue_script( 'bi-fahrplan', BI_URL . 'assets/js/fahrplan.js', array(), BI_VERSION, true );
+			wp_enqueue_script( 'bi-fahrplan-admin', BI_URL . 'assets/js/fahrplan-admin.js', array( 'bi-fahrplan' ), BI_VERSION, true );
+			wp_localize_script( 'bi-fahrplan-admin', 'BIL_ADMIN', array(
+				'ajax'  => admin_url( 'admin-ajax.php' ),
+				'nonce' => wp_create_nonce( 'bi_fahrplan_admin' ),
+				'arten' => self::ARTEN,
+			) );
 		}
 	}
 
 	public static function add_meta_boxes() {
 		add_meta_box( 'bi-linie-angaben', 'Angaben zum Weg', array( __CLASS__, 'render_angaben' ), self::CPT, 'side', 'high' );
 		add_meta_box( 'bi-linie-pruefung', 'Prüfliste', array( __CLASS__, 'render_pruefung' ), self::CPT, 'normal', 'high' );
-		add_meta_box( 'bi-linie-haltestellen', 'Kästen', array( __CLASS__, 'render_kaesten' ), self::CPT, 'normal', 'default' );
+		add_meta_box( 'bi-linie-haltestellen', 'Halte', array( __CLASS__, 'render_kaesten' ), self::CPT, 'normal', 'default' );
+		add_meta_box( 'bi-linie-vorschau', 'Vorschau und Probelauf', array( __CLASS__, 'render_vorschau' ), self::CPT, 'normal', 'low' );
 	}
 
 	public static function render_angaben( $post ) {
@@ -492,7 +743,8 @@ class BI_Fahrplan {
 	/** Prüfliste: was am Weg fehlt. Wird bei jedem Öffnen neu berechnet. */
 	public static function render_pruefung( $post ) {
 		$kaesten = self::kaesten( $post->ID );
-		$zeilen  = self::pruef_zeilen( $kaesten, self::seminare_je_kasten( $kaesten, self::kommende_termine() ) );
+		$treffer = self::seminare_je_kasten( $kaesten, self::kommende_termine() );
+		$zeilen  = self::pruef_zeilen( $kaesten, $treffer, self::voraussetzung_befunde( $kaesten, self::voraussetzungen_je_kasten( $kaesten, $treffer ) ) );
 		$zaehler = array( 'ok' => 0, 'warn' => 0, 'fehler' => 0 );
 		foreach ( $zeilen as $z ) {
 			$zaehler[ $z['stufe'] ]++;
@@ -536,12 +788,23 @@ class BI_Fahrplan {
 		$kaesten = self::kaesten( $post->ID );
 		?>
 		<input type="hidden" name="bil_haltestellen_json" id="bil-haltestellen-json" value="">
-		<p class="description">
-			<strong>Halt</strong> = Position auf der Strecke (1 = Einstieg). Kästen mit demselben Halt stehen dort untereinander.
-			<strong>Seminartitel</strong>: einer je Zeile; ein <code>*</code> am Ende heißt „beginnt mit“.
-			<strong>Fragen</strong>: bis zu drei, eine je Zeile, mit Ja/Nein zu beantworten.
-			Die erste Antwort „nein“ ist der Einstieg. Referent*in und optional werden nicht abgefragt.
-		</p>
+		<div class="bil-neu-aus-seminar">
+			<label for="bil-suche-neu"><strong>Neuer Halt aus einem Seminar</strong></label>
+			<div class="bil-suche" data-bil-suche="neu">
+				<input type="search" id="bil-suche-neu" placeholder="Titel, Seminarnummer oder Themenfeld eingeben …" autocomplete="off">
+				<ul class="bil-suche__treffer" hidden></ul>
+			</div>
+			<p class="description">Legt einen Halt mit Titel, Art, Punkten und Fragen-Vorschlägen aus den Themen an. Alles lässt sich danach ändern.</p>
+		</div>
+		<details class="bil-hilfe"><summary>So funktioniert ein Halt</summary>
+			<ul>
+				<li><strong>Stufe</strong>: Reihenfolge auf der Strecke. Halte mit <em>gleicher</em> Stufe sind gleichwertig („parallel“) und werden beim Quereinstieg gemeinsam abgefragt.</li>
+				<li><strong>Seminartitel</strong>: einer je Zeile, am besten über die Suche. Ein <code>*</code> am Ende heißt „beginnt mit“ (für alle Teile einer Reihe).</li>
+				<li><strong>Fragen</strong>: bis zu drei Ja/Nein-Fragen in Du-Form. Die erste Antwort „nein“ ist der Einstieg. „Fragen vorschlagen“ holt Vorschläge aus den Themen der Seminare.</li>
+				<li><strong>Voraussetzung</strong>: Haken setzen, wenn die Teilnahme formal Voraussetzung für spätere Halte ist. Die Prüfliste oben erkennt das aus dem Feld „Voraussetzungen“ der Seminare.</li>
+				<li>Referent*in und „optional, hilfreich“ werden nicht abgefragt.</li>
+			</ul>
+		</details>
 		<div id="bil-kaesten">
 			<?php
 			foreach ( $kaesten as $k ) {
@@ -550,7 +813,7 @@ class BI_Fahrplan {
 			?>
 		</div>
 		<template id="bil-kasten-vorlage"><?php self::render_kasten_form( self::sanitize_kasten( array( 'stufe' => 2 ) ) ); ?></template>
-		<p><button type="button" class="button" id="bil-kasten-neu">Kasten hinzufügen</button></p>
+		<p><button type="button" class="button" id="bil-kasten-neu">Leeren Halt hinzufügen</button></p>
 		<?php
 	}
 
@@ -561,7 +824,7 @@ class BI_Fahrplan {
 			<div class="bil-kf-kopf">
 				<input type="text" data-f="id" value="<?php echo esc_attr( $k['id'] ); ?>" size="4" aria-label="ID">
 				<input type="text" data-f="name" value="<?php echo esc_attr( $k['name'] ); ?>" class="bil-kf-name" placeholder="Überschrift wie im Heft" aria-label="Überschrift">
-				<label>Halt <select data-f="stufe">
+				<label title="Gleiche Stufe = parallel">Stufe <select data-f="stufe">
 					<?php for ( $i = 1; $i <= self::MAX_STUFE; $i++ ) : ?>
 						<option value="<?php echo (int) $i; ?>" <?php selected( $k['stufe'], $i ); ?>><?php echo (int) $i; ?></option>
 					<?php endfor; ?>
@@ -581,8 +844,19 @@ class BI_Fahrplan {
 			</div>
 			<div class="bil-kf-raster">
 				<label>Punkte im Kasten (eine je Zeile)<textarea data-f="punkte" rows="4"><?php echo esc_textarea( implode( "\n", $k['punkte'] ) ); ?></textarea></label>
-				<label>Seminartitel (einer je Zeile)<textarea data-f="titel" rows="4"><?php echo esc_textarea( implode( "\n", $k['titel'] ) ); ?></textarea></label>
+				<div class="bil-kf-titel">
+					<label>Seminartitel (einer je Zeile)<textarea data-f="titel" rows="4"><?php echo esc_textarea( implode( "\n", $k['titel'] ) ); ?></textarea></label>
+					<div class="bil-suche" data-bil-suche="dazu">
+						<input type="search" placeholder="Seminar suchen und hinzufügen …" autocomplete="off" aria-label="Seminar suchen und hinzufügen">
+						<ul class="bil-suche__treffer" hidden></ul>
+					</div>
+				</div>
 				<label class="bil-voll">Fragen zum Quereinstieg (bis zu drei, eine je Zeile)<textarea data-f="fragen" rows="3"><?php echo esc_textarea( implode( "\n", $k['fragen'] ) ); ?></textarea></label>
+				<div class="bil-voll bil-kf-hilfen">
+					<button type="button" class="button bil-vorschlagen">Fragen vorschlagen</button>
+					<span class="description">aus den Themen der Seminare – übernehmen per Klick, eigene Fragen bleiben möglich</span>
+					<div class="bil-vorschlaege" hidden></div>
+				</div>
 			</div>
 		</fieldset>
 		<?php
@@ -729,13 +1003,200 @@ class BI_Fahrplan {
 		exit;
 	}
 
+	/* ===================================================================
+	 *  Hilfen beim Anlegen (Datenbank, Ajax)
+	 * =================================================================== */
+
+	/** Voraussetzungen je Halt aus dem Feld der Seminare (je Seminar der früheste Termin). */
+	private static function voraussetzungen_je_kasten( $kaesten, $treffer ) {
+		$out = array();
+		foreach ( $kaesten as $k ) {
+			$out[ $k['id'] ] = array();
+			foreach ( $treffer[ $k['id'] ]['seminare'] ?? array() as $sem ) {
+				$out[ $k['id'] ] = array_merge( $out[ $k['id'] ], self::voraussetzungen_lesen( get_post_meta( $sem['id'], '_bi_voraussetzungen', true ) ) );
+			}
+		}
+		return $out;
+	}
+
+	/** Ajax-Aufrufe der Pflege absichern. */
+	private static function ajax_pruefen() {
+		if ( ! current_user_can( BI_CAP ) || ! check_ajax_referer( 'bi_fahrplan_admin', 'nonce', false ) ) {
+			wp_send_json_error( 'Keine Berechtigung.', 403 );
+		}
+	}
+
+	/** Themenfelder eines Termins als Namen. */
+	private static function themenfelder( $post_id ) {
+		$t = wp_get_object_terms( (int) $post_id, BI_TAX_THEMA, array( 'fields' => 'names' ) );
+		return is_wp_error( $t ) ? array() : array_values( $t );
+	}
+
+	/**
+	 * Seminarsuche: Titel (Teilwort), Seminarnummer oder Themenfeld. Liefert
+	 * Seminare (gruppiert nach Titel) mit Terminzahl, nächstem Termin und
+	 * Hinweis „online“.
+	 */
+	public static function ajax_suche() {
+		self::ajax_pruefen();
+		$q = sanitize_text_field( wp_unslash( $_POST['q'] ?? '' ) );
+		$n = self::norm( $q );
+		if ( mb_strlen( $n ) < 2 ) {
+			wp_send_json_success( array() );
+		}
+		$ids = array();
+		// Seminarnummer
+		if ( preg_match( '/\d{3,}/', $q ) ) {
+			global $wpdb;
+			foreach ( (array) $wpdb->get_col( $wpdb->prepare(
+				"SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_bi_seminarnummer' AND meta_value LIKE %s LIMIT 200",
+				'%' . $wpdb->esc_like( $q ) . '%'
+			) ) as $id ) {
+				$ids[ (int) $id ] = true;
+			}
+		}
+		// Themenfeld
+		$terms = get_terms( array( 'taxonomy' => BI_TAX_THEMA, 'name__like' => $q, 'hide_empty' => true, 'fields' => 'ids' ) );
+		if ( ! is_wp_error( $terms ) && $terms ) {
+			foreach ( (array) get_objects_in_term( $terms, BI_TAX_THEMA ) as $id ) {
+				$ids[ (int) $id ] = true;
+			}
+		}
+		$gruppen = array();
+		foreach ( self::kommende_termine() as $t ) {
+			if ( false === strpos( $t['n'], $n ) && ! isset( $ids[ $t['id'] ] ) ) {
+				continue;
+			}
+			$g = $t['n'];
+			if ( ! isset( $gruppen[ $g ] ) ) {
+				if ( count( $gruppen ) >= 25 ) {
+					continue;
+				}
+				$gruppen[ $g ] = array( 'titel' => self::zeile( $t['titel'] ), 'anzahl' => 0, 'naechster' => $t['start'], 'online' => 0, 'id' => $t['id'] );
+			}
+			$gruppen[ $g ]['anzahl']++;
+			if ( defined( 'BI_ONLINE' ) && BI_ONLINE === get_post_type( $t['id'] ) ) {
+				$gruppen[ $g ]['online']++;
+			}
+		}
+		$out = array();
+		foreach ( $gruppen as $g ) {
+			$g['themenfeld'] = implode( ', ', self::themenfelder( $g['id'] ) );
+			$g['naechster']  = date_i18n( 'd.m.Y', strtotime( $g['naechster'] ) );
+			unset( $g['id'] );
+			$out[] = $g;
+		}
+		// Treffer im Titelanfang zuerst
+		usort( $out, function ( $a, $b ) use ( $n ) {
+			$pa = 0 === strpos( self::norm( $a['titel'] ), $n ) ? 0 : 1;
+			$pb = 0 === strpos( self::norm( $b['titel'] ), $n ) ? 0 : 1;
+			return $pa - $pb ?: $b['anzahl'] - $a['anzahl'];
+		} );
+		wp_send_json_success( $out );
+	}
+
+	/**
+	 * Analyse eines Halts aus seinen Seminartiteln: Stichpunkte der Themen,
+	 * Fragen-Vorschläge, Punkte, Art, Voraussetzungen. Alles nur Vorschlag.
+	 */
+	public static function ajax_analyse() {
+		self::ajax_pruefen();
+		$titel = self::liste( wp_unslash( $_POST['titel'] ?? '' ) );
+		$k     = self::sanitize_kasten( array( 'id' => 'X', 'name' => 'x', 'titel' => $titel ) );
+		$t     = self::seminare_je_kasten( array( $k ), self::kommende_termine() )['X'];
+		$sp    = array();
+		$felder = array();
+		$voraus = array();
+		foreach ( array_slice( $t['seminare'], 0, 8 ) as $sem ) {
+			foreach ( self::stichpunkte( get_post_meta( $sem['id'], '_bi_themen', true ) ) as $x ) {
+				if ( ! in_array( $x, $sp, true ) ) {
+					$sp[] = $x;
+				}
+			}
+			$felder = array_values( array_unique( array_merge( $felder, self::themenfelder( $sem['id'] ) ) ) );
+			foreach ( self::voraussetzungen_lesen( get_post_meta( $sem['id'], '_bi_voraussetzungen', true ) ) as $v ) {
+				$voraus[ self::kern( $v['titel'] ) ] = $v;
+			}
+		}
+		$art = self::art_vorschlag( $felder, $titel ? $titel[0] : '' );
+		wp_send_json_success( array(
+			'seminare'        => count( $t['seminare'] ),
+			'termine'         => $t['anzahl'],
+			'stichpunkte'     => array_slice( $sp, 0, 12 ),
+			'fragen'          => self::fragen_vorschlaege( $sp, 6 ),
+			'punkte'          => array_slice( array_values( array_unique( array_map( array( __CLASS__, 'kurzform' ), $sp ) ) ), 0, 4 ),
+			'art'             => $art['art'],
+			'art_grund'       => $art['grund'],
+			'voraussetzungen' => array_values( $voraus ),
+		) );
+	}
+
+	/** Live-Vorschau eines Weges mit den (ungespeicherten) Halten aus dem Editor. */
+	public static function ajax_vorschau() {
+		self::ajax_pruefen();
+		$roh = json_decode( (string) wp_unslash( $_POST['kaesten'] ?? '' ), true );
+		$html = self::render_weg_daten( array(
+			'titel'      => sanitize_text_field( wp_unslash( $_POST['titel'] ?? '' ) ),
+			'ziel'       => sanitize_text_field( wp_unslash( $_POST['ziel'] ?? '' ) ),
+			'einleitung' => '',
+			'entwurf'    => false,
+			'kaesten'    => self::sanitize_kaesten( is_array( $roh ) ? $roh : array() ),
+		), 'bildungsweg-vorschau', self::kommende_termine() );
+		wp_send_json_success( '<div class="bil" data-bil>' . $html . '</div>' );
+	}
+
+	/** Metabox „Vorschau und Probelauf“. Inhalt lädt fahrplan-admin.js. */
+	public static function render_vorschau( $post ) {
+		?>
+		<p><button type="button" class="button" id="bil-vorschau-neu">Vorschau aktualisieren</button>
+			<span class="description">So erscheint der Weg auf der Website – mit den Änderungen oben, auch ungespeichert. Die Fragen lassen sich hier durchklicken.</span></p>
+		<div id="bil-vorschau" class="bil-vorschau"></div>
+		<?php
+	}
+
+	/** „Duplizieren“ in der Liste der Wege. */
+	public static function zeilen_aktionen( $aktionen, $post ) {
+		if ( self::CPT === $post->post_type && current_user_can( BI_CAP ) ) {
+			$url = wp_nonce_url( admin_url( 'admin-post.php?action=bi_fahrplan_kopie&linie=' . $post->ID ), 'bi_fahrplan_kopie_' . $post->ID );
+			$aktionen['bil_kopie'] = '<a href="' . esc_url( $url ) . '">Duplizieren</a>';
+		}
+		return $aktionen;
+	}
+
+	/** Weg als Entwurf kopieren (ohne Schlüssel – den vergibt man neu). */
+	public static function handle_kopie() {
+		$pid = absint( $_GET['linie'] ?? 0 );
+		if ( ! current_user_can( BI_CAP ) ) {
+			wp_die( 'Keine Berechtigung.' );
+		}
+		check_admin_referer( 'bi_fahrplan_kopie_' . $pid );
+		$post = $pid ? get_post( $pid ) : null;
+		if ( ! $post || self::CPT !== $post->post_type ) {
+			wp_die( 'Weg nicht gefunden.' );
+		}
+		$id = wp_insert_post( array(
+			'post_type'    => self::CPT,
+			'post_status'  => 'draft',
+			'post_title'   => 'Kopie von ' . $post->post_title,
+			'post_content' => $post->post_content,
+			'menu_order'   => $post->menu_order + 1,
+		), true );
+		if ( is_wp_error( $id ) || ! $id ) {
+			wp_die( 'Kopie fehlgeschlagen.' );
+		}
+		update_post_meta( $id, self::META_ZIELGRUPPE, (string) get_post_meta( $pid, self::META_ZIELGRUPPE, true ) );
+		self::speichere_kaesten( $id, self::kaesten( $pid ) );
+		wp_safe_redirect( admin_url( 'post.php?action=edit&post=' . $id ) );
+		exit;
+	}
+
 	public static function admin_columns( $cols ) {
 		$neu = array();
 		foreach ( $cols as $k => $v ) {
 			$neu[ $k ] = $v;
 			if ( 'title' === $k ) {
 				$neu['bil_schluessel'] = 'Schlüssel';
-				$neu['bil_kaesten']    = 'Kästen';
+				$neu['bil_kaesten']    = 'Halte';
 			}
 		}
 		return $neu;
@@ -818,26 +1279,64 @@ class BI_Fahrplan {
 		return '<div class="bil" data-bil>' . $nav . $inhalt . self::legende() . '</div>';
 	}
 
-	/** Ein Weg: Kopf, Einstiegshilfe, Strecke mit Halten. */
+	/** Ein Weg aus einem Beitrag. */
 	private static function render_weg( $w, $anker, $termine, $als_tab, $versteckt ) {
-		$kaesten = self::kaesten( $w->ID );
+		return self::render_weg_daten( array(
+			'titel'      => get_the_title( $w ),
+			'ziel'       => (string) get_post_meta( $w->ID, self::META_ZIELGRUPPE, true ),
+			'einleitung' => (string) $w->post_content,
+			'entwurf'    => 'publish' !== $w->post_status,
+			'kaesten'    => self::kaesten( $w->ID ),
+		), $anker, $termine, $als_tab, $versteckt );
+	}
+
+	/**
+	 * Halte der Strecke: jede Haltestelle ist ein eigener Halt, in der
+	 * gepflegten Reihenfolge, sortiert nach Stufe. Haltestellen derselben
+	 * Stufe sind gleichwertig („parallel“) – die Einstiegshilfe fragt sie
+	 * gemeinsam ab.
+	 *
+	 * @return array [ ['kasten'=>…, 'nr'=>1, 'parallel_zu'=>0|nr], … ]
+	 */
+	public static function halte( $kaesten ) {
+		$out   = array();
+		$nr    = 0;
+		foreach ( self::spalten( $kaesten ) as $liste ) {
+			$erster = 0;
+			foreach ( $liste as $i => $k ) {
+				$nr++;
+				if ( 0 === $i ) {
+					$erster = $nr;
+				}
+				$out[] = array( 'kasten' => $k, 'nr' => $nr, 'parallel_zu' => $i > 0 ? $erster : 0 );
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Ein Weg: Kopf, Einstiegshilfe, Strecke. Auch für die Live-Vorschau im
+	 * Editor (dort mit ungespeicherten Kästen).
+	 *
+	 * @param array $weg [titel, ziel, einleitung, entwurf, kaesten]
+	 */
+	public static function render_weg_daten( $weg, $anker, $termine, $als_tab = false, $versteckt = false ) {
+		$kaesten = $weg['kaesten'];
 		$treffer = self::seminare_je_kasten( $kaesten, $termine );
-		$ziel    = (string) get_post_meta( $w->ID, self::META_ZIELGRUPPE, true );
+		$halte   = self::halte( $kaesten );
 
 		$strecke = '';
-		$gruppen = self::spalten( $kaesten );
-		$nr      = 0;
-		foreach ( $gruppen as $stufe => $liste ) {
-			$nr++;
-			$letzter = count( $gruppen ) === $nr;
-			$strecke .= '<li class="bil-halt' . ( $letzter ? ' bil-halt--ziel' : '' ) . '" data-stufe="' . (int) $stufe . '">'
-				. '<span class="bil-halt__punkt" aria-hidden="true"></span>'
-				. '<p class="bil-halt__nr">' . ( 1 === $nr ? 'Einstieg · ' : '' ) . (int) $nr . '. Halt' . ( count( $liste ) > 1 ? ' · ' . count( $liste ) . ' Haltestellen' : '' ) . '</p>'
-				. '<ul class="bil-halt__stellen">';
-			foreach ( $liste as $k ) {
-				$strecke .= self::render_kasten( $k, $treffer[ $k['id'] ] );
+		foreach ( $halte as $i => $h ) {
+			$k       = $h['kasten'];
+			$letzter = count( $halte ) - 1 === $i;
+			$label   = ( 1 === $h['nr'] ? 'Einstieg · ' : '' ) . $h['nr'] . '. Halt';
+			if ( $h['parallel_zu'] ) {
+				$label .= ' · parallel zu Halt ' . $h['parallel_zu'];
 			}
-			$strecke .= '</ul></li>';
+			$strecke .= '<li class="bil-halt' . ( $letzter ? ' bil-halt--ziel' : '' ) . ( $h['parallel_zu'] ? ' bil-halt--parallel' : '' ) . '" data-stufe="' . (int) $k['stufe'] . '">'
+				. '<span class="bil-halt__punkt" aria-hidden="true"></span>'
+				. '<p class="bil-halt__nr">' . esc_html( $label ) . '</p>'
+				. '<ul class="bil-halt__stellen">' . self::render_kasten( $k, $treffer[ $k['id'] ] ) . '</ul></li>';
 		}
 
 		$daten = array( 'kaesten' => array() );
@@ -852,19 +1351,16 @@ class BI_Fahrplan {
 			);
 		}
 
-		$entwurf = 'publish' !== $w->post_status
-			? '<p class="bil-entwurf">Entwurf – nur für die Redaktion sichtbar.</p>'
-			: '';
-		$einleitung = trim( (string) $w->post_content );
+		$entwurf    = ! empty( $weg['entwurf'] ) ? '<p class="bil-entwurf">Entwurf – nur für die Redaktion sichtbar.</p>' : '';
+		$einleitung = trim( (string) $weg['einleitung'] );
 		$einleitung = '' !== $einleitung ? '<div class="bil-einleitung">' . wpautop( wp_kses_post( $einleitung ) ) . '</div>' : '';
-
-		$attr = $als_tab ? ' role="tabpanel" aria-labelledby="' . esc_attr( $anker ) . '-tab"' : '';
+		$attr       = $als_tab ? ' role="tabpanel" aria-labelledby="' . esc_attr( $anker ) . '-tab"' : '';
 
 		return '<section class="bil-weg" id="' . esc_attr( $anker ) . '" data-bil-weg' . $attr . ( $versteckt ? ' hidden' : '' ) . '>'
 			. $entwurf
 			. '<header class="bil-weg__kopf"><p class="bil-weg__ueber">Bildungsweg</p>'
-			. '<h2 class="bil-weg__titel">' . esc_html( get_the_title( $w ) ) . '</h2>'
-			. ( '' !== $ziel ? '<p class="bil-weg__ziel">' . esc_html( $ziel ) . '</p>' : '' )
+			. '<h2 class="bil-weg__titel">' . esc_html( $weg['titel'] ) . '</h2>'
+			. ( '' !== $weg['ziel'] ? '<p class="bil-weg__ziel">' . esc_html( $weg['ziel'] ) . '</p>' : '' )
 			. '</header>'
 			. $einleitung
 			. self::einstieg_panel()
@@ -879,7 +1375,7 @@ class BI_Fahrplan {
 			. '<h3 class="bil-einstieg__titel">Wo steigst du ein?</h3>'
 			. '<div class="bil-einstieg__wahl" data-bil-start>'
 			. '<button type="button" class="bil-knopf" data-bil-modus="neu"><strong>Ich fange neu an</strong><span>Zeig mir den Anfang.</span></button>'
-			. '<button type="button" class="bil-knopf" data-bil-modus="vorwissen"><strong>Ich habe schon Vorwissen</strong><span>Ein paar Ja/Nein-Fragen, Kasten für Kasten.</span></button>'
+			. '<button type="button" class="bil-knopf" data-bil-modus="vorwissen"><strong>Ich habe schon Vorwissen</strong><span>Ein paar Ja/Nein-Fragen, Halt für Halt.</span></button>'
 			. '</div>'
 			. '<div class="bil-frage" data-bil-frage hidden aria-live="polite"></div>'
 			. '<div class="bil-ergebnis" data-bil-ergebnis hidden aria-live="polite"></div>'

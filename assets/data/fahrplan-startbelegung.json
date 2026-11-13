@@ -57,7 +57,8 @@
      "stufe": 2,
      "art": "politisch",
      "punkte": [
-      "Zwischen Solidarität und Konkurrenz"
+      "Zwischen Solidarität und Konkurrenz",
+      "Situation und Interessen junger Arbeitnehmer*innen im Betrieb II"
      ],
      "titel": [
       "Jugend II - Zwischen Solidarität und Konkurrenz*"
@@ -71,8 +72,27 @@
     },
     {
      "id": "J04",
+     "name": "Jugend III",
+     "stufe": 3,
+     "art": "politisch",
+     "punkte": [
+      "Aus der Geschichte lernen",
+      "Global denken – lokal handeln!"
+     ],
+     "titel": [
+      "Jugend III*"
+     ],
+     "regional": false,
+     "pflicht": false,
+     "fragen": [
+      "Könntest du erzählen, wie Gewerkschaften Rechte erkämpft haben, die heute selbstverständlich sind?",
+      "Weißt du, wie Arbeitsbedingungen in anderen Ländern mit deinem Betrieb zusammenhängen, etwa über Lieferketten?"
+     ]
+    },
+    {
+     "id": "J05",
      "name": "Politische Bildung",
-     "stufe": 2,
+     "stufe": 3,
      "art": "politisch",
      "punkte": [
       "Politische Jugendseminare",
@@ -92,25 +112,6 @@
      "fragen": [
       "In der Berufsschule wird eine Mitschülerin wegen ihrer Herkunft beleidigt. Wüsstest du, wie du eingreifst?",
       "Könntest du erklären, warum Demokratie im Betrieb und in der Gesellschaft zusammengehören?"
-     ]
-    },
-    {
-     "id": "J05",
-     "name": "Jugend III",
-     "stufe": 3,
-     "art": "politisch",
-     "punkte": [
-      "Aus der Geschichte lernen",
-      "Global denken – lokal handeln!"
-     ],
-     "titel": [
-      "Jugend III*"
-     ],
-     "regional": false,
-     "pflicht": false,
-     "fragen": [
-      "Könntest du erzählen, wie Gewerkschaften Rechte erkämpft haben, die heute selbstverständlich sind?",
-      "Weißt du, wie Arbeitsbedingungen in anderen Ländern mit deinem Betrieb zusammenhängen, etwa über Lieferketten?"
      ]
     },
     {
@@ -186,7 +187,7 @@
     {
      "id": "B03",
      "name": "Grundlagen Arbeitsrecht, Wirtschaft und Arbeits- und Gesundheitsschutz",
-     "stufe": 2,
+     "stufe": 3,
      "art": "grundlage",
      "punkte": [
       "Grundlagen des Arbeitsrechts I–III",
@@ -209,7 +210,7 @@
     {
      "id": "B04",
      "name": "Betriebspolitische Spezialisierung",
-     "stufe": 3,
+     "stufe": 4,
      "art": "spezialisierung",
      "punkte": [
       "Kommunikation, Beratung, Öffentlichkeitsarbeit",
@@ -238,7 +239,7 @@
     {
      "id": "B05",
      "name": "Politische Bildung",
-     "stufe": 3,
+     "stufe": 4,
      "art": "politisch",
      "punkte": [
       "Gesellschaft, Ökonomie und Zukunft der Arbeit",
@@ -266,7 +267,7 @@
     {
      "id": "B06",
      "name": "Referent*innenqualifizierung",
-     "stufe": 4,
+     "stufe": 5,
      "art": "referent",
      "punkte": [
       "Grundlagen: Wie organisiert man politische Lernprozesse?",
@@ -304,7 +305,7 @@
       "Zentrale Aufgaben der Schwerbehindertenvertretung*"
      ],
      "regional": false,
-     "pflicht": false,
+     "pflicht": true,
      "fragen": [
       "Ein Kollege hat einen Grad der Behinderung von 30. Weißt du, wie er eine Gleichstellung beantragt und was sie ihm bringt?",
       "Weißt du, wann der Arbeitgeber dich als SBV beteiligen muss und was passiert, wenn er es nicht tut?",
@@ -358,7 +359,7 @@
       "Betriebliches Eingliederungsmanagement (BEM)*"
      ],
      "regional": false,
-     "pflicht": false,
+     "pflicht": true,
      "fragen": [
       "Ein Kollege war dieses Jahr acht Wochen krank. Weißt du, wie ein BEM abläuft und welche Rolle du dabei hast?",
       "Kennst du die Regeln für den Datenschutz im BEM?"
@@ -422,7 +423,7 @@
      "stufe": 1,
      "art": "einstieg",
      "punkte": [
-      "Situation und Interessen junger Arbeitnehmer*innen in Betrieb, Wirtschaft und Gesellschaft I"
+      "Situation und Interessen junger Arbeitnehmer*innen im Betrieb I"
      ],
      "titel": [],
      "regional": true,
@@ -452,7 +453,8 @@
      "stufe": 2,
      "art": "politisch",
      "punkte": [
-      "Zwischen Solidarität und Konkurrenz"
+      "Zwischen Solidarität und Konkurrenz",
+      "Situation und Interessen junger Arbeitnehmer*innen im Betrieb II"
      ],
      "titel": [
       "Jugend II - Zwischen Solidarität und Konkurrenz*"
@@ -466,8 +468,27 @@
     },
     {
      "id": "Y04",
+     "name": "Jugend III",
+     "stufe": 3,
+     "art": "politisch",
+     "punkte": [
+      "Aus der Geschichte lernen",
+      "Global denken – lokal handeln!"
+     ],
+     "titel": [
+      "Jugend III*"
+     ],
+     "regional": false,
+     "pflicht": false,
+     "fragen": [
+      "Könntest du erzählen, wie Gewerkschaften Rechte erkämpft haben, die heute selbstverständlich sind?",
+      "Weißt du, wie Arbeitsbedingungen in anderen Ländern mit deinem Betrieb zusammenhängen, etwa über Lieferketten?"
+     ]
+    },
+    {
+     "id": "Y05",
      "name": "Politische Bildung",
-     "stufe": 2,
+     "stufe": 3,
      "art": "politisch",
      "punkte": [
       "Politische Jugendseminare",
@@ -487,25 +508,6 @@
      "fragen": [
       "In der Berufsschule wird eine Mitschülerin wegen ihrer Herkunft beleidigt. Wüsstest du, wie du eingreifst?",
       "Könntest du erklären, warum Demokratie im Betrieb und in der Gesellschaft zusammengehören?"
-     ]
-    },
-    {
-     "id": "Y05",
-     "name": "Jugend III",
-     "stufe": 3,
-     "art": "politisch",
-     "punkte": [
-      "Aus der Geschichte lernen",
-      "Global denken – lokal handeln!"
-     ],
-     "titel": [
-      "Jugend III*"
-     ],
-     "regional": false,
-     "pflicht": false,
-     "fragen": [
-      "Könntest du erzählen, wie Gewerkschaften Rechte erkämpft haben, die heute selbstverständlich sind?",
-      "Weißt du, wie Arbeitsbedingungen in anderen Ländern mit deinem Betrieb zusammenhängen, etwa über Lieferketten?"
      ]
     },
     {
@@ -581,7 +583,7 @@
       "Besondere Seminartermine der Reihe VL kompakt"
      ],
      "regional": false,
-     "pflicht": false,
+     "pflicht": true,
      "fragen": [
       "Die Tarifrunde beginnt. Wüsstest du, wie du Kolleg*innen direkt ansprichst und für eine Aktion gewinnst?",
       "Könntest du erklären, wie Gewinne, Löhne und Investitionen im Unternehmen zusammenhängen?",
@@ -591,7 +593,7 @@
     {
      "id": "V04",
      "name": "Beteiligung und weiterführende Angebote",
-     "stufe": 2,
+     "stufe": 3,
      "art": "grundlage",
      "punkte": [
       "Qualifizierungsreihe Beteiligungskompetenz und betriebliche Durchsetzungsfähigkeit",
@@ -620,7 +622,7 @@
     {
      "id": "V05",
      "name": "Betriebspolitische Spezialisierung (Auswahl)",
-     "stufe": 3,
+     "stufe": 4,
      "art": "spezialisierung",
      "punkte": [
       "Antidiskriminierung",
@@ -644,7 +646,7 @@
     {
      "id": "V06",
      "name": "Politische Bildung",
-     "stufe": 3,
+     "stufe": 4,
      "art": "politisch",
      "punkte": [
       "Gesellschaft, Ökonomie und Zukunft der Arbeit",
@@ -672,7 +674,7 @@
     {
      "id": "V07",
      "name": "Referent*innenqualifizierung",
-     "stufe": 4,
+     "stufe": 5,
      "art": "referent",
      "punkte": [
       "Grundlagen: Wie organisiert man politische Lernprozesse?",

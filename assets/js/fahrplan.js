@@ -294,7 +294,7 @@
 			}
 			frageEl.innerHTML =
 				'<p class="bil-frage__wo"><span class="bil-frage__kasten bil-kasten--' + esc( f.kasten.art ) + '">' + esc( f.kasten.name ) + '</span>' +
-				'<span class="bil-frage__zaehler">Kasten ' + f.kastenNr + ' von ' + f.kastenVon +
+				'<span class="bil-frage__zaehler">Halt ' + f.kastenNr + ' von ' + f.kastenVon +
 				( f.von > 1 ? ' · Frage ' + f.nr + ' von ' + f.von : '' ) + '</span></p>' +
 				'<p class="bil-frage__text">' + esc( f.text ) + '</p>' +
 				'<div class="bil-frage__knoepfe">' +
@@ -440,15 +440,24 @@
 		}
 	}
 
-	function init() {
-		document.querySelectorAll( '[data-bil]' ).forEach( function ( w ) {
+	function init( wurzel ) {
+		( wurzel || document ).querySelectorAll( '[data-bil]' ).forEach( function ( w ) {
+			if ( w.getAttribute( 'data-bil-bereit' ) ) {
+				return;
+			}
+			w.setAttribute( 'data-bil-bereit', '1' );
 			initAuswahl( w );
 			w.querySelectorAll( '[data-bil-weg]' ).forEach( initWeg );
 		} );
 	}
 
+	// Für die Live-Vorschau im Editor (fahrplan-admin.js).
+	global.BIFahrplan = { init: init };
+
 	if ( document.readyState === 'loading' ) {
-		document.addEventListener( 'DOMContentLoaded', init );
+		document.addEventListener( 'DOMContentLoaded', function () {
+			init();
+		} );
 	} else {
 		init();
 	}
