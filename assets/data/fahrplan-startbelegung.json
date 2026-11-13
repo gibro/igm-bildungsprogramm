@@ -29,6 +29,23 @@
     },
     {
      "id": "J02",
+     "name": "Jugend I",
+     "stufe": 1,
+     "art": "einstieg",
+     "punkte": [
+      "Situation und Interessen junger Arbeitnehmer*innen im Betrieb I"
+     ],
+     "titel": [],
+     "regional": true,
+     "pflicht": true,
+     "fragen": [
+      "Könntest du erklären, was die IG Metall im Betrieb für dich als junge*n Beschäftigte*n tut?",
+      "Weißt du, was ein Tarifvertrag für deine Ausbildungsvergütung oder dein Entgelt bedeutet?",
+      "Kennst du den Unterschied zwischen Betriebsrat, JAV und IG Metall?"
+     ]
+    },
+    {
+     "id": "J03",
      "name": "Weiterführende JAV-Seminare",
      "stufe": 2,
      "art": "spezialisierung",
@@ -52,7 +69,7 @@
      ]
     },
     {
-     "id": "J03",
+     "id": "J04",
      "name": "Jugend II",
      "stufe": 2,
      "art": "politisch",
@@ -71,7 +88,7 @@
      ]
     },
     {
-     "id": "J04",
+     "id": "J05",
      "name": "Jugend III",
      "stufe": 3,
      "art": "politisch",
@@ -90,7 +107,7 @@
      ]
     },
     {
-     "id": "J05",
+     "id": "J06",
      "name": "Politische Bildung",
      "stufe": 3,
      "art": "politisch",
@@ -115,7 +132,7 @@
      ]
     },
     {
-     "id": "J06",
+     "id": "J07",
      "name": "Referent*innenqualifizierung Jugend",
      "stufe": 4,
      "art": "referent",
