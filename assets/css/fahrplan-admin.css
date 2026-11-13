@@ -1,12 +1,4 @@
-/* Bildungsfahrplan – Admin (Linie bearbeiten, Linienliste) */
-
-.bil-farbpunkt {
-	display: inline-block;
-	width: 10px;
-	height: 10px;
-	border-radius: 50%;
-	vertical-align: middle;
-}
+/* Bildungswege – Pflege (Weg bearbeiten) */
 
 /* Prüfliste */
 .bil-summe { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -23,27 +15,42 @@
 .bil-pruef-tabelle tr.bil-fehler td:first-child { border-left: 4px solid #c4161c; }
 .bil-pruef-tabelle tr.bil-warn td:first-child { border-left: 4px solid #e0a800; }
 
-/* Haltestellen-Editor */
-.bil-hs-tabelle input[type="text"],
-.bil-hs-tabelle select,
-.bil-hs-tabelle textarea { width: 100%; box-sizing: border-box; }
-.bil-hs-tabelle td { vertical-align: top; }
-.bil-hs-tabelle .bil-c-zug { width: 28px; text-align: center; }
-.bil-hs-tabelle .bil-c-zug .button-link { display: block; line-height: 1.1; }
-.bil-hs-tabelle .bil-c-aktion { width: 70px; white-space: nowrap; }
-.bil-hs-tabelle .bil-loeschen { color: #b32d2e; margin-left: 6px; }
-.bil-hs-tabelle tr.bil-hs > td { border-top: 1px solid #dcdcde; }
-.bil-hs-tabelle .bil-breit { min-width: 180px; }
+/* Kasten-Editor */
+.bil-kasten-form {
+	border: 1px solid #dcdcde;
+	border-left: 6px solid #6ab023;
+	border-radius: 4px;
+	padding: 10px 12px;
+	margin: 0 0 12px;
+	background: #fff;
+}
+.bil-kasten-form.bil-art--einstieg { border-left-color: #f2a900; }
+.bil-kasten-form.bil-art--grundlage { border-left-color: #6ab023; }
+.bil-kasten-form.bil-art--spezialisierung { border-left-color: #0f9bd7; }
+.bil-kasten-form.bil-art--politisch { border-left-color: #e2231a; }
+.bil-kasten-form.bil-art--referent { border-left-color: #ec6608; border-left-style: double; }
+.bil-kasten-form.bil-art--optional { border-left-color: #f2a900; border-left-style: dashed; }
 
-.bil-hs-fragen td { background: #f6f7f7; }
-.bil-fragen-raster {
+.bil-kf-kopf {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 14px;
+	margin-bottom: 8px;
+}
+.bil-kf-kopf .bil-kf-name { flex: 1 1 260px; font-weight: 600; }
+.bil-kf-knoepfe { margin-left: auto; white-space: nowrap; }
+.bil-kf-knoepfe .button-link { margin-left: 6px; }
+.bil-kf-knoepfe .bil-loeschen { color: #b32d2e; }
+
+.bil-kf-raster {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	gap: 8px 16px;
-	padding: 6px 0 10px;
 }
-.bil-fragen-raster label { display: flex; flex-direction: column; gap: 2px; font-weight: 600; font-size: 12px; }
-.bil-fragen-raster label input,
-.bil-fragen-raster label textarea { font-weight: 400; }
-.bil-fragen-raster .bil-voll { grid-column: 1 / -1; }
-.bil-fragen-raster .bil-haken { flex-direction: row; align-items: center; gap: 6px; font-weight: 400; }
+.bil-kf-raster label { display: flex; flex-direction: column; gap: 2px; font-weight: 600; font-size: 12px; }
+.bil-kf-raster textarea { font-weight: 400; width: 100%; }
+.bil-kf-raster .bil-voll { grid-column: 1 / -1; }
+@media (max-width: 900px) {
+	.bil-kf-raster { grid-template-columns: 1fr; }
+}

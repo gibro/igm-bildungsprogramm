@@ -38,7 +38,7 @@
  *    class-bi-sync.php          – Abgleich mehrerer Installationen (Sprockhövel/Berlin → Zentrale)
  *    class-bi-cache.php         – Seiten-Cache leeren, wenn sich Seminardaten ändern
  *    class-bi-admin.php         – Admin-Menü-Struktur
- *    class-bi-fahrplan.php      – Bildungsfahrplan: Linien mit Haltestellen, Selbsteinschätzung (nur Zentrale)
+ *    class-bi-fahrplan.php      – Bildungsfahrplan: Bildungswege aus dem Heft, Hilfe zum Quereinstieg (nur Zentrale)
  * ============================================================
  */
 

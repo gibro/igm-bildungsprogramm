@@ -1,504 +1,338 @@
-/* ============================================================
-   Bildungsfahrplan – Linienansicht [bi_fahrplan]
-   ------------------------------------------------------------
-   Baut auf detailseiten.css auf (Tokens --bi-*, .igm-breite,
-   .igm-abschnitt, Terminzeilen .igm-termin). Eigene Klassen: bil-*.
+/* Bildungsfahrplan – Bildungswege wie im Heft („Exemplarische Bildungswege“) */
 
-   Die Linie ist eine senkrechte Strecke: ein farbiger Strich links,
-   jede Haltestelle ein Punkt darauf. Senkrecht, weil sie so auf dem
-   Handy genauso funktioniert wie am Schreibtisch – eine waagerechte
-   Bahnkarte mit 94 Haltestellen müsste man seitlich schieben.
-
-   Ecken: Das Corporate Design kennt keine runden Ecken. Rund sind
-   nur die Haltestellenpunkte – sie sind Zeichen, keine Flächen.
-   ============================================================ */
-
-.igm-seite--fahrplan {
-	--bil-farbe: var(--bi-rot);
-	--bil-strich: 6px;
-	--bil-punkt: 22px;
-	--bil-einzug: 44px;
-	padding: 24px 0 48px;
+.bil {
+	--bil-gelb: #f2a900;
+	--bil-gruen: #6ab023;
+	--bil-blau: #0f9bd7;
+	--bil-rot: #e2231a;
+	--bil-orange: #ec6608;
+	--bil-text: #1f2937;
+	--bil-leise: #6b7280;
+	--bil-linie: #e5e7eb;
+	--bil-flaeche: #f6f7f8;
+	color: var(--bil-text);
+	max-width: 1280px;
+	margin: 0 auto;
 }
+.bil *,
+.bil *::before,
+.bil *::after { box-sizing: border-box; }
+.bil [hidden] { display: none !important; }
 
-.bil-entwurf {
-	background: var(--bi-gelb-tint);
-	border-left: 4px solid var(--bi-gelb);
-	padding: 10px 14px;
-	margin: 0 0 20px;
-	font-weight: 700;
-}
-
-.bil-einleitung { max-width: 760px; margin: 18px 0 8px; }
-
-/* ---------------- Legende und Filter ---------------- */
-
-.bil-legende {
-	list-style: none;
-	margin: 20px 0 12px;
-	padding: 0;
+/* ---------- Auswahl des Weges ---------- */
+.bil-wahl {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px 22px;
-	font-size: 14px;
-	color: var(--bi-grau);
+	gap: 8px;
+	margin: 0 0 24px;
 }
-.bil-legende li { display: flex; align-items: center; gap: 8px; }
-
-.bil-punkt {
-	display: inline-block;
-	width: 16px;
-	height: 16px;
-	border-radius: 50%;
-	background: #fff;
-	border: 4px solid var(--bil-farbe);
-	flex: none;
-}
-.bil-punkt--umstieg { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--bil-farbe); }
-.bil-punkt--regional { border-style: dashed; }
-
-.bil-stufe {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	min-width: 22px;
-	height: 22px;
-	padding: 0 4px;
-	background: var(--bi-anthrazit);
-	color: #fff;
-	font-family: var(--bi-head);
-	font-weight: 900;
-	font-size: 13px;
-	line-height: 1;
-	flex: none;
-}
-
-.bil-filter {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	margin: 6px 0 22px;
-	font-weight: 700;
-}
-.bil-filter select {
-	border: 1px solid var(--bi-lichtgrau);
-	border-radius: 0;
-	padding: 8px 10px;
+.bil-wahl__knopf {
+	font: inherit;
+	font-weight: 600;
 	font-size: 15px;
+	padding: 10px 16px;
+	border: 2px solid var(--bil-linie);
+	border-radius: 999px;
 	background: #fff;
-	min-width: 220px;
-	max-width: 100%;
-}
-
-/* ---------------- Strecke ---------------- */
-
-.bil-linie {
-	list-style: none;
-	margin: 0;
-	padding: 0 0 0 var(--bil-einzug);
-	position: relative;
-}
-.bil-linie::before {
-	content: "";
-	position: absolute;
-	left: calc( ( var(--bil-punkt) - var(--bil-strich) ) / 2 );
-	top: 10px;
-	bottom: 10px;
-	width: var(--bil-strich);
-	background: var(--bil-farbe);
-}
-
-.bil-halt {
-	position: relative;
-	padding: 0 0 26px;
-	margin: 0;
-}
-.bil-halt__punkt {
-	position: absolute;
-	left: calc( var(--bil-einzug) * -1 );
-	top: 1px;
-	width: var(--bil-punkt);
-	height: var(--bil-punkt);
-	border-radius: 50%;
-	background: #fff;
-	border: 5px solid var(--bil-farbe);
-	z-index: 1;
-}
-.bil-halt--umstieg > .bil-halt__punkt { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--bil-farbe); }
-.bil-halt--regional > .bil-halt__punkt { border-style: dashed; }
-.bil-halt--ring > .bil-halt__punkt { border-color: var(--bi-grau); }
-
-.bil-halt__kopf {
-	display: flex;
-	align-items: flex-start;
-	gap: 10px;
-	font-family: var(--bi-head);
-	font-weight: 900;
-	font-size: 19px;
-	line-height: 1.25;
-	color: var(--bi-anthrazit);
-}
-.bil-halt__kopf .bil-stufe { margin-top: 1px; }
-.bil-halt--umstieg > .bil-halt__kopf { color: var(--bil-farbe); }
-
-.bil-halt__badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0 32px; }
-.bil-tarif {
-	font-size: 12px;
-	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: .03em;
-	padding: 3px 8px;
-	border: 1px solid var(--bi-lichtgrau);
-	color: var(--bi-grau);
-}
-.bil-tarif--ag { border-color: var(--bi-gruen); color: var(--bi-gruen); }
-.bil-tarif--igm { border-color: var(--bi-rot); color: var(--bi-rot); }
-
-.bil-halt__hinweis,
-.bil-halt__vor,
-.bil-halt__regional,
-.bil-tafel__keine {
-	margin: 6px 0 0 32px;
-	font-size: 14px;
-	color: var(--bi-grau);
-}
-.bil-halt__vor { color: var(--bi-anthrazit); }
-
-/* ---------------- Abfahrtstafel ---------------- */
-
-.bil-tafel { margin: 10px 0 0 32px; }
-.bil-tafel > summary {
+	color: var(--bil-text);
 	cursor: pointer;
-	list-style: none;
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	padding: 6px 12px;
-	background: var(--bi-anthrazit);
+}
+.bil-wahl__knopf:hover { border-color: var(--bil-rot); }
+.bil-wahl__knopf[aria-selected="true"] {
+	background: var(--bil-rot);
+	border-color: var(--bil-rot);
 	color: #fff;
+}
+.bil-wahl__knopf:focus-visible,
+.bil-knopf:focus-visible,
+.bil-link:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+
+/* ---------- Kopf ---------- */
+.bil-entwurf {
+	background: #fff4d6;
+	border-left: 4px solid var(--bil-gelb);
+	padding: 8px 12px;
 	font-size: 14px;
 }
-.bil-tafel > summary::-webkit-details-marker { display: none; }
-.bil-tafel > summary::before { content: "▸"; transition: transform .15s; }
-.bil-tafel[open] > summary::before { transform: rotate(90deg); }
-.bil-tafel__titel { font-family: var(--bi-head); font-weight: 900; text-transform: uppercase; letter-spacing: .04em; }
-.bil-tafel__info { opacity: .85; }
-.bil-tafel__zeilen { margin-top: 8px; border-top: 3px solid var(--bi-anthrazit); }
-.bil-termin--mehr { display: none; }
-.bil-tafel.ist-alle .bil-termin--mehr { display: block; }
-.bil-termin[hidden] { display: none !important; }
-.bil-tafel__leer { margin: 8px 0 0; font-size: 14px; color: var(--bi-grau); }
-
-.bil-mehr {
-	margin-top: 8px;
-	background: none;
-	border: 0;
-	padding: 4px 0;
-	color: var(--bi-rot);
+.bil-weg__ueber {
+	margin: 0;
+	font-size: 13px;
 	font-weight: 700;
-	cursor: pointer;
-}
-.bil-mehr:hover { text-decoration: underline; }
-
-/* ---------------- Zweige (Themenfelder) ---------------- */
-
-.bil-zweig { margin: 10px 0 0 32px; }
-.bil-zweig > summary {
-	cursor: pointer;
-	font-weight: 700;
-	color: var(--bil-farbe);
-	padding: 4px 0;
-}
-.bil-linie--zweig {
-	margin-top: 14px;
-	--bil-punkt: 18px;
-}
-.bil-linie--zweig::before { opacity: .55; }
-.bil-linie--zweig .bil-halt__kopf { font-size: 17px; }
-
-/* ---------------- Weiche und Fragen (Phase 3) ---------------- */
-
-.bil-weiche {
-	margin: 22px 0 26px;
-	padding: 18px 20px 20px;
-	background: var(--bi-grau-tint);
-	border-top: 4px solid var(--bil-farbe);
-}
-.bil-weiche__titel {
-	margin: 0 0 12px;
-	font-family: var(--bi-head);
-	font-weight: 900;
-	font-size: 22px;
+	letter-spacing: .06em;
 	text-transform: uppercase;
-	color: var(--bi-anthrazit);
+	color: var(--bil-rot);
 }
-.bil-weiche__wahl {
+.bil-weg__titel { margin: 2px 0 4px; font-size: clamp(24px, 3vw, 32px); line-height: 1.2; }
+.bil-weg__ziel { margin: 0 0 12px; font-size: 17px; color: var(--bil-leise); }
+.bil-einleitung { max-width: 760px; font-size: 16px; line-height: 1.55; }
+
+/* ---------- Wo steigst du ein? ---------- */
+.bil-einstieg {
+	background: var(--bil-flaeche);
+	border-radius: 12px;
+	padding: 20px;
+	margin: 20px 0 28px;
+}
+.bil-einstieg__titel { margin: 0 0 12px; font-size: 20px; }
+.bil-einstieg__wahl {
 	display: grid;
-	grid-template-columns: 1fr 1fr;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
 	gap: 12px;
 }
-.bil-weiche__wahl[hidden] { display: none; }
-
 .bil-knopf {
-	display: flex;
-	flex-direction: column;
-	align-items: flex-start;
-	gap: 4px;
-	text-align: left;
-	padding: 14px 16px;
-	background: #fff;
-	border: 2px solid var(--bil-farbe);
-	border-radius: 0;
-	color: var(--bi-anthrazit);
 	font: inherit;
-	cursor: pointer;
-}
-.bil-knopf strong { font-family: var(--bi-head); font-weight: 900; font-size: 17px; color: var(--bil-farbe); }
-.bil-knopf span { font-size: 14px; color: var(--bi-grau); }
-.bil-knopf:hover { background: var(--bi-rot-tint); }
-.bil-knopf--voll { background: var(--bil-farbe); color: #fff; font-weight: 700; padding: 10px 16px; }
-.bil-knopf--voll:hover { background: var(--bi-rot-dark); }
-
-.bil-frage { outline: none; }
-.bil-frage__kopf { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
-.bil-frage__fortschritt { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--bi-grau); }
-.bil-frage__halt { font-family: var(--bi-head); font-weight: 900; font-size: 18px; color: var(--bil-farbe); }
-.bil-frage__unter { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--bi-grau); }
-.bil-frage__text { margin: 0 0 14px; font-size: 18px; line-height: 1.45; color: var(--bi-anthrazit); max-width: 760px; }
-
-.bil-frage__antworten {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px;
-}
-.bil-frage__antworten--wahl { display: grid; grid-template-columns: repeat( auto-fill, minmax( 230px, 1fr ) ); }
-
-.bil-antwort {
+	text-align: left;
 	display: flex;
 	flex-direction: column;
-	align-items: flex-start;
 	gap: 2px;
-	padding: 10px 16px;
+	padding: 14px 16px;
+	border: 2px solid var(--bil-linie);
+	border-radius: 10px;
 	background: #fff;
-	border: 1px solid var(--bi-lichtgrau);
-	border-radius: 0;
-	font: inherit;
-	font-weight: 700;
-	color: var(--bi-anthrazit);
-	text-align: left;
+	color: var(--bil-text);
 	cursor: pointer;
 }
-.bil-antwort:hover { border-color: var(--bil-farbe); color: var(--bil-farbe); }
-.bil-antwort__hinweis { font-weight: 400; font-size: 13px; color: var(--bi-grau); }
+.bil-knopf:hover { border-color: var(--bil-rot); }
+.bil-knopf strong { font-size: 16px; }
+.bil-knopf span { font-size: 14px; color: var(--bil-leise); }
+.bil-knopf--ja,
+.bil-knopf--nein {
+	display: inline-flex;
+	justify-content: center;
+	text-align: center;
+	min-width: 150px;
+	font-weight: 700;
+}
+.bil-knopf--ja { background: var(--bil-rot); border-color: var(--bil-rot); color: #fff; }
+.bil-knopf--ja:hover { background: #b81b14; border-color: #b81b14; }
 
-.bil-frage__leiste { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 16px; }
 .bil-link {
+	font: inherit;
+	font-size: 14px;
 	background: none;
 	border: 0;
 	padding: 4px 0;
-	color: var(--bi-rot);
-	font: inherit;
-	font-weight: 700;
+	color: var(--bil-text);
+	text-decoration: underline;
 	cursor: pointer;
 }
-.bil-link:hover { text-decoration: underline; }
 
-.bil-ergebnis__kicker { margin: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--bi-grau); }
-.bil-ergebnis__titel { margin: 2px 0 8px; font-family: var(--bi-head); font-weight: 900; font-size: 21px; color: var(--bil-farbe); }
-.bil-ergebnis p { margin-top: 0; }
-.bil-ergebnis__quer {
-	margin-top: 10px;
-	padding: 10px 14px;
-	background: var(--bi-gelb-tint);
-	border-left: 4px solid var(--bi-gelb);
-}
-.bil-ergebnis__quer ul { margin: 6px 0 0 18px; }
-
-/* ---------------- Fahrkarte (Phase 4) ---------------- */
-
-.bil-fahrkarte {
-	margin: 18px 0 4px;
-	background: #fff;
-	border: 2px solid var(--bi-anthrazit);
-	border-left-width: 10px;
-	border-left-color: var(--bil-farbe);
-}
-.bil-fahrkarte__kopf {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	gap: 4px 14px;
-	padding: 10px 16px;
-	background: var(--bi-anthrazit);
-	color: #fff;
-}
-.bil-fahrkarte__kicker { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .8; }
-.bil-fahrkarte__linie { font-family: var(--bi-head); font-weight: 900; font-size: 19px; text-transform: uppercase; }
-.bil-fahrkarte__stand { font-size: 13px; opacity: .8; margin-left: auto; }
-.bil-fahrkarte__quer { margin: 12px 16px 0; padding: 8px 12px; background: var(--bi-gelb-tint); border-left: 4px solid var(--bi-gelb); font-size: 14px; }
-.bil-fahrkarte__leer,
-.bil-fahrkarte__fuss { margin: 12px 16px 14px; font-size: 13px; color: var(--bi-grau); }
-
-.bil-fahrkarte__liste { list-style: none; margin: 0; padding: 4px 16px 0; counter-reset: fk; }
-.bil-fk {
-	display: flex;
-	gap: 12px;
-	align-items: flex-start;
-	padding: 12px 0;
-	border-bottom: 1px dashed var(--bi-lichtgrau);
-}
-.bil-fk .bil-stufe { margin-top: 2px; }
-.bil-fk__rumpf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-width: 0; flex: 1; }
-.bil-fk__name { flex: 1 1 100%; font-weight: 700; color: var(--bi-anthrazit); }
-.bil-fk__wahl {
-	border: 1px solid var(--bi-lichtgrau);
-	border-radius: 0;
-	padding: 6px 8px;
-	font-size: 14px;
-	background: #fff;
-	max-width: 100%;
-}
-.bil-fk__gewaehlt { display: none; }
-.bil-fk__link { font-size: 14px; font-weight: 700; }
-.bil-fk__keiner { font-size: 14px; color: var(--bi-grau); }
-
-.bil-knopf--rand { background: #fff; border: 2px solid var(--bil-farbe); color: var(--bil-farbe); font-weight: 700; padding: 8px 16px; }
-.bil-knopf--rand:hover { background: var(--bi-rot-tint); }
-
-/* Zeitplan und Aktionen (Phase 5) */
-.bil-zeitplan { margin: 6px 16px 0; padding: 12px 0 0; border-top: 2px solid var(--bi-anthrazit); }
-.bil-zeitplan[hidden] { display: none; }
-.bil-zeitplan__titel { margin: 0 0 8px; font-family: var(--bi-head); font-weight: 900; text-transform: uppercase; font-size: 14px; letter-spacing: .03em; }
-.bil-zeitplan__liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat( auto-fill, minmax( 220px, 1fr ) ); gap: 10px; }
-.bil-zeitplan__hj { border-left: 4px solid var(--bil-farbe); padding: 2px 0 2px 10px; }
-.bil-zeitplan__hjtitel { display: block; font-weight: 700; font-size: 13px; color: var(--bi-grau); text-transform: uppercase; letter-spacing: .04em; }
-.bil-zeitplan__hj ul { margin: 4px 0 0; padding: 0; list-style: none; font-size: 14px; }
-.bil-zeitplan__hj li { margin: 2px 0; }
-.bil-zeitplan__info { margin: 8px 0 0; font-size: 13px; color: var(--bi-grau); }
-.bil-fahrkarte__aktionen { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 10px 16px 0; }
-.bil-fahrkarte__aktionen a.bil-link { text-decoration: none; }
-.bil-fahrkarte__aktionen a.bil-link:hover { text-decoration: underline; }
-
-/* Gremienplanung (Phase 5) */
-.bil-weiche__gremium { margin: 12px 0 0; font-size: 14px; color: var(--bi-grau); }
-.bil-uebernehmen {
+.bil-frage__wo {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 8px 12px;
-	margin-top: 16px;
-	padding-top: 14px;
-	border-top: 1px solid var(--bi-lichtgrau);
+	margin: 0 0 10px;
 }
-.bil-uebernehmen__label { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
-.bil-uebernehmen__kuerzel { width: 9em; border: 1px solid var(--bi-lichtgrau); border-radius: 0; padding: 7px 8px; font: inherit; }
-
-.bil-gremium { margin-top: 18px; padding-top: 14px; border-top: 4px solid var(--bi-anthrazit); }
-.bil-gremium[hidden] { display: none; }
-.bil-gremium__titel { display: block; font-family: var(--bi-head); font-weight: 900; font-size: 18px; text-transform: uppercase; margin-bottom: 8px; }
-.bil-gremium__personen { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.bil-gremium__person { display: inline-flex; align-items: center; gap: 4px; padding: 4px 4px 4px 10px; background: #fff; border: 1px solid var(--bi-lichtgrau); font-size: 14px; }
-.bil-gremium__weg { background: none; border: 0; padding: 2px 6px; color: var(--bi-grau); cursor: pointer; font: inherit; }
-.bil-gremium__weg:hover { color: var(--bi-rot); }
-.bil-gremium__tipp { font-size: 13px; color: var(--bi-grau); }
-
-.bil-gremiumsplan { margin-top: 16px; background: #fff; border: 2px solid var(--bi-anthrazit); border-left: 10px solid var(--bil-farbe); }
-.bil-gremiumsplan__teil { margin: 12px 16px 0; }
-.bil-gremiumsplan__hj { margin: 12px 0 4px; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--bi-grau); }
-.bil-gremiumsplan__tabelle { width: 100%; border-collapse: collapse; font-size: 14px; }
-.bil-gremiumsplan__tabelle th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--bi-grau); border-bottom: 2px solid var(--bi-anthrazit); padding: 4px 8px 4px 0; }
-.bil-gremiumsplan__tabelle td { border-bottom: 1px dashed var(--bi-lichtgrau); padding: 6px 8px 6px 0; vertical-align: top; }
-.bil-nowrap { white-space: nowrap; }
-.bil-einzelkarten { display: grid; grid-template-columns: repeat( auto-fill, minmax( 260px, 1fr ) ); gap: 10px; }
-.bil-einzelkarte { border: 1px solid var(--bi-lichtgrau); border-top: 4px solid var(--bil-farbe); padding: 8px 12px; font-size: 14px; break-inside: avoid; }
-.bil-einzelkarte p { margin: 0 0 4px; }
-.bil-einzelkarte__wer { font-family: var(--bi-head); font-weight: 900; font-size: 17px; }
-.bil-einzelkarte__einstieg { font-weight: 700; color: var(--bil-farbe); }
-.bil-einzelkarte__quer { background: var(--bi-gelb-tint); padding: 3px 6px; }
-.bil-einzelkarte ul { margin: 6px 0 0 18px; padding: 0; }
-.bil-gremiumsplan .bil-fahrkarte__aktionen { margin-bottom: 4px; }
-
-@media (max-width: 640px) {
-	.bil-gremiumsplan__tabelle th:nth-child(3),
-	.bil-gremiumsplan__tabelle td:nth-child(3) { display: none; }
-}
-
-/* Druck: nur der gewählte Bereich – Fahrkarte oder Gremiumsplan
-   (fahrplan.js setzt body.bil-druck und .is-druck vor window.print) */
-@media print {
-	body.bil-druck * { visibility: hidden !important; }
-	body.bil-druck .is-druck,
-	body.bil-druck .is-druck * { visibility: visible !important; }
-	body.bil-druck .is-druck {
-		position: absolute;
-		left: 0;
-		top: 0;
-		width: 100%;
-		margin: 0;
-		-webkit-print-color-adjust: exact;
-		print-color-adjust: exact;
-	}
-	.bil-fahrkarte .bil-fk__wahl,
-	.bil-fahrkarte .bil-fk__link,
-	.is-druck .bil-fahrkarte__aktionen { display: none !important; }
-	.bil-fahrkarte .bil-fk__gewaehlt { display: inline !important; font-size: 14px; }
-	.bil-fk { break-inside: avoid; }
-}
-
-/* Markierungen auf der Strecke */
-.bil-marke {
-	align-self: center;
-	font-family: inherit;
-	font-size: 11px;
+.bil-frage__kasten {
+	display: inline-block;
+	padding: 3px 10px;
+	border-radius: 6px;
+	font-size: 14px;
 	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: .04em;
-	padding: 3px 7px;
-	white-space: nowrap;
+	color: #fff;
+	background: var(--bil-k, var(--bil-gruen));
 }
-.bil-marke--erreicht { background: var(--bi-grau-tint); color: var(--bi-grau); }
-.bil-marke--quer { background: var(--bi-gelb-tint); color: #7a5b00; }
-.bil-marke--hier { background: var(--bil-farbe); color: #fff; }
+.bil-frage__zaehler { font-size: 14px; color: var(--bil-leise); }
+.bil-frage__text { font-size: 19px; line-height: 1.45; margin: 0 0 16px; max-width: 760px; }
+.bil-frage__knoepfe { display: flex; flex-wrap: wrap; gap: 10px; }
+.bil-frage__nav { display: flex; gap: 20px; margin: 14px 0 0; }
 
-.bil-halt.is-erreicht > .bil-halt__kopf .bil-halt__name,
-.bil-halt.is-erreicht > .bil-halt__badges,
-.bil-halt.is-erreicht > p { opacity: .5; }
-.bil-halt.is-erreicht > .bil-halt__punkt { background: var(--bil-farbe); opacity: .45; }
-.bil-halt.is-quer > .bil-halt__punkt { border-color: var(--bi-gelb); }
-.bil-halt.is-hier > .bil-halt__punkt {
-	background: var(--bil-farbe);
-	box-shadow: 0 0 0 5px var(--bi-rot-tint);
+.bil-ergebnis__titel { margin: 0 0 4px; font-size: 18px; color: var(--bil-rot); }
+.bil-ergebnis p { margin: 0 0 10px; font-size: 16px; line-height: 1.5; }
+.bil-ergebnis__klaeren {
+	background: #fff4d6;
+	border-left: 4px solid var(--bil-gelb);
+	padding: 10px 12px;
 }
-.bil-halt.is-hier { scroll-margin-top: 90px; }
+.bil-ergebnis__kann { color: var(--bil-leise); }
+.bil-ergebnis__knoepfe { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 14px !important; }
 
-/* ---------------- Fokus ---------------- */
-
-.igm-seite--fahrplan summary:focus-visible,
-.bil-knopf:focus-visible,
-.bil-antwort:focus-visible,
-.bil-link:focus-visible,
-.bil-mehr:focus-visible,
-.bil-filter select:focus-visible {
-	outline: 2px solid var(--bil-farbe);
-	outline-offset: 2px;
+/* ---------- Spalten und Kästen ---------- */
+.bil-weg { container-type: inline-size; }
+.bil-spalten {
+	list-style: none;
+	margin: 0 0 24px;
+	padding: 0;
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(0, 1fr);
+	gap: 36px;
 }
+.bil-spalte { position: relative; display: flex; flex-direction: column; justify-content: center; }
+/* Pfeil zur nächsten Spalte */
+.bil-spalte + .bil-spalte::before {
+	content: "";
+	position: absolute;
+	left: -30px;
+	top: 50%;
+	width: 24px;
+	height: 3px;
+	background: #c5c9cf;
+}
+.bil-spalte + .bil-spalte::after {
+	content: "";
+	position: absolute;
+	left: -12px;
+	top: calc(50% - 5px);
+	border: 6.5px solid transparent;
+	border-left: 8px solid #c5c9cf;
+}
+.bil-spalte__kaesten { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
 
-/* ---------------- Schmal ---------------- */
+.bil-kasten {
+	--bil-k: var(--bil-gruen);
+	position: relative;
+	background: var(--bil-k);
+	color: #fff;
+	border-radius: 10px;
+	padding: 14px 16px;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, .12);
+	transition: opacity .2s, box-shadow .2s, transform .2s;
+}
+.bil-kasten--einstieg { --bil-k: var(--bil-gelb); }
+.bil-kasten--grundlage { --bil-k: var(--bil-gruen); }
+.bil-kasten--spezialisierung { --bil-k: var(--bil-blau); }
+.bil-kasten--politisch { --bil-k: var(--bil-rot); }
+.bil-kasten--referent,
+.bil-kasten--optional {
+	background: #fff;
+	color: var(--bil-text);
+	border: 2px solid var(--bil-orange);
+	box-shadow: none;
+}
+.bil-kasten--optional { border-style: dashed; border-color: var(--bil-gelb); background: #fffaf0; }
+.bil-kasten--referent .bil-kasten__name { color: var(--bil-orange); }
 
-@media (max-width: 640px) {
-	.igm-seite--fahrplan { --bil-einzug: 34px; --bil-punkt: 20px; }
-	.bil-halt__kopf { font-size: 17px; }
-	.bil-halt__badges,
-	.bil-halt__hinweis,
-	.bil-halt__vor,
-	.bil-halt__regional,
-	.bil-tafel__keine,
-	.bil-tafel,
-	.bil-zweig { margin-left: 0; }
-	.bil-filter { flex-wrap: wrap; }
-	.bil-weiche { padding: 14px 14px 16px; }
-	.bil-weiche__wahl { grid-template-columns: 1fr; }
+.bil-kasten__name {
+	margin: 0 0 6px;
+	font-size: 17px;
+	line-height: 1.3;
+	color: inherit;
+	hyphens: auto;
+	overflow-wrap: anywhere;
+}
+.bil-kasten { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+.bil-kasten__punkte { margin: 0; padding: 0 0 0 16px; font-size: 14px; line-height: 1.4; }
+.bil-kasten__punkte li { margin: 2px 0; }
+.bil-kasten__regional,
+.bil-kasten__keine { margin: 8px 0 0; font-size: 13px; opacity: .95; }
+.bil-kasten__regional a { color: inherit; font-weight: 600; }
+
+.bil-seminare { margin: 10px 0 0; font-size: 14px; }
+.bil-seminare summary {
+	cursor: pointer;
+	font-weight: 700;
+	padding: 6px 10px;
+	border-radius: 6px;
+	background: rgba(255, 255, 255, .22);
+	list-style-position: inside;
+}
+.bil-kasten--referent .bil-seminare summary,
+.bil-kasten--optional .bil-seminare summary { background: var(--bil-flaeche); }
+.bil-seminare__liste {
+	list-style: none;
+	margin: 8px 0 0;
+	padding: 8px 10px;
+	background: #fff;
+	color: var(--bil-text);
+	border-radius: 6px;
+}
+.bil-seminare__liste li { padding: 6px 0; border-bottom: 1px solid var(--bil-linie); }
+.bil-seminare__liste li:last-child { border-bottom: 0; }
+.bil-seminare__liste a { color: var(--bil-text); font-weight: 600; text-decoration: underline; }
+.bil-seminar__info { display: block; font-size: 13px; color: var(--bil-leise); }
+
+/* Markierungen aus „Wo steigst du ein?“ */
+.bil-kasten__marke {
+	margin: -4px 0 8px;
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: #fff;
+	color: var(--bil-text);
+	font-size: 12px;
+	font-weight: 700;
+}
+.bil-kasten.is-aktiv { box-shadow: 0 0 0 4px #1d4ed8; }
+.bil-kasten.is-start { box-shadow: 0 0 0 4px var(--bil-text), 0 6px 16px rgba(0, 0, 0, .2); transform: translateY(-2px); }
+.bil-kasten.is-leise { opacity: .45; }
+.bil-kasten.is-leise:hover,
+.bil-kasten.is-leise:focus-within { opacity: 1; }
+.bil-kasten.is-kann .bil-kasten__marke::before { content: "✓ "; }
+.bil-kasten.is-klaeren .bil-kasten__marke { background: #fff4d6; }
+
+/* ---------- Legende ---------- */
+.bil-legende {
+	list-style: none;
+	margin: 8px 0 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 20px;
+	font-size: 14px;
+	color: var(--bil-leise);
+}
+.bil-legende li { display: flex; align-items: center; gap: 8px; }
+.bil-legende__farbe {
+	display: inline-block;
+	width: 18px;
+	height: 18px;
+	border-radius: 4px;
+	background: var(--bil-k);
+	padding: 0;
+	box-shadow: none;
+}
+.bil-legende__farbe.bil-kasten--referent,
+.bil-legende__farbe.bil-kasten--optional { background: #fff; }
+
+.bil-leer { padding: 10px 12px; background: #fff4d6; }
+
+/* ---------- schmal: Spalten untereinander ----------
+ * Eine Spalte braucht rund 190 px. Passen nicht alle nebeneinander, stehen sie
+ * untereinander – seitliches Scrollen übersieht man zu leicht. */
+@container (max-width: 1240px) { .bil-spalten[data-spalten="6"] { display: block; } }
+@container (max-width: 1040px) { .bil-spalten[data-spalten="5"] { display: block; } }
+@container (max-width: 840px)  { .bil-spalten[data-spalten="4"] { display: block; } }
+@container (max-width: 640px)  { .bil-spalten { display: block; } }
+@container (max-width: 1240px) {
+	.bil-spalten[data-spalten="6"] .bil-spalte + .bil-spalte::before { left: calc(50% - 1.5px); top: 6px; width: 3px; height: 18px; }
+	.bil-spalten[data-spalten="6"] .bil-spalte + .bil-spalte::after { left: calc(50% - 6.5px); top: 20px; border: 6.5px solid transparent; border-top: 8px solid #c5c9cf; }
+	.bil-spalten[data-spalten="6"] .bil-spalte + .bil-spalte { padding-top: 34px; }
+	.bil-spalten[data-spalten="6"] .bil-spalte__kaesten { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+}
+@container (max-width: 1040px) {
+	.bil-spalten[data-spalten="5"] .bil-spalte + .bil-spalte::before { left: calc(50% - 1.5px); top: 6px; width: 3px; height: 18px; }
+	.bil-spalten[data-spalten="5"] .bil-spalte + .bil-spalte::after { left: calc(50% - 6.5px); top: 20px; border: 6.5px solid transparent; border-top: 8px solid #c5c9cf; }
+	.bil-spalten[data-spalten="5"] .bil-spalte + .bil-spalte { padding-top: 34px; }
+	.bil-spalten[data-spalten="5"] .bil-spalte__kaesten { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+}
+@container (max-width: 840px) {
+	.bil-spalten[data-spalten="4"] .bil-spalte + .bil-spalte::before { left: calc(50% - 1.5px); top: 6px; width: 3px; height: 18px; }
+	.bil-spalten[data-spalten="4"] .bil-spalte + .bil-spalte::after { left: calc(50% - 6.5px); top: 20px; border: 6.5px solid transparent; border-top: 8px solid #c5c9cf; }
+	.bil-spalten[data-spalten="4"] .bil-spalte + .bil-spalte { padding-top: 34px; }
+	.bil-spalten[data-spalten="4"] .bil-spalte__kaesten { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+}
+@container (max-width: 640px) {
+	.bil-spalte + .bil-spalte::before { left: calc(50% - 1.5px); top: 6px; width: 3px; height: 18px; }
+	.bil-spalte + .bil-spalte::after { left: calc(50% - 6.5px); top: 20px; border: 6.5px solid transparent; border-top: 8px solid #c5c9cf; }
+	.bil-spalte + .bil-spalte { padding-top: 34px; }
+}
+@media (max-width: 760px) {
+	.bil-einstieg { padding: 16px; }
 	.bil-frage__text { font-size: 17px; }
-	.bil-antwort { flex: 1 1 100%; }
-	.bil-filter select { min-width: 0; width: 100%; }
+	.bil-knopf--ja,
+	.bil-knopf--nein { flex: 1 1 140px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bil-kasten { transition: none; }
+	.bil-kasten.is-start { transform: none; }
+}
+
+@media print {
+	.bil-wahl,
+	.bil-einstieg { display: none !important; }
+	.bil-weg[hidden] { display: block !important; }
+	.bil-kasten { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
