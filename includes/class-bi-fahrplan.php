@@ -1335,8 +1335,7 @@ class BI_Fahrplan {
 			}
 			$strecke .= '<li class="bil-halt' . ( $letzter ? ' bil-halt--ziel' : '' ) . ( $h['parallel_zu'] ? ' bil-halt--parallel' : '' ) . '" data-stufe="' . (int) $k['stufe'] . '">'
 				. '<span class="bil-halt__punkt" aria-hidden="true"></span>'
-				. '<p class="bil-halt__nr">' . esc_html( $label ) . '</p>'
-				. '<ul class="bil-halt__stellen">' . self::render_kasten( $k, $treffer[ $k['id'] ] ) . '</ul></li>';
+				. '<ul class="bil-halt__stellen">' . self::render_kasten( $k, $treffer[ $k['id'] ], $label ) . '</ul></li>';
 		}
 
 		$daten = array( 'kaesten' => array() );
@@ -1384,14 +1383,15 @@ class BI_Fahrplan {
 	}
 
 	/** Ein Kasten wie im Heft, darunter aufklappbar die Seminare. */
-	private static function render_kasten( $k, $t ) {
+	private static function render_kasten( $k, $t, $halt = '' ) {
 		$punkte = '';
 		foreach ( $k['punkte'] as $p ) {
 			$punkte .= '<li>' . esc_html( $p ) . '</li>';
 		}
 		$html = '<li class="bil-kasten bil-kasten--' . esc_attr( $k['art'] ) . '" data-bil-kasten="' . esc_attr( $k['id'] ) . '">'
 			. '<p class="bil-kasten__marke" data-bil-marke hidden></p>'
-			. '<p class="bil-kasten__art">' . esc_html( self::ARTEN[ $k['art'] ] ) . '</p>'
+			. '<p class="bil-kasten__art">' . ( '' !== $halt ? '<span class="bil-kasten__halt">' . esc_html( $halt ) . '</span>' : '' )
+			. '<span class="bil-kasten__artname">' . esc_html( self::ARTEN[ $k['art'] ] ) . '</span></p>'
 			. '<h3 class="bil-kasten__name">' . esc_html( $k['name'] ) . '</h3>'
 			. ( $punkte ? '<ul class="bil-kasten__punkte">' . $punkte . '</ul>' : '' );
 

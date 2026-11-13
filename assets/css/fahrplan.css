@@ -160,22 +160,24 @@
 	padding: 0 0 0 64px;
 	max-width: 820px;
 }
-.bil-strecke::before {
+.bil-halt { --bil-mitte: 30px; position: relative; margin: 0 0 30px; padding: 0; }
+.bil-halt:last-child { margin-bottom: 0; }
+/* Gleis: je Halt ein Stück von seinem Punkt bis zum Punkt des nächsten Halts.
+ * So sitzt jede Haltestelle genau auf Höhe ihres Punkts, egal wie hoch sie ist. */
+.bil-halt::after {
 	content: "";
 	position: absolute;
-	left: 22px;
-	top: 14px;
-	bottom: 28px;
+	left: -42px;
+	top: var(--bil-mitte);
+	bottom: calc(-30px - var(--bil-mitte));
 	width: 8px;
-	border-radius: 4px;
 	background: var(--bil-gleis);
 }
-.bil-halt { position: relative; margin: 0 0 30px; padding: 0; }
-.bil-halt:last-child { margin-bottom: 0; }
+.bil-halt:last-child::after { content: none; }
 .bil-halt__punkt {
 	position: absolute;
 	left: -54px;
-	top: 0;
+	top: calc(var(--bil-mitte) - 16px);
 	width: 32px;
 	height: 32px;
 	border-radius: 50%;
@@ -190,14 +192,6 @@
 	border-radius: 4px;
 	background:
 		conic-gradient(var(--bil-text) 25%, #fff 0 50%, var(--bil-text) 0 75%, #fff 0) 0 0 / 14px 14px;
-}
-.bil-halt__nr {
-	margin: 4px 0 10px;
-	font-size: 13px;
-	font-weight: 700;
-	letter-spacing: .05em;
-	text-transform: uppercase;
-	color: var(--bil-leise);
 }
 .bil-halt__stellen { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 
@@ -218,12 +212,12 @@
 	hyphens: auto;
 	transition: opacity .2s, box-shadow .2s;
 }
-/* Abzweig vom Gleis zur Haltestelle */
+/* Abzweig vom Punkt zur Haltestelle, auf Höhe des Punkts */
 .bil-kasten::before {
 	content: "";
 	position: absolute;
 	left: -42px;
-	top: 18px;
+	top: calc(var(--bil-mitte, 30px) - 3px);
 	width: 34px;
 	height: 4px;
 	background: var(--bil-gleis, var(--bil-rot));
@@ -244,7 +238,11 @@
 	text-transform: uppercase;
 	color: var(--bil-leise);
 }
-.bil-kasten__art::before {
+.bil-kasten__art { hyphens: manual; }
+.bil-kasten__halt { color: var(--bil-text); }
+.bil-kasten__artname { white-space: nowrap; }
+.bil-kasten__halt::after { content: " · "; color: var(--bil-leise); }
+.bil-kasten__artname::before {
 	content: "";
 	display: inline-block;
 	width: 10px;
@@ -352,8 +350,8 @@
 	.bil-knopf--ja,
 	.bil-knopf--nein { flex: 1 1 140px; }
 	.bil-strecke { padding-left: 44px; }
-	.bil-strecke::before { left: 12px; width: 6px; }
-	.bil-halt__punkt { left: -42px; width: 26px; height: 26px; border-width: 6px; }
+	.bil-halt::after { left: -32px; width: 6px; }
+	.bil-halt__punkt { left: -42px; top: calc(var(--bil-mitte) - 13px); width: 26px; height: 26px; border-width: 6px; }
 	.bil-kasten::before { left: -36px; width: 28px; }
 	.bil-kasten__name { font-size: 17px; }
 }
@@ -367,13 +365,13 @@
 	.bil-einstieg { display: none !important; }
 	.bil-weg[hidden] { display: block !important; }
 	.bil-kasten { box-shadow: none; }
-	.bil-strecke::before,
+	.bil-halt::after,
 	.bil-halt__punkt,
 	.bil-kasten { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
 /* Gleichwertiger Halt (gleiche Stufe wie der vorige): kleinerer Ring */
-.bil-halt--parallel .bil-halt__punkt { width: 24px; height: 24px; left: -50px; top: 4px; border-width: 5px; }
+.bil-halt--parallel .bil-halt__punkt { width: 24px; height: 24px; left: -50px; top: calc(var(--bil-mitte) - 12px); border-width: 5px; }
 @media (max-width: 760px) {
-	.bil-halt--parallel .bil-halt__punkt { width: 20px; height: 20px; left: -39px; top: 3px; border-width: 4px; }
+	.bil-halt--parallel .bil-halt__punkt { width: 20px; height: 20px; left: -39px; top: calc(var(--bil-mitte) - 10px); border-width: 4px; }
 }
