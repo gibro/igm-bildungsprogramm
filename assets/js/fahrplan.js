@@ -4,8 +4,8 @@
  *  1. Auswahl des Weges (Knöpfe „Für …“), merkt sich den Weg im Anker (#bildungsweg-…).
  *  2. „Wo steigst du ein?“
  *     - „Ich fange neu an“: markiert die erste Spalte.
- *     - „Ich habe schon Vorwissen“: Ja/Nein-Fragen Kasten für Kasten in
- *       Fahrtrichtung (Spalte für Spalte). Die erste Antwort „nein“ in einem
+ *     - „Ich habe schon Vorwissen“: Ja/Nein-Fragen Haltestelle für Haltestelle
+ *       in Fahrtrichtung (Halt für Halt). Die erste Antwort „nein“ in einem
  *       Kasten macht ihn zum Einstieg. Nach der Spalte mit einem solchen
  *       Kasten ist Schluss – weiter rechts wird nicht mehr gefragt.
  *     - Übersprungene Kästen mit formaler Voraussetzung („pflicht“) werden
@@ -209,65 +209,6 @@
 		return n.slice( 0, -1 ).join( ', ' ) + ' und ' + n[ n.length - 1 ];
 	}
 
-	/**
-	 * Spalten sind senkrecht mittig ausgerichtet. Klappt ein Kasten seine
-	 * Seminare auf, würde alles springen: die Zeile wird höher, jede Spalte
-	 * rutscht neu in die Mitte. Deshalb vor dem ersten Aufklappen die
-	 * aktuelle Lage festhalten (Abstand oben je Spalte, Höhe der Pfeile) –
-	 * danach klappt der Kasten nur noch nach unten aus.
-	 */
-	function einfrieren( ol ) {
-		if ( ! ol || ol.getAttribute( 'data-fest' ) || global.getComputedStyle( ol ).display !== 'grid' ) {
-			return;
-		}
-		var olTop = ol.getBoundingClientRect().top;
-		var hoehe = ol.getBoundingClientRect().height;
-		var spalten = Array.prototype.slice.call( ol.children );
-		var abstaende = spalten.map( function ( sp ) {
-			var ul = sp.firstElementChild;
-			return ul ? ul.getBoundingClientRect().top - sp.getBoundingClientRect().top : 0;
-		} );
-		spalten.forEach( function ( sp, i ) {
-			sp.style.justifyContent = 'flex-start';
-			sp.style.paddingTop = abstaende[ i ] + 'px';
-		} );
-		ol.style.setProperty( '--bil-pfeil', ( hoehe / 2 ) + 'px' );
-		ol.setAttribute( 'data-fest', '1' );
-		return olTop;
-	}
-
-	function auftauen( ol ) {
-		Array.prototype.slice.call( ol.children ).forEach( function ( sp ) {
-			sp.style.justifyContent = '';
-			sp.style.paddingTop = '';
-		} );
-		ol.style.removeProperty( '--bil-pfeil' );
-		ol.removeAttribute( 'data-fest' );
-	}
-
-	// Vor dem Aufklappen festhalten (click kommt vor dem Öffnen, auch per Tastatur).
-	document.addEventListener( 'click', function ( e ) {
-		var s = e.target.closest && e.target.closest( '.bil-seminare > summary' );
-		if ( s ) {
-			einfrieren( s.closest( '.bil-spalten' ) );
-		}
-	}, true );
-
-	// Neue Fensterbreite: Lage neu bestimmen, sobald nichts mehr offen ist.
-	var breite = global.innerWidth;
-	global.addEventListener( 'resize', function () {
-		if ( global.innerWidth === breite ) {
-			return;
-		}
-		breite = global.innerWidth;
-		document.querySelectorAll( '.bil-spalten[data-fest]' ).forEach( function ( ol ) {
-			ol.querySelectorAll( '.bil-seminare[open]' ).forEach( function ( d ) {
-				d.open = false;
-			} );
-			auftauen( ol );
-		} );
-	} );
-
 	function initWeg( sektion ) {
 		var datenEl = sektion.querySelector( '[data-bil-daten]' );
 		var panel = sektion.querySelector( '[data-bil-einstieg]' );
@@ -296,7 +237,7 @@
 			return sektion.querySelector( '[data-bil-kasten="' + id + '"]' );
 		}
 
-		function markieren( r, aktiv ) {
+		function markieren( r, aktiv, zwischenstand ) {
 			sektion.querySelectorAll( '[data-bil-kasten]' ).forEach( function ( el ) {
 				el.classList.remove( 'is-start', 'is-kann', 'is-klaeren', 'is-aktiv', 'is-leise' );
 				var marke = el.querySelector( '[data-bil-marke]' );
@@ -330,10 +271,10 @@
 			}
 			setze( r.kann, 'is-kann', 'Kennst du schon' );
 			setze( r.klaeren, 'is-klaeren', 'Kennst du schon – Quereinstieg klären' );
-			setze( r.start, 'is-start', 'Hier steigst du ein' );
+			setze( r.start, 'is-start', zwischenstand ? 'Hier steigst du ein (vorläufig)' : 'Hier steigst du ein' );
 			setze( r.weiter, 'is-start', 'Als Nächstes' );
-			// Alles, was weder Einstieg noch Ziel ist, tritt zurück.
-			if ( r.start.length || r.weiter.length ) {
+			// Alles, was weder Einstieg noch Ziel ist, tritt zurück – erst im Ergebnis.
+			if ( ! zwischenstand && ( r.start.length || r.weiter.length ) ) {
 				kaesten.forEach( function ( k ) {
 					if ( r.start.indexOf( k.id ) < 0 && r.weiter.indexOf( k.id ) < 0 ) {
 						var el = kastenEl( k.id );
@@ -366,9 +307,12 @@
 			frageEl.hidden = false;
 			ergebnisEl.hidden = true;
 			wahl.hidden = true;
-			markieren( { start: [], kann: Object.keys( zustand.status ).filter( function ( id ) {
-				return zustand.status[ id ] === 'kann';
-			} ), klaeren: [], weiter: [] }, f.kasten.id );
+			// Zwischenstand: schon beantwortete Haltestellen markieren, nichts abdunkeln.
+			var zwischen = { start: [], kann: [], klaeren: [], weiter: [] };
+			Object.keys( zustand.status ).forEach( function ( id ) {
+				zwischen[ zustand.status[ id ] === 'start' ? 'start' : 'kann' ].push( id );
+			} );
+			markieren( zwischen, f.kasten.id, true );
 			var ja = frageEl.querySelector( '[data-bil-antwort="ja"]' );
 			if ( ja ) {
 				ja.focus( { preventScroll: true } );
@@ -447,7 +391,6 @@
 				if ( el ) {
 					var d = el.querySelector( 'details' );
 					if ( d ) {
-						einfrieren( el.closest( '.bil-spalten' ) );
 						d.open = true;
 					}
 					el.scrollIntoView( { behavior: 'smooth', block: 'center' } );

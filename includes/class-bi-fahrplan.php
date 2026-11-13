@@ -11,7 +11,8 @@
  *  farbigen Kästen – Einstieg, Grundlagen, Spezialisierung, Politische
  *  Bildung, Referent*in. Genau das zeigt der Fahrplan auf der Website:
  *
- *    - die Kästen eines Weges in Spalten von links nach rechts,
+ *    - einen Weg als Bahnlinie: senkrechte Strecke, jede Stufe ein Halt,
+ *      die Kästen hängen als Haltestellen daran (Farbe wie im Heft),
  *    - je Kasten die passenden Seminare mit Terminanzahl und nächstem Termin,
  *    - „Wo steigst du ein?“: Wer neu ist, beginnt links. Wer Vorwissen hat,
  *      beantwortet je Kasten bis zu drei Ja/Nein-Fragen in Fahrtrichtung.
@@ -32,7 +33,7 @@
  *
  *      id       eindeutig über alle Wege (B01, J02 …)
  *      name     Überschrift wie im Heft
- *      stufe    Spalte von links, 1–6
+ *      stufe    Halt auf der Strecke, 1–6 (1 = Einstieg)
  *      art      einstieg | grundlage | spezialisierung | politisch |
  *               referent | optional  (Farbe wie im Heft)
  *      punkte   Aufzählung im Kasten
@@ -277,8 +278,8 @@ class BI_Fahrplan {
 	}
 
 	/**
-	 * Kästen nach Spalten: stufe => [kästen] in gepflegter Reihenfolge,
-	 * Spalten aufsteigend. Lücken (z. B. nur 1 und 3) bleiben weg.
+	 * Kästen je Halt (stufe): stufe => [kästen] in gepflegter Reihenfolge,
+	 * Halte aufsteigend. Lücken (z. B. nur 1 und 3) bleiben weg.
 	 */
 	public static function spalten( $kaesten ) {
 		$out = array();
@@ -536,7 +537,7 @@ class BI_Fahrplan {
 		?>
 		<input type="hidden" name="bil_haltestellen_json" id="bil-haltestellen-json" value="">
 		<p class="description">
-			<strong>Spalte</strong> = Position von links (1 = Einstieg). Kästen derselben Spalte stehen untereinander.
+			<strong>Halt</strong> = Position auf der Strecke (1 = Einstieg). Kästen mit demselben Halt stehen dort untereinander.
 			<strong>Seminartitel</strong>: einer je Zeile; ein <code>*</code> am Ende heißt „beginnt mit“.
 			<strong>Fragen</strong>: bis zu drei, eine je Zeile, mit Ja/Nein zu beantworten.
 			Die erste Antwort „nein“ ist der Einstieg. Referent*in und optional werden nicht abgefragt.
@@ -560,7 +561,7 @@ class BI_Fahrplan {
 			<div class="bil-kf-kopf">
 				<input type="text" data-f="id" value="<?php echo esc_attr( $k['id'] ); ?>" size="4" aria-label="ID">
 				<input type="text" data-f="name" value="<?php echo esc_attr( $k['name'] ); ?>" class="bil-kf-name" placeholder="Überschrift wie im Heft" aria-label="Überschrift">
-				<label>Spalte <select data-f="stufe">
+				<label>Halt <select data-f="stufe">
 					<?php for ( $i = 1; $i <= self::MAX_STUFE; $i++ ) : ?>
 						<option value="<?php echo (int) $i; ?>" <?php selected( $k['stufe'], $i ); ?>><?php echo (int) $i; ?></option>
 					<?php endfor; ?>
@@ -817,20 +818,26 @@ class BI_Fahrplan {
 		return '<div class="bil" data-bil>' . $nav . $inhalt . self::legende() . '</div>';
 	}
 
-	/** Ein Weg: Kopf, Einstiegshilfe, Kästen in Spalten. */
+	/** Ein Weg: Kopf, Einstiegshilfe, Strecke mit Halten. */
 	private static function render_weg( $w, $anker, $termine, $als_tab, $versteckt ) {
 		$kaesten = self::kaesten( $w->ID );
 		$treffer = self::seminare_je_kasten( $kaesten, $termine );
 		$ziel    = (string) get_post_meta( $w->ID, self::META_ZIELGRUPPE, true );
 
-		$spalten = '';
+		$strecke = '';
 		$gruppen = self::spalten( $kaesten );
+		$nr      = 0;
 		foreach ( $gruppen as $stufe => $liste ) {
-			$spalten .= '<li class="bil-spalte" data-stufe="' . (int) $stufe . '"><ul class="bil-spalte__kaesten">';
+			$nr++;
+			$letzter = count( $gruppen ) === $nr;
+			$strecke .= '<li class="bil-halt' . ( $letzter ? ' bil-halt--ziel' : '' ) . '" data-stufe="' . (int) $stufe . '">'
+				. '<span class="bil-halt__punkt" aria-hidden="true"></span>'
+				. '<p class="bil-halt__nr">' . ( 1 === $nr ? 'Einstieg · ' : '' ) . (int) $nr . '. Halt' . ( count( $liste ) > 1 ? ' · ' . count( $liste ) . ' Haltestellen' : '' ) . '</p>'
+				. '<ul class="bil-halt__stellen">';
 			foreach ( $liste as $k ) {
-				$spalten .= self::render_kasten( $k, $treffer[ $k['id'] ] );
+				$strecke .= self::render_kasten( $k, $treffer[ $k['id'] ] );
 			}
-			$spalten .= '</ul></li>';
+			$strecke .= '</ul></li>';
 		}
 
 		$daten = array( 'kaesten' => array() );
@@ -861,7 +868,7 @@ class BI_Fahrplan {
 			. '</header>'
 			. $einleitung
 			. self::einstieg_panel()
-			. '<ol class="bil-spalten" data-spalten="' . (int) min( 6, count( $gruppen ) ) . '">' . $spalten . '</ol>'
+			. '<ol class="bil-strecke" aria-label="Strecke">' . $strecke . '</ol>'
 			. '<script type="application/json" data-bil-daten>' . wp_json_encode( $daten, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ) . '</script>'
 			. '</section>';
 	}
@@ -888,6 +895,7 @@ class BI_Fahrplan {
 		}
 		$html = '<li class="bil-kasten bil-kasten--' . esc_attr( $k['art'] ) . '" data-bil-kasten="' . esc_attr( $k['id'] ) . '">'
 			. '<p class="bil-kasten__marke" data-bil-marke hidden></p>'
+			. '<p class="bil-kasten__art">' . esc_html( self::ARTEN[ $k['art'] ] ) . '</p>'
 			. '<h3 class="bil-kasten__name">' . esc_html( $k['name'] ) . '</h3>'
 			. ( $punkte ? '<ul class="bil-kasten__punkte">' . $punkte . '</ul>' : '' );
 
@@ -904,7 +912,7 @@ class BI_Fahrplan {
 					. ', nächster am ' . esc_html( date_i18n( 'd.m.Y', strtotime( $s['naechster'] ) ) ) . '</span></li>';
 			}
 			$n     = count( $t['seminare'] );
-			$html .= '<details class="bil-seminare"><summary>'
+			$html .= '<details class="bil-seminare"><summary><span class="bil-seminare__wort">Abfahrten</span> '
 				. ( 1 === $n ? '1 Seminar' : $n . ' Seminare' ) . ' · ' . (int) $t['anzahl'] . ( 1 === (int) $t['anzahl'] ? ' Termin' : ' Termine' )
 				. '</summary><ul class="bil-seminare__liste">' . $zeilen . '</ul></details>';
 		} elseif ( $k['titel'] && ! $k['regional'] ) {
