@@ -224,11 +224,36 @@ vor Veröffentlichung im bestehenden Benachrichtigungsregelwerk prüfen.
   aufgezeichnete Teilnehmendenmail und etwaige Anhänge kontrollieren.
 - Die deutsche Suche und die deutsche Direktanmeldung zusätzlich prüfen.
 
+**Vor der Freigabe mit den echten Seminaren prüfen**
+
+- Bei einer nur komplett buchbaren Reihe führt die Detailseite zur deutschen
+  Reihenseite. Die englische Direktanmeldung gilt für einzeln buchbare
+  Seminare. Prüfen, ob einer der ausgewählten Termine nur als Reihe buchbar ist.
+- Englische Teilnehmendenmails nutzen einen festen Bestätigungstext und werden
+  sofort gesendet. Prüfen, ob die bisherige Vorlage verpflichtende Angaben
+  enthält oder ein anderer Versandzeitpunkt benötigt wird. Redaktionell
+  geänderte Formularlabels und eigene Felder auf Englisch kontrollieren.
+- Links mit `thema`, `ziel` oder `frei` können die englische Suche einschränken.
+  Diese Filter haben dort keine Bedienelemente. Für die Navigation mit der
+  ungefilterten Landingpage-URL starten.
+- Nach Änderungen an der Nummernliste bei aktivem Seitencache unter
+  **Einstellungen → Suche** auf **Cache jetzt leeren** klicken. Anschließend
+  auch ohne Anmeldung im WordPress-Backend prüfen, welche Termine sichtbar sind.
+
+**Lokaler Prüfstand**
+
+Mit fiktiven Seminaren geprüft sind Filter und Suchvorschläge, Seitennummerierung,
+Direktanmeldung mit Fehler- und Erfolgsfall, Bestätigungsmails, PDF,
+Geschäftsstellenanfrage und Webinar-Link. Die deutsche Suche und Direktanmeldung
+wurden als Vergleich mitgeprüft. Die Branch-Dateien bestanden `php -l`, die
+PHPCompatibility-Prüfung ab PHP 7.4 und den ESLint-Lauf mit Basisregeln für Browser-JavaScript.
+Die Abnahme der neun echten Seminare steht aus.
+
 `lang="en"` stellt die Suchoberfläche auf Englisch. `auswahl="englisch"`
 begrenzt die Treffer und Suchvorschläge auf die gespeicherten Seminarnummern.
 Eine leere Liste liefert keine Treffer. Auf der englischen Seite stehen die
-Filter für Format, Programm, Bildungszentrum und Zeitraum zur Verfügung. Seminartitel und -inhalt kommen aus
-den vorhandenen Seminarbeiträgen.
+Filter für Format, Programm, Bildungszentrum und Zeitraum zur Verfügung.
+Seminartitel und -inhalt kommen aus den vorhandenen Seminarbeiträgen.
 
 #### Wie viele Seminare auf eine Seite kommen (seit 1.124.0)
 
