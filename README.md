@@ -217,7 +217,8 @@ vor Veröffentlichung im bestehenden Benachrichtigungsregelwerk prüfen.
 - Die angezeigten Termine mit der Liste abgleichen. Nur sichtbare, kommende
   Termine sollen im Ergebnis und in den Suchvorschlägen auftauchen.
 - Auf Mobilgeräten und am Desktop Filter anwenden, zurücksetzen und vom
-  Seminardetail zur gefilterten Liste zurückgehen.
+  Seminardetail zur gefilterten Liste zurückgehen. Bei mehreren Ergebnisseiten
+  muss eine Filteränderung wieder auf Seite 1 führen.
 - Pro vorkommendem Anmeldeweg einen Testtermin prüfen. Bei Direktanmeldung erst
   eine ungültige und dann eine gültige Anmeldung abschicken. Bestätigungsseite,
   aufgezeichnete Teilnehmendenmail und etwaige Anhänge kontrollieren.

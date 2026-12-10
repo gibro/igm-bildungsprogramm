@@ -160,7 +160,10 @@
         scheduleRefresh();
       } else {
         try { sessionStorage.setItem('biOpenPanel', state.open || ''); } catch (e) {}
-        window.location.search = p.toString();
+        var target = new URL(CONFIG.firstPageUrl || window.location.href, window.location.href);
+        target.search = p.toString();
+        target.hash = window.location.hash;
+        window.location.href = target.href;
       }
     }
 

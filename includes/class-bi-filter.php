@@ -1533,7 +1533,9 @@ class BI_Filter {
 
 		// Konfiguration robust inline ausgeben (statt wp_localize_script): funktioniert auch
 		// mit Page-Buildern und JS-Optimierung/Caching, die localize-Daten sonst verschlucken.
-		$config_json = wp_json_encode( self::js_config( $programm ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
+		$config = self::js_config( $programm );
+		$config['firstPageUrl'] = get_pagenum_link( 1, false );
+		$config_json = wp_json_encode( $config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
 
 		// Gesamtzahl buchbar (ohne Filter, aber im selben Programmjahr)
 		$total = self::total_count( $programm );
