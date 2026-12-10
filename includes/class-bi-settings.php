@@ -108,6 +108,8 @@ class BI_Settings {
 			// Suchen, die als zusätzliche Knöpfe in der Leiste stehen. Leer,
 			// weil nur die Redaktion weiß, welche Suchen sich lohnen.
 			'filter_shortcuts'  => array(),
+			'english_seminar_numbers' => array(),
+			'english_search_page_id' => 0,
 			// Fremde Websites, die Suche und Anmeldung in einem iframe zeigen
 			// dürfen – eine Herkunft je Zeile. Leer = nur igmetall.de.
 			'embed_hosts'       => '',
@@ -1192,6 +1194,26 @@ class BI_Settings {
 
 			<table class="form-table">
 				<tr>
+					<th><label for="bi-english-search-page">Englische Landingpage</label></th>
+					<td>
+						<?php wp_dropdown_pages( array(
+							'name' => 'english_search_page_id',
+							'id' => 'bi-english-search-page',
+							'selected' => (int) $s['english_search_page_id'],
+							'show_option_none' => '– Seite auswählen –',
+							'option_none_value' => '0',
+						) ); ?>
+						<p class="description">Ziel des Zurück-Links bei englischen Seminardetails und Anmeldungen.</p>
+					</td>
+				</tr>
+				<tr>
+					<th><label for="bi-english-seminar-numbers">Seminare für die englische Landingpage</label></th>
+					<td>
+						<textarea id="bi-english-seminar-numbers" name="english_seminar_numbers" rows="9" class="regular-text"><?php echo esc_textarea( implode( "\n", $s['english_seminar_numbers'] ) ); ?></textarea>
+						<p class="description">Eine Seminarnummer pro Zeile. Gilt für <code>[bi_seminarsuche lang="en" auswahl="englisch"]</code>. Eine leere Liste zeigt keine Seminare.</p>
+					</td>
+				</tr>
+				<tr>
 					<th>Angebotene Filter</th>
 					<td>
 						<fieldset>
@@ -1880,6 +1902,15 @@ class BI_Settings {
 				: array();
 
 			$out['filter_facets'] = array_values( array_intersect( $erlaubt, $gewahlt ) );
+			if ( isset( $_POST['english_search_page_id'] ) ) {
+				$page_id = absint( bi_post( 'english_search_page_id' ) );
+				$out['english_search_page_id'] = $page_id && 'page' === get_post_type( $page_id ) ? $page_id : 0;
+				delete_transient( 'bi_uebersicht_page_url' );
+			}
+			if ( isset( $_POST['english_seminar_numbers'] ) && is_string( $_POST['english_seminar_numbers'] ) ) {
+				$numbers = preg_split( '/\s+/', trim( strtoupper( sanitize_textarea_field( wp_unslash( $_POST['english_seminar_numbers'] ) ) ) ), -1, PREG_SPLIT_NO_EMPTY );
+				$out['english_seminar_numbers'] = array_values( array_unique( $numbers ) );
+			}
 
 			// Eigene Chips. Wie bei den Regeln bleibt der Schlüssel die
 			// Zeilennummer aus dem Formular – nur so trifft ein Pfeil auch dann

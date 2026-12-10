@@ -224,17 +224,17 @@ class BI_Themenplan {
 	 * können, und bei einer Adresse aus der Quelle (andere Domain) würde das
 	 * download-Attribut ohnehin ignoriert.
 	 */
-	public static function box( $post_id ) {
+	public static function box( $post_id, $english = false ) {
 		$url = self::url( $post_id );
 		if ( '' === $url ) {
 			return '';
 		}
 		$format = self::format_von( $url );
-		$label  = 'Themenplan herunterladen' . ( '' !== $format ? ' (' . $format . ')' : '' );
+		$label  = ( $english ? 'Download seminar agenda' : 'Themenplan herunterladen' ) . ( '' !== $format ? ' (' . $format . ')' : '' );
 
 		return '<div class="igm-box igm-box--klein igm-box--download igm-box--themenplan" data-bi-mobil="ueberblick">'
-			. '<h2 class="igm-box__titel">Themenplan</h2>'
-			. '<p class="igm-box__text">Die Themen des Seminars in chronologischer Reihenfolge zum Download</p>'
+			. '<h2 class="igm-box__titel">' . ( $english ? 'Seminar agenda' : 'Themenplan' ) . '</h2>'
+			. '<p class="igm-box__text">' . ( $english ? 'Download the topics in the order they will be covered.' : 'Die Themen des Seminars in chronologischer Reihenfolge zum Download' ) . '</p>'
 			. '<a class="igm-btn igm-btn--sek igm-btn--download" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">'
 			. BI_Icons::get( 'download', 20 )
 			. '<span>' . esc_html( $label ) . '</span></a>'

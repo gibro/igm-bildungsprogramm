@@ -202,7 +202,7 @@ class BI_PDF {
 	}
 
 	/** „5 Tage" aus Start und Ende; '' wenn nicht berechenbar. */
-	private static function dauer( $start, $end ) {
+	private static function dauer( $start, $end, $english = false ) {
 		if ( ! $start || ! $end ) {
 			return '';
 		}
@@ -210,18 +210,18 @@ class BI_PDF {
 		if ( $days < 1 ) {
 			return '';
 		}
-		return $days . ( 1 === $days ? ' Tag' : ' Tage' );
+		return $days . ( $english ? ( 1 === $days ? ' day' : ' days' ) : ( 1 === $days ? ' Tag' : ' Tage' ) );
 	}
 
 	/** „12.05.2026, 10:00 Uhr" – Uhrzeit nur wenn vorhanden. */
-	public static function datetime( $date, $time = '' ) {
+	public static function datetime( $date, $time = '', $english = false ) {
 		if ( ! $date ) {
 			return '';
 		}
 		$ts  = strtotime( $date );
-		$out = $ts ? date_i18n( 'd.m.Y', $ts ) : $date;
+		$out = $ts ? ( $english ? date( 'j M Y', $ts ) : date_i18n( 'd.m.Y', $ts ) ) : $date;
 		if ( '' !== trim( (string) $time ) ) {
-			$out .= ', ' . trim( $time ) . ' Uhr';
+			$out .= ', ' . trim( $time ) . ( $english ? '' : ' Uhr' );
 		}
 		return $out;
 	}
@@ -260,12 +260,15 @@ class BI_PDF {
 	 * @param int $seminar_id
 	 * @return string Rohdaten des PDF ('' bei Fehler).
 	 */
-	public static function seminar_bytes( $seminar_id ) {
+	public static function seminar_bytes( $seminar_id, $english = false ) {
 		if ( ! self::available() || ! get_post( $seminar_id ) ) {
 			return '';
 		}
 		try {
 			$d   = self::seminar_data( $seminar_id );
+			$label = static function ( $german, $translated ) use ( $english ) {
+				return $english ? $translated : $german;
+			};
 			// Fußzeile nur, wenn ein Veranstalter hinterlegt ist – ohne Einstellung
 			// bleibt sie leer statt einen Seitennamen abzudrucken.
 			$fuss = trim( (string) BI_Settings::get( 'pdf_veranstalter' ) ) !== '' ? self::veranstalter_inline() : '';
@@ -283,37 +286,37 @@ class BI_PDF {
 				$pdf->Ln( 1 );
 				$pdf->SetFont( 'Helvetica', '', 10 );
 				$pdf->SetTextColor( 110, 110, 110 );
-				$pdf->Cell( 0, 5, BI_PDF_Doc::t( 'Seminarnummer ' . $d['nummer'] ), 0, 1 );
+				$pdf->Cell( 0, 5, BI_PDF_Doc::t( $label( 'Seminarnummer ', 'Seminar number ' ) . $d['nummer'] ), 0, 1 );
 				$pdf->SetTextColor( 0, 0, 0 );
 			}
 			$pdf->Ln( 4 );
 
 			// Eckdaten
-			$pdf->heading( 'Auf einen Blick' );
-			$pdf->row( 'Beginn', self::datetime( $d['start'], $d['startzeit'] ) );
-			$pdf->row( 'Ende', self::datetime( $d['ende'], $d['endzeit'] ) );
-			$pdf->row( 'Anreise', self::datetime( $d['anreise'], $d['anreisezeit'] ) );
-			$pdf->row( 'Dauer', $d['dauer'] );
+			$pdf->heading( $label( 'Auf einen Blick', 'At a glance' ) );
+			$pdf->row( $label( 'Beginn', 'Starts' ), self::datetime( $d['start'], $d['startzeit'], $english ) );
+			$pdf->row( $label( 'Ende', 'Ends' ), self::datetime( $d['ende'], $d['endzeit'], $english ) );
+			$pdf->row( $label( 'Anreise', 'Arrival' ), self::datetime( $d['anreise'], $d['anreisezeit'], $english ) );
+			$pdf->row( $label( 'Dauer', 'Duration' ), $english ? self::dauer( $d['start'], $d['ende'], true ) : $d['dauer'] );
 			if ( ! empty( $d['online'] ) ) {
 				// Online-Seminare: kein Bildungszentrum, dafür Plattform und Referent*innen
-				$pdf->row( 'Format', 'Online-Seminar' );
-				$pdf->row( 'Veranstalter*in', $d['ort'] );
-				$pdf->row( 'Plattform', $d['plattform'] );
-				$pdf->row( 'Referent*innen', $d['referenten'] );
+				$pdf->row( 'Format', $label( 'Online-Seminar', 'Online seminar' ) );
+				$pdf->row( $label( 'Veranstalter*in', 'Organiser' ), $d['ort'] );
+				$pdf->row( $label( 'Plattform', 'Platform' ), $d['plattform'] );
+				$pdf->row( $label( 'Referent*innen', 'Trainers' ), $d['referenten'] );
 			} else {
 				// „Ort" ist der tatsächliche Veranstaltungsort; das zuständige
 				// Bildungszentrum steht nur dann zusätzlich da, wenn es ein
 				// anderes ist – sonst stünde dieselbe Angabe zweimal.
-				$pdf->row( 'Ort', $d['ort_anzeige'] );
+				$pdf->row( $label( 'Ort', 'Venue' ), $d['ort_anzeige'] );
 				if ( $d['ort'] !== $d['ort_anzeige'] && BI_CPT::ANDERE !== $d['ort'] ) {
-					$pdf->row( 'Zuständiges Bildungszentrum', $d['ort'] );
+					$pdf->row( $label( 'Zuständiges Bildungszentrum', 'Responsible training centre' ), $d['ort'] );
 				}
 			}
-			$pdf->row( 'Themenfeld', $d['thema'] );
-			$pdf->row( 'Zielgruppe', $d['ziel'] );
-			$pdf->row( 'Freistellung', $d['frei'] );
+			$pdf->row( $label( 'Themenfeld', 'Topic area' ), $d['thema'] );
+			$pdf->row( $label( 'Zielgruppe', 'Who should attend' ), $d['ziel'] );
+			$pdf->row( $label( 'Freistellung', 'Leave entitlement' ), $d['frei'] );
 			// Klartext ohne Links – das PDF soll für sich stehen (siehe unten).
-			$pdf->row( 'Voraussetzungen', $d['voraussetzungen'] );
+			$pdf->row( $label( 'Voraussetzungen', 'Prerequisites' ), $d['voraussetzungen'] );
 
 			// Ab Programm 2027 stehen die Kosten aufgeschlüsselt samt errechneter
 			// Summe; ältere Jahrgänge haben nur die Freitextzeile.
@@ -321,28 +324,28 @@ class BI_PDF {
 				$pdf->row( $p['label'], BI_CPT::money_format( $p['betrag'] ) );
 			}
 			if ( null !== $d['gesamtkosten'] ) {
-				$pdf->row( 'Gesamtkosten', BI_CPT::money_format( $d['gesamtkosten'] ) );
+				$pdf->row( $label( 'Gesamtkosten', 'Total cost' ), BI_CPT::money_format( $d['gesamtkosten'] ) );
 			}
-			$pdf->row( $d['kosten_posten'] ? 'Hinweis zu den Kosten' : 'Kosten / Hinweis', $d['kosten'] );
+			$pdf->row( $d['kosten_posten'] ? $label( 'Hinweis zu den Kosten', 'Cost information' ) : $label( 'Kosten / Hinweis', 'Costs / information' ), $d['kosten'] );
 			if ( ! empty( $d['kinderbetreuung'] ) ) {
-				$pdf->row( 'Kinderbetreuung', 'wird angeboten' );
+				$pdf->row( $label( 'Kinderbetreuung', 'Childcare' ), $label( 'wird angeboten', 'Available' ) );
 			}
-			$pdf->row( 'Programmjahr', $d['programm'] );
-			$pdf->row( 'Veranstalter', self::veranstalter_inline() );
+			$pdf->row( $label( 'Programmjahr', 'Programme year' ), $d['programm'] );
+			$pdf->row( $label( 'Veranstalter', 'Organiser' ), self::veranstalter_inline() );
 
 			// Ansprechpartner
 			// Telefon und E-Mail nur, wo sie gepflegt sind – eine leere Klammer
 			// hinter dem Namen sähe nach einem Fehler aus.
 			$kontakt  = array_values( array_filter( array( $d['ansprech_t'], $d['ansprech_m'] ), 'strlen' ) );
 			$ansprech = trim( $d['ansprech'] . ( $kontakt ? ' (' . implode( ', ', $kontakt ) . ')' : '' ) );
-			$pdf->row( 'Ansprechpartner', $ansprech );
+			$pdf->row( $label( 'Ansprechpartner', 'Contact person' ), $ansprech );
 
 			if ( '' !== $d['beschreibung'] ) {
-				$pdf->heading( 'Beschreibung' );
+				$pdf->heading( $label( 'Beschreibung', 'Description' ) );
 				$pdf->para( $d['beschreibung'] );
 			}
 			if ( $d['themen'] ) {
-				$pdf->heading( 'Themen im Seminar' );
+				$pdf->heading( $label( 'Themen im Seminar', 'Seminar topics' ) );
 				$pdf->bullets( $d['themen'] );
 			}
 			// Bewusst ohne Link auf die Webseite: Das PDF soll für sich stehen und
@@ -400,8 +403,8 @@ class BI_PDF {
 	}
 
 	/** Seminardetails als temporäre Datei; '' bei Fehler. */
-	public static function seminar_file( $seminar_id ) {
-		return self::temp_datei( self::seminar_bytes( $seminar_id ), self::filename( 'Seminar', $seminar_id ) );
+	public static function seminar_file( $seminar_id, $english = false ) {
+		return self::temp_datei( self::seminar_bytes( $seminar_id, $english ), self::filename( 'Seminar', $seminar_id ) );
 	}
 
 	/** Temporäre Anhänge samt Ordner wieder entfernen. */
@@ -429,11 +432,12 @@ class BI_PDF {
 	 * daneben ohnehin im Klartext stehen. Ein Nonce liefe nach 24 Stunden ab und
 	 * machte die Seite nebenbei uncachebar.
 	 */
-	public static function download_url( $seminar_id ) {
-		return add_query_arg(
-			array( 'action' => 'bi_seminar_pdf', 'seminar' => (int) $seminar_id ),
-			admin_url( 'admin-post.php' )
-		);
+	public static function download_url( $seminar_id, $english = false ) {
+		$args = array( 'action' => 'bi_seminar_pdf', 'seminar' => (int) $seminar_id );
+		if ( $english ) {
+			$args['bi_lang'] = 'en';
+		}
+		return add_query_arg( $args, admin_url( 'admin-post.php' ) );
 	}
 
 	/**
@@ -445,6 +449,7 @@ class BI_PDF {
 	public static function download() {
 		$seminar_id = isset( $_GET['seminar'] ) ? (int) $_GET['seminar'] : 0;
 		$post       = $seminar_id ? get_post( $seminar_id ) : null;
+		$english    = 'en' === bi_get( 'bi_lang' );
 
 		if ( ! $post || ! bi_is_seminar_post( $seminar_id ) ) {
 			wp_die( 'Seminar nicht gefunden.', 'Nicht gefunden', array( 'response' => 404 ) );
@@ -453,14 +458,17 @@ class BI_PDF {
 			wp_die( 'Seminar nicht gefunden.', 'Nicht gefunden', array( 'response' => 404 ) );
 		}
 
-		$bytes = self::seminar_bytes( $seminar_id );
+		if ( $english && ! bi_in_english_selection( $seminar_id ) ) {
+			wp_die( 'This seminar is unavailable in the English seminar search.', 'Seminar unavailable', array( 'response' => 404 ) );
+		}
+		$bytes = self::seminar_bytes( $seminar_id, $english );
 		if ( '' === $bytes ) {
-			wp_die( 'Das PDF konnte nicht erzeugt werden.', 'Fehler', array( 'response' => 500 ) );
+			wp_die( $english ? 'The PDF could not be generated.' : 'Das PDF konnte nicht erzeugt werden.', $english ? 'PDF unavailable' : 'Fehler', array( 'response' => 500 ) );
 		}
 
 		nocache_headers();
 		header( 'Content-Type: application/pdf' );
-		header( 'Content-Disposition: attachment; filename="' . self::filename( 'Seminardetails', $seminar_id ) . '"' );
+		header( 'Content-Disposition: attachment; filename="' . self::filename( $english ? 'Seminar-details' : 'Seminardetails', $seminar_id ) . '"' );
 		header( 'Content-Length: ' . strlen( $bytes ) );
 		echo $bytes; // phpcs:ignore WordPress.Security.EscapeOutput – Binärdaten
 		exit;

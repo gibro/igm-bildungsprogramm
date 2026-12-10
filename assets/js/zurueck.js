@@ -18,8 +18,6 @@
 (function () {
   'use strict';
 
-  var KEY = 'biSuche';
-
   /**
    * Nur eigene, absolute Pfade zulassen. „//example.org" wäre ein fremder
    * Host, obwohl es mit einem Schrägstrich beginnt – deshalb die zweite
@@ -37,7 +35,7 @@
     if (!link) return;
 
     var ziel;
-    try { ziel = sessionStorage.getItem(KEY); } catch (e) { return; }
+    try { ziel = sessionStorage.getItem(link.hasAttribute('data-bi-english') ? 'biSucheEn' : 'biSuche'); } catch (e) { return; }
     if (!istEigenerPfad(ziel)) return;
 
     // Auf der Liste selbst wäre der Link ein Sprung auf der Stelle.
@@ -46,7 +44,7 @@
     link.setAttribute('href', ziel);
     if (ziel.indexOf('?') > 0) {
       var span = link.querySelector('span');
-      if (span) span.textContent = 'Zurück zu den Treffern';
+      if (span) span.textContent = link.hasAttribute('data-bi-english') ? 'Back to search results' : 'Zurück zu den Treffern';
     }
   }
 

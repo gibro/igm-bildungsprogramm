@@ -350,6 +350,7 @@ class BI_Mailer {
 			return 0;
 		}
 		$ctx  = self::build_context( $submission );
+		$english_registration = 'en' === ( $submission['data']['_lang'] ?? '' );
 		$test = self::get_test();
 
 		// Umleitungs-Adresse: Soforttest hat Vorrang, sonst globaler Test-Modus
@@ -380,6 +381,17 @@ class BI_Mailer {
 			$body     = self::replace( $trigger['body'] ?? '', $ctx );
 			$reply_to = self::replace( $trigger['reply_to'] ?? '', $ctx );
 
+			$english_confirmation = $english_registration && 'teilnehmer' === ( $trigger['type'] ?? '' );
+			if ( $english_confirmation ) {
+				$confirmation_ctx = $ctx;
+				$confirmation_ctx['{seminar_seminarort}'] = bi_is_online( (int) $submission['seminar_id'] ) ? 'Online' : BI_CPT::ort_anzeige( (int) $submission['seminar_id'] );
+				$subject = self::replace( 'Your registration for {seminar_titel}', $confirmation_ctx );
+				$body = self::replace(
+					"Hello {name},\n\nThank you for registering for **{seminar_titel}**. We have received your registration.\n\n- Seminar number: {seminar_nummer}\n- Venue: {seminar_seminarort}\n\nKind regards,\nThe IG Metall education team",
+					$confirmation_ctx
+				);
+			}
+
 			// KEINE KOPIE IM TEST. Ein Probeversand geht an die eingetragene
 			// Testadresse – die Kopie ginge aber an den echten Verteiler und
 			// damit an Menschen, die gerade nichts von einem Test erfahren
@@ -389,7 +401,7 @@ class BI_Mailer {
 
 			// Wöchentliche Zusammenfassung: nur einreihen. Der Soforttest ($force_to)
 			// umgeht die Warteschlange, damit der Admin sofort ein Ergebnis sieht.
-			if ( '' === $force_to && 'weekly' === self::schedule_of( $trigger ) ) {
+			if ( ! $english_confirmation && '' === $force_to && 'weekly' === self::schedule_of( $trigger ) ) {
 				self::queue_add( array(
 					'group'          => self::trigger_key( $trigger ),
 					'trigger'        => $trigger['name'] ?? '',
@@ -421,7 +433,7 @@ class BI_Mailer {
 			// stecken mehrere Seminare in einer Mail, ein Anhang wäre dort nicht zuzuordnen.
 			$attachments = self::build_attachments( $trigger, $submission, '' !== $force_to );
 
-			$ok = self::send( $to, $subject, $body, $trigger['from'] ?? '', $reply_to, $attachments, $cc );
+			$ok = self::send( $to, $subject, $body, $trigger['from'] ?? '', $reply_to, $attachments, $cc, $english_confirmation );
 
 			if ( $attachments && class_exists( 'BI_PDF' ) ) {
 				BI_PDF::cleanup( $attachments ); // temporäre Dateien sofort wieder entfernen
@@ -667,7 +679,8 @@ class BI_Mailer {
 		}
 
 		if ( ! empty( $trigger['attach_seminar'] ) ) {
-			$file = BI_PDF::seminar_file( $seminar_id );
+			$english = 'teilnehmer' === ( $trigger['type'] ?? '' ) && 'en' === ( $submission['data']['_lang'] ?? '' );
+			$file = BI_PDF::seminar_file( $seminar_id, $english );
 			if ( $file ) {
 				$files[] = $file;
 			} else {
@@ -1577,7 +1590,7 @@ class BI_Mailer {
 	 * @param string[] $attachments Dateipfade für Anhänge (werden hier nicht gelöscht).
 	 * @param string   $cc          Kopie an, bereits gerendert, oder ''.
 	 */
-	private static function send( $to, $subject, $text, $from = '', $reply_to = '', $attachments = array(), $cc = '' ) {
+	private static function send( $to, $subject, $text, $from = '', $reply_to = '', $attachments = array(), $cc = '', $english = false ) {
 		$headers = array();
 
 		$from_clean = self::clean_address_header( $from );
@@ -1613,7 +1626,7 @@ class BI_Mailer {
 
 		if ( self::html_enabled() ) {
 			$headers[]      = 'Content-Type: text/html; charset=UTF-8';
-			$body           = self::html_document( self::markup_to_html( $text ), $subject );
+			$body           = self::html_document( self::markup_to_html( $text ), $subject, $english );
 			self::$alt_body = $plain;
 		} else {
 			$headers[] = 'Content-Type: text/plain; charset=UTF-8';
@@ -1779,10 +1792,10 @@ class BI_Mailer {
 	}
 
 	/** Gestalteter Rahmen um den HTML-Inhalt (Tabellenlayout + Inline-Styles wegen der Mailclients) */
-	private static function html_document( $body_html, $subject = '' ) {
+	private static function html_document( $body_html, $subject = '', $english = false ) {
 		$site = get_bloginfo( 'name' );
 
-		return '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">'
+		return '<!DOCTYPE html><html lang="' . ( $english ? 'en' : 'de' ) . '"><head><meta charset="utf-8">'
 			. '<meta name="viewport" content="width=device-width,initial-scale=1">'
 			. '<title>' . esc_html( $subject ) . '</title></head>'
 			. '<body style="margin:0;padding:0;background:#f4f4f6;-webkit-text-size-adjust:100%">'

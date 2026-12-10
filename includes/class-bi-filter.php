@@ -277,6 +277,21 @@ class BI_Filter {
 	/** Vom Shortcode fest vorgegebene Seminarform (leer = beide, per Chip wählbar) */
 	private static $force_form = '';
 
+	private static $english_ui = false;
+	private static $english_selection = false;
+
+	private static function restrict_to_english_selection( array $args ) {
+		if ( self::$english_selection ) {
+			$numbers = BI_Settings::get( 'english_seminar_numbers' );
+			if ( $numbers ) {
+				$args['meta_query'][] = array( 'key' => '_bi_seminarnummer', 'value' => $numbers, 'compare' => 'IN' );
+			} else {
+				$args['post__in'] = array( 0 );
+			}
+		}
+		return $args;
+	}
+
 	/**
 	 * Beitragstypen der aktuellen Abfrage: Shortcode-Vorgabe schlägt Chip-Auswahl,
 	 * ohne beides gelten beide Typen.
@@ -530,7 +545,7 @@ class BI_Filter {
 		// Vorschläge), und ein Schlüssel ohne das lieferte dort die Zahlen der
 		// vorigen Frage.
 		$key = wp_json_encode( array(
-			$programm, $skip_facet, self::$title_query, self::$such_modus, self::$force_form,
+			$programm, $skip_facet, self::$title_query, self::$such_modus, self::$force_form, self::$english_selection,
 			array_intersect_key( (array) $_GET, array_flip( self::query_params() ) ), // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		) );
 		if ( isset( self::$ids_cache[ $key ] ) ) {
@@ -850,10 +865,14 @@ class BI_Filter {
 		$full_terms  = self::term_counts_for_ids( $base_ids );
 		$full_types  = self::post_type_counts_for_ids( $base_ids );
 
+		$english_labels = array( 'form' => 'Format', 'programm' => 'Programme', 'ort' => 'Training centre' );
 		$cats = array();
 		foreach ( $facets as $param => $f ) {
 			if ( ! in_array( $param, $aktiv, true ) ) {
 				continue; // in den Einstellungen abgeschaltet
+			}
+			if ( self::$english_ui && ! isset( $english_labels[ $param ] ) ) {
+				continue;
 			}
 			$own = ( '' !== bi_get( $param ) );
 
@@ -899,32 +918,42 @@ class BI_Filter {
 				}
 				if ( isset( $o['label'] ) ) {
 					$o['label'] = self::klartext( $o['label'] );
+					if ( self::$english_ui ) {
+						if ( 'form' === $param ) {
+							$o['label'] = 'online' === $o['value'] ? 'Online' : 'In person';
+						} elseif ( 'ort' === $param ) {
+							$o['label'] = strtr( $o['label'], array( 'Bildungszentrum ' => 'Training centre ', 'Andere' => 'Other' ) );
+						}
+					}
 				}
 			}
 			unset( $o );
 
 			$cats[] = array(
 				'param'   => $param,
-				'label'   => $f['label'],
+				'label'   => self::$english_ui ? $english_labels[ $param ] : $f['label'],
 				'icon'    => $f['icon'],
 				'multi'   => (bool) $f['multi'],
 				'options' => $opts,
 			);
 		}
 		// Datumsbereich
-		$cats[] = array( 'type' => 'daterange', 'label' => 'Zeitraum', 'icon' => 'calendar', 'fromParam' => 'von', 'toParam' => 'bis' );
+		$cats[] = array( 'type' => 'daterange', 'label' => self::$english_ui ? 'Date range' : 'Zeitraum', 'icon' => 'calendar', 'fromParam' => 'von', 'toParam' => 'bis' );
 
 		return array(
 			'searchParam' => 'q',
+			'filterParams' => self::query_params(),
 			'root'        => '#bi-filter',
 			'categories'  => $cats,
 			// Eigene Chips aus den Einstellungen. Sie hängen an keiner Facette
 			// und werden deshalb auch nicht abgeschaltet, wenn ein Filter aus
 			// der Leiste genommen wird: Der Chip trägt seine Werte selbst.
-			'shortcuts'   => self::shortcuts(),
+			'shortcuts'   => self::$english_ui ? array() : self::shortcuts(),
 			// Auch die Ergebnisseite braucht die Adresse: Die
 			// Autovervollständigung fragt dort genauso nach wie in der Maske.
 			'ajaxUrl'     => admin_url( 'admin-ajax.php' ),
+			'english'     => self::$english_ui,
+			'englishSelection' => self::$english_selection,
 			// Legt der Shortcode Programmjahr oder Seminarform fest, gilt das
 			// auch für die Vorschläge – sonst schlüge eine Seite, die nur
 			// Online-Seminare zeigt, Präsenztermine vor. Die Suchmaske
@@ -1022,7 +1051,7 @@ class BI_Filter {
 		if ( $tax_query ) {
 			$args['tax_query'] = $tax_query;
 		}
-		return array_merge( $args, $extra );
+		return self::restrict_to_english_selection( array_merge( $args, $extra ) );
 	}
 
 	/**
@@ -1034,7 +1063,7 @@ class BI_Filter {
 		// Hängt nur am Programmjahr und an der fest vorgegebenen Seminarform –
 		// nicht an Filtern und nicht an der Suche. In der Suchmaske und im
 		// AJAX-Zähler wird sie trotzdem mehrfach erfragt.
-		$key = $programm . '|' . self::$force_form;
+		$key = $programm . '|' . self::$force_form . '|' . (int) self::$english_selection;
 		if ( isset( self::$total_cache[ $key ] ) ) {
 			return self::$total_cache[ $key ];
 		}
@@ -1063,7 +1092,7 @@ class BI_Filter {
 				array( 'taxonomy' => BI_TAX_PROGRAMM, 'field' => 'name', 'terms' => $programm_terms, 'operator' => 'IN' ),
 			);
 		}
-		$q = new WP_Query( $args );
+		$q = new WP_Query( self::restrict_to_english_selection( $args ) );
 
 		self::$total_cache[ $key ] = (int) $q->found_posts;
 		return self::$total_cache[ $key ];
@@ -1278,7 +1307,7 @@ class BI_Filter {
 			}
 		}
 
-		if ( BI_Suche::ist_nummer( $roh ) ) {
+		if ( self::$english_ui || BI_Suche::ist_nummer( $roh ) ) {
 			return array( $q, $stand );
 		}
 		$korrigiert = BI_Suche::korrigieren( $roh );
@@ -1434,8 +1463,9 @@ class BI_Filter {
 		// bleiben daran hängen, der Einbettungsmodus ebenso.
 		$basis = remove_query_arg( array( 'bi_pro_seite', 'paged' ), get_pagenum_link( 1 ) );
 
-		$out  = '<div class="bi-perpage" role="group" aria-label="Anzahl der Seminare je Seite">';
-		$out .= '<span class="bi-perpage-label">Seminare je Seite</span>';
+		$label = self::$english_ui ? 'Seminars per page' : 'Seminare je Seite';
+		$out  = '<div class="bi-perpage" role="group" aria-label="' . esc_attr( self::$english_ui ? $label : 'Anzahl der Seminare je Seite' ) . '">';
+		$out .= '<span class="bi-perpage-label">' . esc_html( $label ) . '</span>';
 		foreach ( $stufen as $n ) {
 			$text = esc_html( number_format_i18n( $n ) );
 			if ( (int) $n === (int) $aktiv ) {
@@ -1446,7 +1476,7 @@ class BI_Filter {
 			// Adresse sauber, wenn man zum Ausgangszustand zurückkehrt.
 			$url  = ( (int) $n === (int) $default ) ? $basis : add_query_arg( 'bi_pro_seite', (int) $n, $basis );
 			$out .= '<a class="bi-perpage-opt" href="' . esc_url( $url ) . '" rel="nofollow">'
-				. $text . '<span class="igm-visually-hidden"> Seminare je Seite anzeigen</span></a>';
+				. $text . '<span class="igm-visually-hidden"> ' . esc_html( self::$english_ui ? 'seminars per page' : 'Seminare je Seite anzeigen' ) . '</span></a>';
 		}
 		$out .= '</div>';
 
@@ -1458,11 +1488,17 @@ class BI_Filter {
 	public static function shortcode( $atts ) {
 		$atts = shortcode_atts( array(
 			'anmeldung_url' => '',
+			'lang'          => 'de',
+			'auswahl'       => '',
 			'per_page'      => 20,
 			'pro_seite'     => '', // wählbare Stufen über der Liste, z. B. "10|25|50"; "nein" = keine Wahl
 			'programm'      => '', // auf ein Programmjahr beschränken, z. B. programm="2026"
 			'form'          => '', // auf eine Seminarform beschränken: praesenz | online
 		), $atts, 'bi_seminarsuche' );
+		$previous_ui = self::$english_ui;
+		$previous_selection = self::$english_selection;
+		self::$english_ui = 'en' === $atts['lang'];
+		self::$english_selection = 'englisch' === $atts['auswahl'];
 		$programm = sanitize_text_field( $atts['programm'] );
 		self::$force_form = self::sanitize_form_att( $atts['form'] );
 		$roh              = self::freitext_setzen();
@@ -1504,12 +1540,12 @@ class BI_Filter {
 
 		ob_start();
 		?>
-		<div id="bi-filter"
+		<div id="bi-filter"<?php if ( self::$english_ui ) : ?> lang="en"<?php endif; ?>
 			data-bi-config="<?php echo esc_attr( $config_json ); ?>"
 			data-bi-total="<?php echo esc_attr( $total ); ?>"
 			data-bi-count="<?php echo esc_attr( $count ); ?>"></div>
 
-		<div class="bi-results">
+		<div class="bi-results"<?php if ( self::$english_ui ) : ?> lang="en"<?php endif; ?>>
 			<?php echo self::korrektur_hinweis( $suchstand ); ?>
 			<?php if ( $q->have_posts() ) : ?>
 				<?php
@@ -1541,13 +1577,15 @@ class BI_Filter {
 				) ) . '</div>';
 				?>
 			<?php else : ?>
-				<p class="bi-noresults">Keine Seminare gefunden. Bitte passen Sie die Filter an.</p>
+				<p class="bi-noresults"><?php echo self::$english_ui ? 'No seminars found. Try adjusting the filters.' : 'Keine Seminare gefunden. Bitte passen Sie die Filter an.'; ?></p>
 			<?php endif; ?>
 		</div>
 		<?php
 		wp_reset_postdata();
 		self::such_setzen( '' );
 		self::$force_form  = '';
+		self::$english_ui = $previous_ui;
+		self::$english_selection = $previous_selection;
 		return ob_get_clean();
 	}
 
@@ -1756,7 +1794,16 @@ class BI_Filter {
 		$programm = sanitize_text_field( bi_post( 'bi_force_programm' ) );
 		$form     = self::sanitize_form_att( bi_post( 'bi_force_form' ) );
 
-		$key   = 'bi_vs_' . md5( BI_Suche::normalisieren( $roh ) . '|' . $roh . '|' . $programm . '|' . $form );
+		self::$english_ui = '1' === bi_post( 'bi_english_ui' );
+		self::$english_selection = '1' === bi_post( 'bi_english_selection' );
+		$scope = '';
+		if ( self::$english_ui || self::$english_selection ) {
+			$scope = wp_json_encode( array(
+				self::$english_ui,
+				self::$english_selection ? BI_Settings::get( 'english_seminar_numbers' ) : null,
+			) );
+		}
+		$key   = 'bi_vs_' . md5( BI_Suche::normalisieren( $roh ) . '|' . $roh . '|' . $programm . '|' . $form . $scope );
 		$items = get_transient( $key );
 		if ( ! is_array( $items ) ) {
 			$items = self::vorschlaege( $roh, $programm, $form );
@@ -1778,7 +1825,7 @@ class BI_Filter {
 		$seminare = ( $ist_nummer || $laenge >= self::VORSCHLAG_SEMINARE_AB )
 			? self::vorschlag_seminare( $roh, $ist_nummer ? 6 : 4, $programm, $form )
 			: array();
-		if ( $ist_nummer ) {
+		if ( $ist_nummer || self::$english_ui || self::$english_selection ) {
 			return $seminare;
 		}
 		return array_merge(
@@ -1959,16 +2006,21 @@ class BI_Filter {
 			if ( bi_is_online( $post_id ) ) {
 				$ort = $ort ? 'Online · ' . $ort : 'Online';
 			}
-			$zusatz = array_filter( array( $ts ? date_i18n( 'j. F Y', $ts ) : '', $ort ), 'strlen' );
+			$zusatz = array_filter( array( $ts ? ( self::$english_ui ? date( 'j M Y', $ts ) : date_i18n( 'j. F Y', $ts ) ) : '', $ort ), 'strlen' );
 
 			$out[] = array(
 				'typ'    => 'seminar',
 				'label'  => self::klartext( get_the_title( $post_id ) ),
 				'zusatz' => self::klartext( implode( ' · ', $zusatz ) ),
-				'url'    => get_permalink( $post_id ),
+				'url'    => self::detail_url( $post_id ),
 			);
 		}
 		return $out;
+	}
+
+	private static function detail_url( $post_id ) {
+		$url = get_permalink( $post_id );
+		return self::$english_ui && self::$english_selection ? add_query_arg( 'bi_lang', 'en', $url ) : $url;
 	}
 
 	/** Eine Listenzeile (Datumsblock links · Infos · Weiter-Link rechts) */
@@ -1988,11 +2040,14 @@ class BI_Filter {
 		// kann, will trotzdem wissen, dass es das Seminar gibt.
 		$grund      = BI_Detail::nicht_buchbar( $post_id );
 		$ausgebucht = ( '' !== $grund );
-		$permalink  = get_permalink( $post_id );
+		if ( self::$english_ui && $ausgebucht ) {
+			$grund = BI_CPT::meta_bool( $post_id, '_bi_ausgebucht' ) ? 'Fully booked' : 'Registration unavailable';
+		}
+		$permalink  = self::detail_url( $post_id );
 
 		$ts        = $start ? strtotime( $start ) : false;
 		$day       = $ts ? date_i18n( 'd', $ts ) : '';
-		$monthyear = $ts ? date_i18n( 'F Y', $ts ) : '';
+		$monthyear = $ts ? ( self::$english_ui ? date( 'F Y', $ts ) : date_i18n( 'F Y', $ts ) ) : '';
 		// OHNE UHRZEIT. Sie stand unter dem Datum und beantwortete in der Liste
 		// keine Frage: Wer vergleicht, sucht Tag, Ort und Dauer – wann genau es
 		// morgens losgeht, steht auf der Detailseite und in der Bestätigung.
@@ -2009,17 +2064,17 @@ class BI_Filter {
 
 		// Dauer: mehrtägig in Tagen, eintägige Online-Termine als Uhrzeit-Spanne
 		$dauer       = '';
-		$dauer_label = 'Dauer';
+		$dauer_label = self::$english_ui ? 'Duration' : 'Dauer';
 		if ( $start && $end && $end !== $start ) {
 			$days = (int) round( ( strtotime( $end ) - strtotime( $start ) ) / DAY_IN_SECONDS ) + 1;
 			if ( $days >= 1 ) {
-				$dauer = $days . ( 1 === $days ? ' Tag' : ' Tage' );
+				$dauer = $days . ( self::$english_ui ? ( 1 === $days ? ' day' : ' days' ) : ( 1 === $days ? ' Tag' : ' Tage' ) );
 			}
 		} elseif ( $is_online && $uhr && $enduhr ) {
-			$dauer       = $uhr . ' – ' . $enduhr . ' Uhr';
-			$dauer_label = 'Zeit';
+			$dauer       = $uhr . ' – ' . $enduhr . ( self::$english_ui ? '' : ' Uhr' );
+			$dauer_label = self::$english_ui ? 'Time' : 'Zeit';
 		} elseif ( $start && $end ) {
-			$dauer = '1 Tag';
+			$dauer = self::$english_ui ? '1 day' : '1 Tag';
 		}
 
 		ob_start();
@@ -2037,12 +2092,12 @@ class BI_Filter {
 					<?php if ( $ausgebucht ) : ?><span class="bi-row-badge"><?php echo esc_html( $grund ); ?></span><?php endif; ?>
 				</h3>
 				<?php if ( $ortzeile ) : ?>
-					<div class="bi-row-ort"><?php echo esc_html( $ortzeile ); ?><?php if ( $zustaendig ) : ?> <span class="bi-row-zustaendig">(durchgeführt von <?php echo esc_html( $zustaendig ); ?>)</span><?php endif; ?></div>
+					<div class="bi-row-ort"><?php echo esc_html( $ortzeile ); ?><?php if ( $zustaendig ) : ?> <span class="bi-row-zustaendig">(<?php echo self::$english_ui ? 'run by' : 'durchgeführt von'; ?> <?php echo esc_html( $zustaendig ); ?>)</span><?php endif; ?></div>
 				<?php endif; ?>
 				<div class="bi-row-sub">
 					<?php if ( $prog && ! is_wp_error( $prog ) ) : ?><span><?php echo esc_html( $prog[0] ); ?></span><?php endif; ?>
 					<?php if ( $dauer ) : ?><span><strong><?php echo esc_html( $dauer_label ); ?>:</strong> <?php echo esc_html( $dauer ); ?></span><?php endif; ?>
-					<?php if ( $nr ) : ?><span><strong>Nr.:</strong> <?php echo esc_html( $nr ); ?></span><?php endif; ?>
+					<?php if ( $nr ) : ?><span><strong><?php echo self::$english_ui ? 'No.' : 'Nr.'; ?>:</strong> <?php echo esc_html( $nr ); ?></span><?php endif; ?>
 				</div>
 			</div>
 
@@ -2052,7 +2107,9 @@ class BI_Filter {
 				// Termin, einem ohne vorgesehene Anmeldung und bei einer offenen
 				// Online-Veranstaltung führt die Detailseite zu keinem Formular –
 				// die Liste soll nichts versprechen, was dort nicht steht.
-				$aktion = BI_Detail::anmeldung_moeglich( $post_id ) ? 'Details und Anmeldung' : 'Details';
+				$aktion = BI_Detail::anmeldung_moeglich( $post_id )
+					? ( self::$english_ui ? 'Details and registration' : 'Details und Anmeldung' )
+					: 'Details';
 				?>
 				<a class="bi-btn-details" href="<?php echo esc_url( $permalink ); ?>">
 					<span class="bi-btn-details__text"><?php echo esc_html( $aktion ); ?></span>

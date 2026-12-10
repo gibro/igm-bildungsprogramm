@@ -177,6 +177,58 @@ wird über GET-Parameter (`?thema=…&ort=…`, Mehrfachwerte pipe-getrennt) –
 Filterseiten sind damit verlinkbar und bookmarkfähig. Angezeigt werden nur
 kommende, sichtbare Seminare, sortiert nach Startdatum.
 
+#### Englische Landingpage
+
+1. Unter **Einstellungen → Suche** im Plugin die Seminarnummern für die
+   englische Landingpage eintragen, eine pro Zeile.
+2. Eine WordPress-Seite mit englischem Seitentitel und Einleitung anlegen und
+   den Shortcode `[bi_seminarsuche lang="en" auswahl="englisch"]` einfügen.
+3. Unter **Einstellungen → Suche** diese Seite als englische Landingpage
+   auswählen, damit der Zurück-Link dorthin führt.
+
+Für die erste Auswahl sind diese Seminarnummern vorgesehen:
+
+```text
+K00027260
+B00027216
+K00027434
+K00027071
+B00027375
+K00027234
+K00028070
+B00027118
+B00027220
+```
+
+Titel, Beschreibungen und weitere redaktionelle Angaben werden am vorhandenen
+Seminar gepflegt. Bei `B00027220` steht die polnische Durchführung im englischen
+Seminartext. Die englische Suche führt zu Detailseiten mit `bi_lang=en`. Bei
+Direktanmeldungen bleibt diese Sprache beim Formular, bei Validierungsfehlern
+und auf der Bestätigungsseite erhalten. Die vorhandenen Teilnehmer-Mail-Trigger
+versenden bei englischen Anmeldungen eine englische Sofortbestätigung. Das
+vom Plugin erzeugte Seminar-PDF erscheint auf dem englischen Weg ebenfalls
+auf Englisch. Redaktionelle Angaben sowie hochgeladene Themenpläne und
+Dateianhänge brauchen englische Fassungen, sofern sie dort angeboten werden.
+Ist eine deutsche Beschlussvorlage angehängt, die Anhänge für diese Seminare
+vor Veröffentlichung im bestehenden Benachrichtigungsregelwerk prüfen.
+
+**Abnahme in WordPress**
+
+- Die angezeigten Termine mit der Liste abgleichen. Nur sichtbare, kommende
+  Termine sollen im Ergebnis und in den Suchvorschlägen auftauchen.
+- Auf Mobilgeräten und am Desktop Filter anwenden, zurücksetzen und vom
+  Seminardetail zur gefilterten Liste zurückgehen.
+- Pro vorkommendem Anmeldeweg einen Testtermin prüfen. Bei Direktanmeldung erst
+  eine ungültige und dann eine gültige Anmeldung abschicken. Bestätigungsseite,
+  aufgezeichnete Teilnehmendenmail und etwaige Anhänge kontrollieren.
+- Die deutsche Suche und die deutsche Direktanmeldung zusätzlich prüfen.
+
+`lang="en"` stellt die Suchoberfläche auf Englisch. `auswahl="englisch"`
+begrenzt die Treffer und Suchvorschläge auf die gespeicherten Seminarnummern.
+Eine leere Liste liefert keine Treffer. Auf der englischen Seite stehen die
+Filter für Format, Programm, Bildungszentrum und Zeitraum zur Verfügung. Seminartitel und -inhalt kommen aus
+den vorhandenen Seminarbeiträgen.
+
 #### Wie viele Seminare auf eine Seite kommen (seit 1.124.0)
 
 Zwischen der Filterleiste und der Trefferliste steht rechtsbündig die Wahl
