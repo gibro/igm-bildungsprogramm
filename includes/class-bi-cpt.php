@@ -633,6 +633,24 @@ class BI_CPT {
 		return $out;
 	}
 
+	/** Englische Namen der festen Kostenposten, auch aus älteren Freitexten. */
+	public static function kosten_label_en( $label ) {
+		$labels = array(
+			'seminarkosten' => 'Seminar fee',
+			'seminargebühr' => 'Seminar fee',
+			'seminargebühren' => 'Seminar fee',
+			'übernachtungen' => 'Accommodation',
+			'übernachtung' => 'Accommodation',
+			'unterkunft' => 'Accommodation',
+			'verpflegung' => 'Meals',
+			'tagungspauschale' => 'Conference package',
+			'kurbeitrag' => 'Visitor tax',
+			'kurtaxe' => 'Visitor tax',
+			'mwst.' => 'VAT',
+		);
+		return $labels[ mb_strtolower( $label, 'UTF-8' ) ] ?? $label;
+	}
+
 	/* ---------- Kosten aus Freitext (Jahrgänge vor 2027) ---------- */
 
 	/**

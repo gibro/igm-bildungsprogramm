@@ -695,7 +695,7 @@ class BI_Detail {
 
 	/** Kasten „Ausgewählt" über den weiteren Terminen (Tab „Termine"). */
 	private static function mobil_aktuell( $post_id ) {
-		$ort = bi_is_online( $post_id ) ? 'Online-Seminar' : BI_Reihen::ort_kurz( BI_CPT::ort_anzeige( $post_id ) );
+		$ort = bi_is_online( $post_id ) ? self::label( 'Online-Seminar', 'Online seminar' ) : BI_Reihen::ort_kurz( BI_CPT::ort_anzeige( $post_id ) );
 		return '<div class="igm-mobil-aktuell igm-mobil-nur" data-bi-mobil="termine">'
 			. '<span class="igm-mobil-aktuell__label">' . self::label( 'Ausgewählt', 'Selected' ) . '</span>'
 			. '<span class="igm-mobil-aktuell__ort">' . esc_html( $ort ) . '</span>'
@@ -1073,20 +1073,20 @@ class BI_Detail {
 			if ( '' === $nur_text ) {
 				return '';
 			}
-			return '<div class="igm-kosten"><p class="igm-kosten__titel">Kosten</p>'
+			return '<div class="igm-kosten"><p class="igm-kosten__titel">' . self::label( 'Kosten', 'Costs' ) . '</p>'
 				. '<p class="igm-kosten__text">' . esc_html( $nur_text ) . '</p></div>';
 		}
 
-		$html = '<div class="igm-kosten"><p class="igm-kosten__titel">Kosten</p><table><tbody>';
+		$html = '<div class="igm-kosten"><p class="igm-kosten__titel">' . self::label( 'Kosten', 'Costs' ) . '</p><table><tbody>';
 		foreach ( $liste as $p ) {
 			$hinweis = '' !== $p['hinweis']
 				? ' <span class="igm-kosten__ust">' . esc_html( $p['hinweis'] ) . '</span>'
 				: '';
-			$html .= '<tr><td>' . esc_html( $p['label'] ) . $hinweis . '</td>'
+			$html .= '<tr><td>' . esc_html( self::$english ? BI_CPT::kosten_label_en( $p['label'] ) : $p['label'] ) . $hinweis . '</td>'
 				. '<td>' . esc_html( BI_CPT::money_format( $p['betrag'] ) ) . '</td></tr>';
 		}
 		if ( null !== $gesamt && count( $liste ) > 1 ) {
-			$html .= '<tr class="igm-kosten__gesamt"><td>Gesamt</td>'
+			$html .= '<tr class="igm-kosten__gesamt"><td>' . self::label( 'Gesamt', 'Total' ) . '</td>'
 				. '<td>' . esc_html( BI_CPT::money_format( $gesamt ) ) . '</td></tr>';
 		}
 		$html .= '</tbody></table>';

@@ -321,7 +321,7 @@ class BI_PDF {
 			// Ab Programm 2027 stehen die Kosten aufgeschlüsselt samt errechneter
 			// Summe; ältere Jahrgänge haben nur die Freitextzeile.
 			foreach ( (array) $d['kosten_posten'] as $p ) {
-				$pdf->row( $p['label'], BI_CPT::money_format( $p['betrag'] ) );
+				$pdf->row( $english ? BI_CPT::kosten_label_en( $p['label'] ) : $p['label'], BI_CPT::money_format( $p['betrag'] ) );
 			}
 			if ( null !== $d['gesamtkosten'] ) {
 				$pdf->row( $label( 'Gesamtkosten', 'Total cost' ), BI_CPT::money_format( $d['gesamtkosten'] ) );
