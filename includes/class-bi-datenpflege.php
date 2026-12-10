@@ -816,11 +816,15 @@ class BI_Datenpflege {
 	 * ID wäre in der Zielinstallation eine andere, ein Slug ließe sich unabhängig
 	 * vom Namen ändern.
 	 *
-	 * VORHANDENE REIHEN WERDEN ÜBERSCHRIEBEN – Text, Auszug, Status und alle
-	 * Felder. Das Paket ist ein Spiegel des Quellstands; wer in der
-	 * Zielinstallation eine Reihe überarbeitet hat, verliert diese Fassung. Der
-	 * Slug bleibt dagegen stehen, wenn die Reihe schon da ist: Er steckt in
-	 * Links, die andernorts gesetzt sind.
+	 * VORHANDENE REIHEN WERDEN ÜBERSCHRIEBEN – aber nur in dem, was das Paket
+	 * mitbringt: Text, Auszug, Status und jedes Feld, dessen Schlüssel im
+	 * Eintrag steht (ein leerer Wert leert das Feld). Fehlt ein Schlüssel,
+	 * bleibt der Wert hier stehen. Ein Paket aus einer zweiten Installation
+	 * bringt alles mit und spiegelt damit den Quellstand; das Paket der
+	 * Programmplanung bringt nur Titel und Oberzeile und lässt die Texte der
+	 * Redaktion in Ruhe. Eine neue Reihe ohne Status kommt als Entwurf. Der
+	 * Slug bleibt stehen, wenn die Reihe schon da ist: Er steckt in Links, die
+	 * andernorts gesetzt sind.
 	 *
 	 * @return array ['neu'=>int,'aktualisiert'=>int,'bilder'=>int]
 	 */
@@ -840,19 +844,35 @@ class BI_Datenpflege {
 				continue;
 			}
 
-			$status = 'original' === $status_wahl
-				? ( in_array( $r['status'] ?? '', self::alle_status(), true ) ? $r['status'] : 'publish' )
-				: ( 'draft' === $status_wahl ? 'draft' : 'publish' );
-
 			$vorhanden = BI_Reihen::reihe_id( $titel, false );
 
+			// FEHLENDER SCHLÜSSEL = NICHTS ÄNDERN. Die Programmplanung schickt
+			// je Reihe nur Titel und Oberzeile – Einleitung, Auszug und Status
+			// pflegt die Redaktion hier. Ein fehlendes „content" darf deshalb
+			// keinen Text leeren, ein fehlender Status keine Reihe veröffentlichen.
+			// Eine NEUE Reihe ohne Statusangabe kommt als Entwurf (wie in
+			// BI_Reihen::reihe_id): Ohne Einleitung ist eine Reihenseite wertlos.
+			if ( 'original' === $status_wahl ) {
+				$status = in_array( $r['status'] ?? '', self::alle_status(), true )
+					? $r['status']
+					: ( $vorhanden ? null : 'draft' );
+			} else {
+				$status = 'draft' === $status_wahl ? 'draft' : 'publish';
+			}
+
 			$postarr = array(
-				'post_type'    => BI_Reihen::CPT,
-				'post_title'   => $titel,
-				'post_content' => wp_kses_post( (string) ( $r['content'] ?? '' ) ),
-				'post_excerpt' => sanitize_textarea_field( (string) ( $r['excerpt'] ?? '' ) ),
-				'post_status'  => $status,
+				'post_type'  => BI_Reihen::CPT,
+				'post_title' => $titel,
 			);
+			if ( array_key_exists( 'content', $r ) ) {
+				$postarr['post_content'] = wp_kses_post( (string) $r['content'] );
+			}
+			if ( array_key_exists( 'excerpt', $r ) ) {
+				$postarr['post_excerpt'] = sanitize_textarea_field( (string) $r['excerpt'] );
+			}
+			if ( null !== $status ) {
+				$postarr['post_status'] = $status;
+			}
 			if ( $vorhanden ) {
 				$postarr['ID'] = $vorhanden;
 				$post_id       = wp_update_post( $postarr );

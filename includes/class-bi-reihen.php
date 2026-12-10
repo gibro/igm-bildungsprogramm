@@ -70,6 +70,9 @@ class BI_Reihen {
 	const META_TEIL      = '_bi_teil';
 	const META_DURCHGANG = '_bi_durchgang';
 
+	/** Wortlaut einer Teilangabe ohne Nummer („Auftakt"); leer bei „Teil N" */
+	const META_BEZEICHNUNG = '_bi_teil_bezeichnung';
+
 	/** Namen der festen Gruppen, eine Zeile je Gruppe (Feld an der Reihe) */
 	const META_GRUPPEN = '_bir_gruppen';
 
@@ -120,6 +123,17 @@ class BI_Reihen {
 	/** Eigene Felder der Reihe (Ebene, die keinem Seminar gehört). */
 	public static function meta_fields() {
 		return array(
+			// Die erste Zeile des Reihenkopfs im Heft („Ausbildungsreihe
+			// Transformation"), der Titel der Reihe steht darunter. Der Titel
+			// bleibt der Schlüssel der Zuordnung (_bi_teil_reihe) – die Oberzeile
+			// ist reine Anzeige und darf sich ändern, ohne dass ein Termin seine
+			// Reihe verliert.
+			'_bir_oberzeile'       => array(
+				'label'  => 'Oberzeile',
+				'type'   => 'text',
+				'gruppe' => 'reihe',
+				'hint'   => 'Steht auf der Website als eigene Zeile über dem Titel der Reihe, z. B. „Ausbildungsreihe Transformation". Leer: Es bleibt beim Titel allein.',
+			),
 			'_bir_zielgruppe'      => array( 'label' => 'Zielgruppe', 'type' => 'textarea', 'gruppe' => 'reihe' ),
 			'_bir_voraussetzungen' => array( 'label' => 'Voraussetzungen', 'type' => 'textarea', 'gruppe' => 'reihe' ),
 			'_bir_freistellung'    => array( 'label' => 'Freistellung', 'type' => 'textarea', 'gruppe' => 'reihe' ),
@@ -156,6 +170,15 @@ class BI_Reihen {
 				'hint'    => 'Nicht gesetzt: Die Reihe fehlt in der Übersicht [bi_reihen]. Über ihren Link bleibt sie erreichbar – so lässt sie sich gezielt einer Gruppe anbieten.',
 			),
 		);
+	}
+
+	/**
+	 * Oberzeile der Reihe („Ausbildungsreihe Transformation") – leer, wenn
+	 * keine gepflegt ist. Jede Ansicht, die den Reihentitel zeigt, setzt sie als
+	 * eigene Zeile darüber; ohne Oberzeile bleibt die Ansicht, wie sie war.
+	 */
+	public static function oberzeile( $reihe_id ) {
+		return trim( (string) get_post_meta( (int) $reihe_id, '_bir_oberzeile', true ) );
 	}
 
 	public static function register() {
@@ -204,6 +227,25 @@ class BI_Reihen {
 	 *
 	 * Beim Lesen nachsichtig, wo es nichts kostet: „Teil 2:", „Teil 2 -",
 	 * „Teil2" und Groß-/Kleinschreibung bedeuten dasselbe.
+	 *
+	 * DER REIHENNAME IST DAS STÜCK HINTER DEM LETZTEN STRICH (ein nachgestelltes
+	 * „| Reihe 1" ausgenommen, das ist der Durchgang). So exportiert es die
+	 * Programmplanung, und links darf dann auch mehr stehen als „Teil <Zahl>":
+	 *
+	 *     Teil 1: Grundlagen der Beteiligung | Ausbildungsreihe X   Teil 1
+	 *     Auftakt | Ausbildungsreihe X                              ohne Nummer
+	 *     Reihe 2 - Auftakt | Ausbildungsreihe X                    ohne Nummer, Durchgang 2
+	 *
+	 * Diese freieren Formen sind „locker": Sie ordnen nur einer Reihe zu, die
+	 * es schon gibt (das Paket legt sie vorher an), und legen nie selbst eine
+	 * an. Sonst machte ein ganzer Absatz im Feld, der zufällig einen Strich
+	 * enthält, aus seinem letzten Satz eine Fantasie-Reihe.
+	 *
+	 * Eine Teilangabe ohne Nummer („Auftakt") wird Teil 0 – sie steht damit vor
+	 * Teil 1 – und behält ihren Wortlaut als 'bezeichnung'; die Ausgabe zeigt
+	 * dann „Auftakt" statt „Teil 0" (siehe teil_name()).
+	 *
+	 * @return array|null [teil, reihe, durchgang, bezeichnung, locker]
 	 */
 	public static function parse( $roh ) {
 		$roh = trim( (string) $roh );
@@ -212,33 +254,61 @@ class BI_Reihen {
 		}
 		$stuecke = array_map( 'trim', explode( '|', $roh ) );
 		$links   = array_shift( $stuecke );
-		$name    = trim( (string) array_shift( $stuecke ) );
-		if ( '' === $name ) {
+
+		// Nachgestellte Schreibweise „… | Reihe 1": Das letzte Stück ist dann
+		// der Durchgang, der Reihenname steht davor.
+		$durchgang_hinten = 0;
+		if ( count( $stuecke ) > 1 && preg_match( '/^reihe\s*(\d+)$/iu', (string) end( $stuecke ), $r ) ) {
+			$durchgang_hinten = (int) $r[1];
+			array_pop( $stuecke );
+		}
+		$name = trim( (string) end( $stuecke ) );
+		if ( '' === $name || '' === $links ) {
 			return null;
 		}
 
-		// Links: optionaler Durchgang, dann die Teilnummer.
-		$muster = '/^(?:reihe\s*(\d+)\s*[:.\x{2013}\x{2014}-]\s*)?teil\s*(\d+)\s*[:.\x{2013}\x{2014}-]?$/iu';
-		if ( ! preg_match( $muster, $links, $m ) ) {
+		$trenner = '[:.\x{2013}\x{2014}-]';
+		$vorn    = '(?:reihe\s*(\d+)\s*' . $trenner . '\s*)?';
+
+		$bezeichnung = '';
+		$locker      = false;
+		if ( preg_match( '/^' . $vorn . 'teil\s*(\d+)\s*' . $trenner . '?$/iu', $links, $m ) ) {
+			// Streng: links nur „Teil <Zahl>"
+			$teil = (int) $m[2];
+		} elseif ( preg_match( '/^' . $vorn . 'teil\s*(\d+)\s*(?:' . $trenner . '|\s)\s*\S/iu', $links, $m ) ) {
+			// „Teil 1: Grundlagen …" – die Nummer zählt, der Rest ist Teil-Titel
+			$teil   = (int) $m[2];
+			$locker = true;
+		} elseif ( preg_match( '/^' . $vorn . '(.+)$/iu', $links, $m )
+			&& ! preg_match( '/^(?:teil|reihe)\b/iu', trim( $m[2] ) ) ) {
+			// „Auftakt", „Reihe 2 - Auftakt" – Teilangabe ohne Nummer
+			$teil        = 0;
+			$bezeichnung = trim( $m[2] );
+			$locker      = true;
+		} else {
 			return null;
 		}
-		$durchgang = ( isset( $m[1] ) && '' !== $m[1] ) ? (int) $m[1] : 0;
-
-		// Nachgestellte Schreibweise „… | Reihe 1", falls links keiner stand.
-		if ( ! $durchgang ) {
-			foreach ( $stuecke as $rest ) {
-				if ( preg_match( '/^reihe\s*(\d+)$/iu', trim( $rest ), $r ) ) {
-					$durchgang = (int) $r[1];
-					break;
-				}
-			}
-		}
+		$durchgang = ( isset( $m[1] ) && '' !== $m[1] ) ? (int) $m[1] : $durchgang_hinten;
 
 		return array(
-			'teil'      => (int) $m[2],
-			'reihe'     => $name,
-			'durchgang' => $durchgang,
+			'teil'        => $teil,
+			'reihe'       => $name,
+			'durchgang'   => $durchgang,
+			'bezeichnung' => $bezeichnung,
+			'locker'      => $locker,
 		);
+	}
+
+	/**
+	 * Wie ein Teil auf der Website heißt: „Teil 2", oder der Wortlaut einer
+	 * Teilangabe ohne Nummer („Auftakt").
+	 *
+	 * @param int $teil    Teilnummer
+	 * @param int $post_id Ein Termin dieses Teils (0 = nur die Nummer)
+	 */
+	public static function teil_name( $teil, $post_id = 0 ) {
+		$bez = $post_id ? trim( (string) get_post_meta( (int) $post_id, self::META_BEZEICHNUNG, true ) ) : '';
+		return '' !== $bez ? $bez : 'Teil ' . (int) $teil;
 	}
 
 	/**
@@ -282,15 +352,22 @@ class BI_Reihen {
 			delete_post_meta( $post_id, self::META_REIHE );
 			delete_post_meta( $post_id, self::META_TEIL );
 			delete_post_meta( $post_id, self::META_DURCHGANG );
+			delete_post_meta( $post_id, self::META_BEZEICHNUNG );
 			return 0;
 		}
-		$rid = self::reihe_id( $daten['reihe'], $anlegen );
+		// Lockere Formen ordnen nur einer vorhandenen Reihe zu (siehe parse()).
+		$rid = self::reihe_id( $daten['reihe'], $anlegen && empty( $daten['locker'] ) );
 		if ( ! $rid ) {
 			return 0;
 		}
 		update_post_meta( $post_id, self::META_REIHE, $rid );
 		update_post_meta( $post_id, self::META_TEIL, $daten['teil'] );
 		update_post_meta( $post_id, self::META_DURCHGANG, $daten['durchgang'] );
+		if ( '' !== $daten['bezeichnung'] ) {
+			update_post_meta( $post_id, self::META_BEZEICHNUNG, $daten['bezeichnung'] );
+		} else {
+			delete_post_meta( $post_id, self::META_BEZEICHNUNG );
+		}
 		return $rid;
 	}
 
@@ -1275,7 +1352,9 @@ class BI_Reihen {
 
 		$html .= BI_Detail::hero( array(
 			'brotkrumen' => BI_Detail::zurueck_link(),
-			'overline'   => 'Ausbildungsreihe',
+			// Die Oberzeile aus dem Heft nimmt den Platz der allgemeinen
+			// Überschrift „Ausbildungsreihe" ein – sie sagt dasselbe, nur genauer.
+			'overline'   => '' !== self::oberzeile( $reihe_id ) ? self::oberzeile( $reihe_id ) : 'Ausbildungsreihe',
 			'titel'      => get_the_title( $reihe_id ),
 			'subline'    => self::mobil_subline( $kennzahlen ),
 			'badges'     => $badges,
@@ -1470,8 +1549,12 @@ class BI_Reihen {
 
 			$html .= '<article class="igm-teil">';
 			$html .= '<button type="button" class="igm-teil__kopf" aria-expanded="true" aria-controls="' . esc_attr( $id ) . '">';
-			$html .= '<span class="igm-teil__nr"><span class="igm-teil__nr-wort">Teil</span>'
-				. '<span class="igm-teil__nr-zahl">' . (int) $nr . '</span></span>';
+			$bez = trim( (string) get_post_meta( $beispiel->ID, self::META_BEZEICHNUNG, true ) );
+			$html .= '' !== $bez
+				// Teil ohne Nummer („Auftakt"): das Wort statt „Teil 0"
+				? '<span class="igm-teil__nr"><span class="igm-teil__nr-wort">' . esc_html( $bez ) . '</span></span>'
+				: '<span class="igm-teil__nr"><span class="igm-teil__nr-wort">Teil</span>'
+					. '<span class="igm-teil__nr-zahl">' . (int) $nr . '</span></span>';
 			$html .= '<span class="igm-teil__titel">' . esc_html( get_the_title( $beispiel ) ) . '</span>';
 			$html .= '<span class="igm-teil__zeichen" aria-hidden="true">–</span>';
 			$html .= '</button>';
@@ -1590,14 +1673,16 @@ class BI_Reihen {
 			$termine = isset( $nach_teil[ $nr ] ) ? $nach_teil[ $nr ] : array();
 
 			$html .= '<div class="igm-schritt" data-teil="' . (int) $nr . '">';
-			$html .= '<div class="igm-schritt__spur"><span class="igm-schritt__marke">' . (int) $nr . '</span>';
+			$bez    = trim( (string) get_post_meta( $beispiel->ID, self::META_BEZEICHNUNG, true ) );
+			$marke  = '' !== $bez ? mb_substr( $bez, 0, 1 ) : (string) (int) $nr;
+			$html .= '<div class="igm-schritt__spur"><span class="igm-schritt__marke">' . esc_html( $marke ) . '</span>';
 			if ( $i < $letzte ) {
 				$html .= '<span class="igm-schritt__linie"></span>';
 			}
 			$html .= '</div>';
 
 			$html .= '<div class="igm-schritt__inhalt">';
-			$html .= '<p class="igm-schritt__titel">Teil ' . (int) $nr . ' · '
+			$html .= '<p class="igm-schritt__titel">' . esc_html( self::teil_name( $nr, $beispiel->ID ) ) . ' · '
 				. esc_html( get_the_title( $beispiel ) ) . '</p>';
 			$html .= '<p class="igm-schritt__hinweis igm-termine__hinweis" hidden>'
 				. 'An diesem Bildungszentrum läuft dieser Teil nicht – hier die Alternativen.</p>';
@@ -1742,7 +1827,7 @@ class BI_Reihen {
 				// über dem einzigen Teil wäre eine Gliederung ohne Gegenstück.
 				$kopf = '<a href="' . esc_url( (string) get_permalink( $gleiche[0] ) ) . '">' . esc_html( $titel ) . '</a>';
 				if ( count( $teile ) > 1 ) {
-					$kopf = 'Teil ' . (int) $nr . ': ' . $kopf;
+					$kopf = esc_html( self::teil_name( $nr, $gleiche[0]->ID ) ) . ': ' . $kopf;
 				}
 				$html .= '<h4 class="igm-gruppe__teil">' . $kopf . '</h4>';
 				$html .= '<div class="igm-termine">';
@@ -1835,8 +1920,8 @@ class BI_Reihen {
 		// Zellen ohne Zusammenhang („L00027060") helfen niemandem. Genannt wird,
 		// was auch dasteht: Die Seminarnummer gehört nicht dazu (siehe unten).
 		$label = sprintf(
-			'Teil %d, %s, %s%s',
-			(int) $teil,
+			'%s, %s, %s%s',
+			self::teil_name( $teil, $post_id ),
 			$datum,
 			self::ort_kurz( $ort ),
 			$zusatz ? ', ' . $zusatz : ''
@@ -1845,7 +1930,7 @@ class BI_Reihen {
 		// Zeile für den Mailtext der Geschäftsstellen-Anfrage. Sie wird nur
 		// gebraucht, wenn die Gruppe diesen Weg geht – sie hier immer
 		// mitzuschreiben ist billiger, als die Weiche bis hierher durchzureichen.
-		$mailzeile = 'Teil ' . (int) $teil . ': ' . get_the_title( $post_id )
+		$mailzeile = self::teil_name( $teil, $post_id ) . ': ' . get_the_title( $post_id )
 			. ( $datum ? ', ' . $datum : '' )
 			. ( '' !== $ort ? ', ' . $ort : '' )
 			. ( '' !== $nr ? ' (' . $nr . ')' : '' );
@@ -2035,6 +2120,10 @@ class BI_Reihen {
 		$html .= '</div>';
 
 		$html .= '<div class="igm-reihen__body">';
+		$oberzeile = self::oberzeile( $reihe->ID );
+		if ( '' !== $oberzeile ) {
+			$html .= '<p class="igm-reihen__oberzeile">' . esc_html( $oberzeile ) . '</p>';
+		}
 		$html .= '<h3 class="igm-reihen__titel"><a href="' . esc_url( $link ) . '">'
 			. esc_html( get_the_title( $reihe ) ) . '</a></h3>';
 		if ( '' !== $teaser ) {
@@ -2077,11 +2166,13 @@ class BI_Reihen {
 		if ( ! $rid || 'publish' !== get_post_status( $rid ) ) {
 			return '';
 		}
-		$teil = (int) get_post_meta( $post_id, self::META_TEIL, true );
+		$teil      = (int) get_post_meta( $post_id, self::META_TEIL, true );
+		$oberzeile = self::oberzeile( $rid );
 		return sprintf(
-			'<a href="%s">Teil %d der Reihe „%s"</a>',
+			'<a href="%s">%s%s der Reihe „%s"</a>',
 			esc_url( (string) get_permalink( $rid ) ),
-			$teil,
+			'' !== $oberzeile ? '<span class="igm-reihe-oberzeile">' . esc_html( $oberzeile ) . '</span>' : '',
+			esc_html( self::teil_name( $teil, $post_id ) ),
 			esc_html( get_the_title( $rid ) )
 		);
 	}
@@ -2129,11 +2220,20 @@ class BI_Reihen {
 
 		// Ohne Teilnummer (unsauber gepflegtes „Teil | Reihe") bleibt der Satz
 		// wahr, nur ungenauer – das ist besser als eine erfundene „Teil 0".
-		$satz = $teil
-			? sprintf( 'Dieses Seminar ist <strong>Teil %d</strong> der Ausbildungsreihe „%s".', $teil, $titel )
-			: sprintf( 'Dieses Seminar gehört zur Ausbildungsreihe „%s".', $titel );
+		$bez  = trim( (string) get_post_meta( (int) $post_id, self::META_BEZEICHNUNG, true ) );
+		if ( '' !== $bez ) {
+			// Teil ohne Nummer („Auftakt")
+			$satz = sprintf( 'Dieses Seminar gehört als <strong>%s</strong> zur Ausbildungsreihe „%s".', esc_html( $bez ), $titel );
+		} else {
+			$satz = $teil
+				? sprintf( 'Dieses Seminar ist <strong>Teil %d</strong> der Ausbildungsreihe „%s".', $teil, $titel )
+				: sprintf( 'Dieses Seminar gehört zur Ausbildungsreihe „%s".', $titel );
+		}
+
+		$oberzeile = self::oberzeile( $rid );
 
 		return '<div class="igm-reihe-verweis">'
+			. ( '' !== $oberzeile ? '<p class="igm-reihe-verweis__oberzeile">' . esc_html( $oberzeile ) . '</p>' : '' )
 			. '<p class="igm-buchen-hinweis">' . $satz
 			. ' Sie lässt sich nur vollständig buchen – alle Teile werden auf der Reihenseite'
 			. ' in einem Zug angemeldet.</p>'
@@ -2173,8 +2273,10 @@ class BI_Reihen {
 			$roh = (string) get_post_meta( $p->ID, self::META_ROH, true );
 			if ( false === strpos( $roh, '|' ) ) {
 				$grund = 'kein Reihenname – es fehlt der Teil hinter dem senkrechten Strich';
-			} elseif ( ! self::parse( $roh ) ) {
-				$grund = 'links vom Strich steht nicht nur „Teil <Zahl>"';
+			} elseif ( ! ( $daten = self::parse( $roh ) ) ) {
+				$grund = 'links vom Strich steht keine verständliche Teilangabe';
+			} elseif ( ! empty( $daten['locker'] ) ) {
+				$grund = 'eine Reihe „' . $daten['reihe'] . '" gibt es nicht – bei dieser Teilangabe wird sie nicht selbst angelegt';
 			} else {
 				$grund = 'Reihe konnte nicht angelegt werden';
 			}

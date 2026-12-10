@@ -1,10 +1,12 @@
 /* Bildungsfahrplan – die Bildungswege aus dem Heft als Bahnlinie */
 
 .bil {
+	container: bil / inline-size;
 	--bil-gelb: #f2a900;
 	--bil-gruen: #6ab023;
 	--bil-blau: #0f9bd7;
-	--bil-rot: #e2231a;
+	--bil-rot: #e3051b;      /* IG-Metall-Rot, wie die Buttons der Website */
+	--bil-rot-dunkel: #b80416;
 	--bil-orange: #ec6608;
 	--bil-text: #1f2937;
 	--bil-leise: #6b7280;
@@ -37,7 +39,7 @@
 	color: var(--bil-text);
 	cursor: pointer;
 }
-.bil-wahl__knopf:hover { border-color: var(--bil-rot); }
+.bil-wahl__knopf:hover { border-color: var(--bil-text); }
 .bil-wahl__knopf[aria-selected="true"] {
 	background: var(--bil-rot);
 	border-color: var(--bil-rot);
@@ -92,7 +94,7 @@
 	color: var(--bil-text);
 	cursor: pointer;
 }
-.bil-knopf:hover { border-color: var(--bil-rot); }
+.bil-knopf:hover { border-color: var(--bil-text); }
 .bil-knopf strong { font-size: 16px; }
 .bil-knopf span { font-size: 14px; color: var(--bil-leise); }
 .bil-knopf--ja,
@@ -104,7 +106,7 @@
 	font-weight: 700;
 }
 .bil-knopf--ja { background: var(--bil-rot); border-color: var(--bil-rot); color: #fff; }
-.bil-knopf--ja:hover { background: #b81b14; border-color: #b81b14; }
+.bil-knopf--ja:hover { background: var(--bil-rot-dunkel); border-color: var(--bil-rot-dunkel); }
 
 .bil-link {
 	font: inherit;
@@ -133,6 +135,7 @@
 	color: #fff;
 	background: var(--bil-k, var(--bil-gruen));
 }
+.bil-frage__weiche { background: var(--bil-text); }
 .bil-frage__zaehler { font-size: 14px; color: var(--bil-leise); }
 .bil-frage__text { font-size: 19px; line-height: 1.45; margin: 0 0 16px; max-width: 760px; }
 .bil-frage__knoepfe { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -153,7 +156,10 @@
  * Linie, seine Haltestellen hängen rechts daneben (mehrere untereinander).
  * Aufklappen wächst nur nach unten – nichts springt. */
 .bil-strecke {
-	--bil-gleis: var(--bil-rot);
+	--bil-gleis: var(--bil-text);
+	--bil-einzug: 64px;   /* Platz links für Gleis und Punkte */
+	--bil-gleis-x: 22px;  /* linke Kante des Gleises, vom Rand der Strecke */
+	--bil-gleis-b: 8px;   /* Gleisbreite */
 	list-style: none;
 	position: relative;
 	margin: 0 0 28px;
@@ -314,6 +320,285 @@
 .bil-kasten.is-kann .bil-kasten__marke::before { content: "✓ "; }
 .bil-kasten.is-klaeren .bil-kasten__marke { background: #fff4d6; }
 
+/* ---------- Weiche: der Weg teilt sich ----------
+ * Breit: Die Äste laufen nebeneinander, wie im Netzplan. Damit keiner wie
+ * die Hauptstrecke aussieht, läuft die Linie des ganzen Weges in der Mitte
+ * über den Ästen (--bil-gabel) und gabelt sich an der Weiche nach links und
+ * rechts; danach laufen die Äste in der Mitte wieder zusammen.
+ * Spalte i liegt --bil-k Spaltenbreiten (plus Abstand) neben der Mitte.
+ * Schmal (Container unter 700 px, mit drei Ästen unter 980 px): Linie
+ * links wie sonst, Richtungsschilder an der Weiche, ein Ast sichtbar. */
+.bil-strecke--gabel {
+	--bil-gabel-n: 2;
+	--bil-spalt: 24px;
+	--bil-kurve: 34px;
+	/* Abstand der Mitte vom linken Rand: ungerade = Gleis der mittleren Spalte */
+	--bil-gabel: calc((var(--bil-gabel-n) - 1) / (2 * var(--bil-gabel-n)) * (100% + var(--bil-einzug) + var(--bil-spalt)));
+	max-width: 1000px;
+}
+/* gerade: genau zwischen dem gespiegelten linken und dem rechten Gleis */
+.bil-strecke--gerade { --bil-gabel: calc(50% + var(--bil-einzug) / 2 - var(--bil-gleis-b) / 2 - var(--bil-gleis-x)); }
+/* Abstand Gleis → Mitte: --bil-k Spalten plus Rest */
+.bil-ast { --bil-d: calc(var(--bil-k, 0) * (100% + var(--bil-spalt)) + var(--bil-rest, 0px)); }
+.bil-strecke--gerade .bil-ast { --bil-rest: calc(var(--bil-spalt) / 2 + var(--bil-gleis-x) + var(--bil-gleis-b) / 2); }
+.bil-strecke--ungerade .bil-ast--links { --bil-rest: calc(var(--bil-spalt) + 2 * var(--bil-gleis-x) + var(--bil-gleis-b)); }
+.bil-strecke--gabel3 { max-width: 1180px; }
+.bil-strecke--gabel4 { max-width: 1280px; }
+.bil-strecke > .bil-halt > .bil-halt__stellen { max-width: 756px; }
+.bil-strecke--gabel > .bil-halt { margin-left: var(--bil-gabel); }
+
+.bil-weiche {
+	--bil-mitte: 30px;
+	position: relative;
+	margin: 0 0 30px;
+	padding: 0;
+}
+.bil-weiche:last-child { margin-bottom: 0; }
+
+.bil-weiche__kopf {
+	position: relative;
+	min-height: 60px;
+	margin-left: var(--bil-gabel, 0px);
+	padding: 17px 0 14px;
+}
+.bil-weiche__punkt { border-radius: 8px; transform: rotate(45deg) scale(.9); }
+/* Gleis vom Weichenpunkt bis zur Gabel */
+.bil-weiche__kopf::after {
+	content: "";
+	position: absolute;
+	left: calc(var(--bil-gleis-x) - var(--bil-einzug));
+	top: var(--bil-mitte);
+	bottom: 0;
+	width: var(--bil-gleis-b);
+	background: var(--bil-gleis);
+}
+.bil-weiche__titel { margin: 0; font-size: 16px; line-height: 1.4; }
+.bil-weiche__wort {
+	display: inline-block;
+	margin-right: 6px;
+	padding: 1px 7px;
+	border-radius: 3px;
+	background: var(--bil-gleis);
+	color: #fff;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: .04em;
+	text-transform: uppercase;
+	vertical-align: 1px;
+}
+.bil-weiche__schilder { display: none; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.bil-richtung {
+	font: inherit;
+	font-size: 15px;
+	font-weight: 700;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 8px 14px;
+	border: 2px solid var(--bil-text);
+	border-radius: 6px;
+	background: #fff;
+	color: var(--bil-text);
+	cursor: pointer;
+}
+.bil-richtung[aria-pressed="true"] { background: var(--bil-text); color: #fff; }
+.bil-richtung:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.bil-richtung__pfeil { font-weight: 400; }
+
+.bil-aeste {
+	display: grid;
+	grid-template-columns: repeat(var(--bil-gabel-n, 2), minmax(0, 1fr));
+	column-gap: var(--bil-spalt, 24px);
+	margin-left: calc(-1 * var(--bil-einzug));
+}
+.bil-ast { position: relative; display: flex; flex-direction: column; min-width: 0; transition: opacity .2s; }
+.bil-ast__strecke { list-style: none; margin: 0; padding: 0 0 0 var(--bil-einzug); }
+
+/* Zieltafel „Richtung …“ wie am Bahnsteig */
+.bil-ast__schild {
+	position: relative;
+	margin: 0;
+	padding: calc(var(--bil-kurve, 34px) + 6px) 0 4px var(--bil-einzug);
+}
+.bil-ast__tafel {
+	display: inline-block;
+	padding: 5px 12px 6px;
+	border-radius: 4px;
+	background: var(--bil-text);
+	color: #fde68a;
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.3;
+}
+.bil-ast__richtung {
+	display: block;
+	color: #fff;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+	opacity: .8;
+}
+/* Gleis an der Tafel vorbei bis zum ersten Halt */
+.bil-ast__schild::after {
+	content: "";
+	position: absolute;
+	left: var(--bil-gleis-x);
+	top: 0;
+	bottom: calc(-1 * var(--bil-mitte));
+	width: var(--bil-gleis-b);
+	background: var(--bil-gleis);
+}
+.bil-ast--links > .bil-ast__schild::after,
+.bil-ast--rechts > .bil-ast__schild::after { top: calc(var(--bil-kurve) - 1px); }
+
+/* Gabel: von der Mitte waagrecht zur Seite, dann im Bogen nach unten */
+.bil-ast--links > .bil-ast__schild::before,
+.bil-ast--rechts > .bil-ast__schild::before,
+.bil-ast--links > .bil-ast__zurueck::before,
+.bil-ast--rechts > .bil-ast__zurueck::before {
+	content: "";
+	position: absolute;
+	width: calc(var(--bil-d) + var(--bil-gleis-b));
+	height: var(--bil-kurve);
+	border: 0 solid var(--bil-gleis);
+}
+.bil-ast--links > .bil-ast__schild::before {
+	top: 0;
+	left: calc(100% - var(--bil-gleis-x) - var(--bil-gleis-b));
+	border-top-width: var(--bil-gleis-b);
+	border-left-width: var(--bil-gleis-b);
+	border-top-left-radius: var(--bil-kurve);
+}
+.bil-ast--rechts > .bil-ast__schild::before {
+	top: 0;
+	left: calc(var(--bil-gleis-x) - var(--bil-d));
+	border-top-width: var(--bil-gleis-b);
+	border-right-width: var(--bil-gleis-b);
+	border-top-right-radius: var(--bil-kurve);
+}
+
+/* Zusammenlaufen: jeder Ast fährt bis unten und biegt in die Mitte zurück */
+.bil-weiche--zusammen .bil-ast::before {
+	content: "";
+	position: absolute;
+	left: var(--bil-gleis-x);
+	top: 0;
+	bottom: 0;
+	width: var(--bil-gleis-b);
+	background: var(--bil-gleis);
+}
+.bil-weiche--zusammen .bil-ast--links::before,
+.bil-weiche--zusammen .bil-ast--rechts::before { top: var(--bil-kurve); bottom: var(--bil-kurve); }
+.bil-ast__zurueck { position: relative; margin-top: auto; height: calc(var(--bil-kurve) + 10px); }
+.bil-ast--links > .bil-ast__zurueck::before {
+	bottom: 0;
+	left: calc(100% - var(--bil-gleis-x) - var(--bil-gleis-b));
+	border-bottom-width: var(--bil-gleis-b);
+	border-left-width: var(--bil-gleis-b);
+	border-bottom-left-radius: var(--bil-kurve);
+}
+.bil-ast--rechts > .bil-ast__zurueck::before {
+	bottom: 0;
+	left: calc(var(--bil-gleis-x) - var(--bil-d));
+	border-bottom-width: var(--bil-gleis-b);
+	border-right-width: var(--bil-gleis-b);
+	border-bottom-right-radius: var(--bil-kurve);
+}
+.bil-weiche--zusammen .bil-ast__strecke > .bil-halt:last-child::after { content: ""; bottom: 0; }
+.bil-weiche__zusammen {
+	position: relative;
+	margin: 0 0 0 var(--bil-gabel, 0px);
+	padding: 10px 0 0;
+	font-size: 15px;
+	color: var(--bil-leise);
+}
+.bil-weiche__zusammen::after {
+	content: "";
+	position: absolute;
+	left: calc(var(--bil-gleis-x) - var(--bil-einzug));
+	top: 0;
+	bottom: calc(-30px - var(--bil-mitte));
+	width: var(--bil-gleis-b);
+	background: var(--bil-gleis);
+}
+.bil-weiche:last-child .bil-weiche__zusammen::after { bottom: 0; }
+
+/* Einstiegshilfe: Weiche gerade gefragt, Richtung gewählt */
+.bil-weiche.is-aktiv .bil-weiche__kopf { box-shadow: inset 0 0 0 3px #1d4ed8; border-radius: 8px; padding-left: 12px; padding-right: 12px; }
+.bil-ast.is-gewaehlt .bil-ast__tafel { background: var(--bil-gleis); color: #fff; }
+.bil-ast.is-gewaehlt .bil-ast__richtung { color: #fff; }
+.bil-ast.is-leise { opacity: .45; }
+.bil-ast.is-leise:hover,
+.bil-ast.is-leise:focus-within { opacity: 1; }
+
+/* Breit: Äste links der Mitte gespiegelt – Gleis an der rechten Kante,
+ * Kasten links davon. So treffen sich beide Gleise in der Mitte. */
+@container bil (min-width: 700px) {
+	.bil-strecke--gabel2 .bil-ast--links .bil-ast__strecke { padding: 0 var(--bil-einzug) 0 0; }
+	.bil-strecke--gabel2 .bil-ast--links .bil-halt::after { left: auto; right: -42px; }
+	.bil-strecke--gabel2 .bil-ast--links .bil-halt__punkt { left: auto; right: -54px; }
+	.bil-strecke--gabel2 .bil-ast--links .bil-kasten::before { left: auto; right: -42px; }
+	.bil-strecke--gabel2 .bil-ast--links .bil-ast__schild { padding-left: 0; padding-right: var(--bil-einzug); text-align: right; }
+	.bil-strecke--gabel2 .bil-ast--links .bil-ast__schild::after,
+	.bil-strecke--gabel2 .bil-weiche--zusammen .bil-ast--links::before { left: auto; right: var(--bil-gleis-x); }
+}
+@container bil (min-width: 980px) {
+	.bil-strecke--gabel3 .bil-ast--links .bil-ast__strecke { padding: 0 var(--bil-einzug) 0 0; }
+	.bil-strecke--gabel3 .bil-ast--links .bil-halt::after { left: auto; right: -42px; }
+	.bil-strecke--gabel3 .bil-ast--links .bil-halt__punkt { left: auto; right: -54px; }
+	.bil-strecke--gabel3 .bil-ast--links .bil-kasten::before { left: auto; right: -42px; }
+	.bil-strecke--gabel3 .bil-ast--links .bil-ast__schild { padding-left: 0; padding-right: var(--bil-einzug); text-align: right; }
+	.bil-strecke--gabel3 .bil-ast--links .bil-ast__schild::after,
+	.bil-strecke--gabel3 .bil-weiche--zusammen .bil-ast--links::before { left: auto; right: var(--bil-gleis-x); }
+	.bil-strecke--gabel4 .bil-ast--links .bil-ast__strecke { padding: 0 var(--bil-einzug) 0 0; }
+	.bil-strecke--gabel4 .bil-ast--links .bil-halt::after { left: auto; right: -42px; }
+	.bil-strecke--gabel4 .bil-ast--links .bil-halt__punkt { left: auto; right: -54px; }
+	.bil-strecke--gabel4 .bil-ast--links .bil-kasten::before { left: auto; right: -42px; }
+	.bil-strecke--gabel4 .bil-ast--links .bil-ast__schild { padding-left: 0; padding-right: var(--bil-einzug); text-align: right; }
+	.bil-strecke--gabel4 .bil-ast--links .bil-ast__schild::after,
+	.bil-strecke--gabel4 .bil-weiche--zusammen .bil-ast--links::before { left: auto; right: var(--bil-gleis-x); }
+}
+
+/* Schmal: Linie links, Richtungsschilder schalten zwischen den Ästen */
+@container bil (max-width: 699px) {
+	.bil-strecke--gabel { --bil-gabel: 0px; }
+	.bil-weiche[data-bil-umschalter] .bil-weiche__schilder { display: flex; }
+	.bil-weiche[data-bil-umschalter] .bil-ast:not(.is-sichtbar) { display: none; }
+	.bil-weiche[data-bil-umschalter] .bil-ast.is-leise { opacity: 1; }
+	.bil-aeste { display: block; }
+	.bil-ast > .bil-ast__schild::before,
+	.bil-ast > .bil-ast__zurueck::before { content: none !important; }
+	.bil-ast > .bil-ast__schild::after { top: 0 !important; }
+	.bil-weiche--zusammen .bil-ast::before { top: 0 !important; bottom: 0 !important; }
+	.bil-ast__schild { padding-top: 6px; }
+	.bil-ast__zurueck { height: 14px; }
+}
+@container bil (max-width: 979px) {
+	.bil-strecke--gabel3,
+	.bil-strecke--gabel4 { --bil-gabel: 0px; }
+	.bil-strecke--gabel3 .bil-weiche[data-bil-umschalter] .bil-weiche__schilder,
+	.bil-strecke--gabel4 .bil-weiche[data-bil-umschalter] .bil-weiche__schilder { display: flex; }
+	.bil-strecke--gabel3 .bil-weiche[data-bil-umschalter] .bil-ast:not(.is-sichtbar),
+	.bil-strecke--gabel4 .bil-weiche[data-bil-umschalter] .bil-ast:not(.is-sichtbar) { display: none; }
+	.bil-strecke--gabel3 .bil-ast.is-leise,
+	.bil-strecke--gabel4 .bil-ast.is-leise { opacity: 1; }
+	.bil-strecke--gabel3 .bil-aeste,
+	.bil-strecke--gabel4 .bil-aeste { display: block; }
+	.bil-strecke--gabel3 .bil-ast > .bil-ast__schild::before,
+	.bil-strecke--gabel3 .bil-ast > .bil-ast__zurueck::before,
+	.bil-strecke--gabel4 .bil-ast > .bil-ast__schild::before,
+	.bil-strecke--gabel4 .bil-ast > .bil-ast__zurueck::before { content: none !important; }
+	.bil-strecke--gabel3 .bil-ast > .bil-ast__schild::after,
+	.bil-strecke--gabel4 .bil-ast > .bil-ast__schild::after { top: 0 !important; }
+	.bil-strecke--gabel3 .bil-weiche--zusammen .bil-ast::before,
+	.bil-strecke--gabel4 .bil-weiche--zusammen .bil-ast::before { top: 0 !important; bottom: 0 !important; }
+	.bil-strecke--gabel3 .bil-ast__schild,
+	.bil-strecke--gabel4 .bil-ast__schild { padding-top: 6px; }
+	.bil-strecke--gabel3 .bil-ast__zurueck,
+	.bil-strecke--gabel4 .bil-ast__zurueck { height: 14px; }
+}
+
 /* ---------- Legende ---------- */
 .bil-legende {
 	list-style: none;
@@ -349,7 +634,8 @@
 	.bil-frage__text { font-size: 17px; }
 	.bil-knopf--ja,
 	.bil-knopf--nein { flex: 1 1 140px; }
-	.bil-strecke { padding-left: 44px; }
+	.bil-strecke { padding-left: 44px; --bil-einzug: 44px; --bil-gleis-x: 12px; --bil-gleis-b: 6px; }
+	.bil-ast__strecke { padding-left: 44px; }
 	.bil-halt::after { left: -32px; width: 6px; }
 	.bil-halt__punkt { left: -42px; top: calc(var(--bil-mitte) - 13px); width: 26px; height: 26px; border-width: 6px; }
 	.bil-kasten::before { left: -36px; width: 28px; }
@@ -362,7 +648,9 @@
 
 @media print {
 	.bil-wahl,
-	.bil-einstieg { display: none !important; }
+	.bil-einstieg,
+	.bil-weiche__schilder { display: none !important; }
+	.bil-ast { display: flex !important; opacity: 1 !important; }
 	.bil-weg[hidden] { display: block !important; }
 	.bil-kasten { box-shadow: none; }
 	.bil-halt::after,
@@ -370,3 +658,282 @@
 	.bil-kasten { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
+/* ---------- Schutz gegen Knopf-Stile des Themes ----------
+ * Elementor setzt „.elementor-kit-N button { color: #fff }“, das Reset des
+ * Hello-Themes färbt Knöpfe bei :hover/:focus pink (#c36). Beides ist
+ * spezifischer als eine einzelne Klasse – ohne diesen Block stand weiße
+ * Schrift auf weißen Knöpfen. Deshalb hier alle Zustände ausdrücklich, mit
+ * .bil davor. */
+.bil .bil-wahl__knopf,
+.bil .bil-wahl__knopf:hover,
+.bil .bil-wahl__knopf:focus,
+.bil .bil-wahl__knopf:active,
+.bil .bil-knopf,
+.bil .bil-knopf:hover,
+.bil .bil-knopf:focus,
+.bil .bil-knopf:active,
+.bil .bil-richtung,
+.bil .bil-richtung:hover,
+.bil .bil-richtung:focus,
+.bil .bil-richtung:active {
+	background: #fff;
+	color: var(--bil-text);
+	text-decoration: none;
+	text-transform: none;
+	letter-spacing: normal;
+	box-shadow: none;
+}
+.bil .bil-wahl__knopf:hover,
+.bil .bil-knopf:hover { border-color: var(--bil-text); }
+.bil .bil-richtung:hover { border-color: var(--bil-text); }
+.bil .bil-knopf span { color: var(--bil-leise); }
+
+.bil .bil-wahl__knopf[aria-selected="true"],
+.bil .bil-wahl__knopf[aria-selected="true"]:hover,
+.bil .bil-wahl__knopf[aria-selected="true"]:focus,
+.bil .bil-knopf--ja,
+.bil .bil-knopf--ja:focus,
+.bil .bil-knopf--ja:active {
+	background: var(--bil-rot);
+	border-color: var(--bil-rot);
+	color: #fff;
+}
+.bil .bil-knopf--ja:hover { background: var(--bil-rot-dunkel); border-color: var(--bil-rot-dunkel); color: #fff; }
+
+.bil .bil-richtung[aria-pressed="true"],
+.bil .bil-richtung[aria-pressed="true"]:hover,
+.bil .bil-richtung[aria-pressed="true"]:focus {
+	background: var(--bil-text);
+	border-color: var(--bil-text);
+	color: #fff;
+}
+
+.bil .bil-link,
+.bil .bil-link:hover,
+.bil .bil-link:focus,
+.bil .bil-link:active {
+	background: none;
+	border: 0;
+	color: var(--bil-text);
+	text-decoration: underline;
+	text-transform: none;
+	box-shadow: none;
+}
+
+/* =====================================================================
+   Band über der Trefferliste der Suche (1.159.0)
+   Kurz und waagerecht; der volle Fahrplan bleibt senkrecht ([bi_fahrplan]).
+   ===================================================================== */
+.bil-band {
+	container: bilband / inline-size;
+	--bil-gelb: #f2a900;
+	--bil-gruen: #6ab023;
+	--bil-blau: #0f9bd7;
+	--bil-rot: #e3051b;
+	--bil-orange: #ec6608;
+	--bil-grau: #9ca3af;
+	--bil-text: #1f2937;
+	--bil-leise: #6b7280;
+	--bil-linie: #e3e5e8;
+	--bil-flaeche: #f6f7f8;
+	color: var(--bil-text);
+	background: var(--bil-flaeche);
+	border: 1px solid var(--bil-linie);
+	border-radius: 14px;
+	padding: 12px 16px;
+	margin: 0 0 18px;
+}
+.bil-band *,
+.bil-band *::before,
+.bil-band *::after { box-sizing: border-box; }
+.bil-band [hidden] { display: none !important; }
+
+.bil-band-art--einstieg { --bil-k: var(--bil-gelb); }
+.bil-band-art--grundlage { --bil-k: var(--bil-gruen); }
+.bil-band-art--spezialisierung { --bil-k: var(--bil-blau); }
+.bil-band-art--politisch { --bil-k: var(--bil-rot); }
+.bil-band-art--referent { --bil-k: var(--bil-orange); }
+.bil-band-art--optional { --bil-k: var(--bil-grau); }
+
+.bil-band__kopf {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	cursor: pointer;
+	list-style: none;
+}
+.bil-band__kopf::-webkit-details-marker { display: none; }
+.bil-band__ueber {
+	font-size: 12px;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+	color: var(--bil-rot);
+	font-weight: 700;
+}
+.bil-band__zu { margin-left: auto; font-size: 14px; color: var(--bil-leise); }
+.bil-band__zu::after { content: "zuklappen ▴"; }
+.bil-band:not([open]) .bil-band__zu::after { content: "Weg zeigen ▾"; }
+.bil-band__kopf:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; border-radius: 4px; }
+
+.bil-band__wahl { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
+.bil-band__knopf {
+	font: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	padding: 4px 12px;
+	border-radius: 999px;
+	border: 2px solid var(--bil-linie);
+	background: #fff;
+	color: var(--bil-text);
+	cursor: pointer;
+}
+.bil-band__knopf:hover { border-color: var(--bil-text); }
+.bil-band__knopf[aria-pressed="true"] { background: var(--bil-rot); border-color: var(--bil-rot); color: #fff; }
+.bil-band__knopf:focus-visible,
+.bil-band__link:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+
+.bil-band__titel { font-size: 18px; line-height: 1.3; font-weight: 700; margin: 6px 0 0; }
+.bil-band__ziel { font-size: 13px; color: var(--bil-leise); margin: 0 0 6px; }
+
+/* Strecke: waagerecht, auf schmalen Bildschirmen wischen */
+.bil-band__strecke {
+	list-style: none;
+	margin: 0;
+	padding: 4px 2px 10px;
+	display: flex;
+	overflow-x: auto;
+	scroll-snap-type: x proximity;
+	-webkit-overflow-scrolling: touch;
+}
+.bil-band__halt {
+	flex: 1 0 128px;
+	max-width: 210px;
+	position: relative;
+	margin: 0;
+	padding: 30px 0 0;
+	scroll-snap-align: start;
+}
+.bil-band__halt::before {
+	content: "";
+	position: absolute;
+	top: 13px;
+	left: 0;
+	right: 0;
+	height: 4px;
+	background: #c9ced4;
+}
+.bil-band__halt:first-child::before { left: 50%; }
+.bil-band__halt:last-child::before { right: 50%; }
+.bil-band__punkt {
+	position: absolute;
+	top: 3px;
+	left: 50%;
+	transform: translateX(-50%);
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	background: #fff;
+	border: 4px solid var(--bil-k);
+	font-size: 11px;
+	font-weight: 800;
+	line-height: 16px;
+	text-align: center;
+	z-index: 1;
+}
+.bil-band__halt:last-child .bil-band__punkt { background: var(--bil-k); color: #fff; }
+.bil-band__karte {
+	display: block;
+	margin: 0 5px;
+	padding: 6px 8px;
+	min-height: 58px;
+	border-radius: 8px;
+	background: #fff;
+	border: 1px solid var(--bil-linie);
+	border-top: 4px solid var(--bil-k);
+	font-size: 13px;
+	line-height: 1.3;
+}
+.bil-band__name { display: block; font-size: 13.5px; overflow-wrap: anywhere; hyphens: auto; }
+.bil-band__info { display: block; color: var(--bil-leise); font-size: 12px; margin-top: 2px; }
+.bil-band__karte--hier { outline: 2px solid var(--bil-text); outline-offset: 1px; }
+.bil-band__hier { display: inline-block; font-size: 11px; font-weight: 700; color: var(--bil-rot); margin-top: 3px; }
+
+/* Weiche: eine Karte, die Richtungen als Zeilen */
+.bil-band__halt--weiche { flex-basis: 230px; max-width: 300px; }
+.bil-band__karte--weiche { padding: 5px 6px 4px; }
+.bil-band__wahlhinweis { display: block; font-size: 11px; font-weight: 700; color: var(--bil-leise); margin: 0 2px 2px; }
+.bil-band__richtungen { list-style: none; margin: 0; padding: 0; }
+.bil-band__richtung {
+	margin: 2px 0;
+	padding: 2px 6px;
+	border-left: 3px solid var(--bil-k);
+	border-radius: 3px;
+}
+.bil-band__richtung strong { display: block; font-size: 13px; }
+.bil-band__richtung span { display: block; font-size: 11.5px; color: var(--bil-leise); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bil-band__richtung--hier { background: #fdecee; }
+
+.bil-band__fuss {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 16px;
+	border-top: 1px solid var(--bil-linie);
+	padding-top: 8px;
+	font-size: 14px;
+}
+.bil-band__link { color: var(--bil-rot); font-weight: 600; text-decoration: none; }
+.bil-band__link:hover { text-decoration: underline; }
+.bil-band__legende {
+	list-style: none;
+	margin: 0 0 0 auto;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 12px;
+	font-size: 12px;
+	color: var(--bil-leise);
+}
+.bil-band__legende li { display: flex; align-items: center; gap: 5px; margin: 0; }
+.bil-band__legende .bil-legende__farbe { width: 11px; height: 11px; border-radius: 2px; }
+.bil-band .screen-reader-text {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(1px, 1px, 1px, 1px);
+	white-space: nowrap;
+}
+
+@container bilband (max-width: 600px) {
+	.bil-band__halt { flex-basis: 118px; }
+	.bil-band__legende { margin-left: 0; }
+}
+@media (max-width: 600px) {
+	.bil-band { padding: 10px 12px; border-radius: 12px; }
+}
+
+/* ---------- Farben je Bereich (1.162.0) ----------
+ * Wie die „Orientierungshilfe zur Seminarsuche“ im Heft: Die Farbe kommt aus
+ * dem Bereich des Seminars, nicht aus der Rolle auf dem Weg. Steht am Ende,
+ * damit sie die Farben der Arten (.bil-kasten--…, .bil-band-art--…) ersetzt;
+ * deren Form (gestrichelt, doppelt) bleibt. */
+.bil-bereich--einfuehrung       { --bil-k: #ffd011; }
+.bil-bereich--grundlagen        { --bil-k: #90c841; }
+.bil-bereich--vl                { --bil-k: #0d734c; }
+.bil-bereich--schwerpunkt       { --bil-k: #5bb0e3; }
+.bil-bereich--jav               { --bil-k: #5bb0e3; }
+.bil-bereich--politische_jugend { --bil-k: #ec202c; }
+.bil-bereich--politisch         { --bil-k: #ec202c; }
+.bil-bereich--forum             { --bil-k: #8b2c37; }
+.bil-bereich--referent          { --bil-k: #f7941d; }
+.bil-bereich--fachakademie      { --bil-k: #6583c2; }
+.bil-bereich--gremien           { --bil-k: #346ab2; }
+
+/* Auf Gelb und Hellgrün liest sich weiße Schrift schlecht */
+.bil-frage__kasten.bil-bereich--einfuehrung,
+.bil-frage__kasten.bil-bereich--grundlagen,
+.bil-band__halt.bil-bereich--einfuehrung:last-child .bil-band__punkt,
+.bil-band__halt.bil-bereich--grundlagen:last-child .bil-band__punkt { color: var(--bil-text); }
+
+.bil-legende__farbe--optional { background: #fff; border: 2px dashed var(--bil-leise); }

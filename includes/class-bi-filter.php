@@ -1549,6 +1549,7 @@ class BI_Filter {
 
 		<div class="bi-results"<?php if ( self::$english_ui ) : ?> lang="en"<?php endif; ?>>
 			<?php echo self::korrektur_hinweis( $suchstand ); ?>
+			<?php echo self::bildungsweg_band( $q ); ?>
 			<?php if ( $q->have_posts() ) : ?>
 				<?php
 				// Die Wahl der Listenlänge steht ÜBER der Liste, nicht darunter:
@@ -1683,9 +1684,72 @@ class BI_Filter {
 	}
 
 	/**
-	 * AJAX: liefert zur übergebenen Auswahl die neu berechneten Facetten-Optionen
-	 * (inkl. Zähler) sowie Treffer- und Gesamtzahl. Nur lesend, daher ohne Nonce.
+	 * Bildungsweg zum gewählten Themenfeld über der Trefferliste (BI_Fahrplan).
+	 * Steht auch bei null Treffern: Gerade dann zeigt der Weg, womit man
+	 * anfangen kann. Markiert werden Halte mit Seminaren dieser Trefferseite.
 	 */
+	private static function bildungsweg_band( $q ) {
+		if ( self::$english_ui || self::$english_selection || ! class_exists( 'BI_Fahrplan' ) || ! method_exists( 'BI_Fahrplan', 'band_fuer_suche' ) ) {
+			return '';
+		}
+		$themen = array_map( 'sanitize_text_field', array_filter( array_map( 'trim', explode( '|', bi_get( 'thema' ) ) ), 'strlen' ) );
+		$chips  = self::aktive_chips();
+		if ( ! $themen && ! $chips ) {
+			return '';
+		}
+		$titel = array();
+		foreach ( (array) $q->posts as $p ) {
+			$titel[] = is_object( $p ) ? $p->post_title : get_the_title( (int) $p );
+		}
+		return BI_Fahrplan::band_fuer_suche( $themen, $titel, $chips );
+	}
+
+	/**
+	 * Namen der eigenen Chips, die bei der aktuellen Suche aktiv sind.
+	 * Gleiche Regel wie shortcutActive() in filterleiste.js: Jeder Parameter
+	 * des Chips ist gesetzt; q, von, bis genau gleich, Mehrfachwerte (mit „|“)
+	 * jeder Wert dabei. Weitere Filter daneben stören nicht.
+	 *
+	 * @param array|null $aktuell Parametername => Wert; null = aus der Anfrage
+	 * @return string[]
+	 */
+	public static function aktive_chips( $aktuell = null ) {
+		$out = array();
+		foreach ( self::shortcuts() as $sc ) {
+			if ( self::chip_aktiv( $sc['params'], $aktuell ) ) {
+				$out[] = $sc['label'];
+			}
+		}
+		return $out;
+	}
+
+	/** Ein Chip (seine Parameter) aktiv bei der aktuellen Suche? Rein bis auf bi_get(). */
+	public static function chip_aktiv( $params, $aktuell = null ) {
+		if ( ! $params ) {
+			return false;
+		}
+		$teile = function ( $v ) {
+			return array_values( array_filter( array_map( 'trim', explode( '|', (string) $v ) ), 'strlen' ) );
+		};
+		foreach ( $params as $k => $v ) {
+			$cur = null === $aktuell ? sanitize_text_field( (string) bi_get( $k ) ) : (string) ( $aktuell[ $k ] ?? '' );
+			if ( '' === $cur ) {
+				return false;
+			}
+			if ( in_array( $k, array( 'q', 'von', 'bis' ), true ) ) {
+				if ( $cur !== (string) $v ) {
+					return false;
+				}
+				continue;
+			}
+			if ( array_diff( $teile( $v ), $teile( $cur ) ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** AJAX: neu berechnete Facetten-Optionen, Treffer- und Gesamtzahl. */
 	public static function ajax_refresh() {
 		// Achtung: das Shortcode-Attribut programm="…" und die gleichnamige Facette
 		// sind zwei verschiedene Dinge. Das Attribut kommt deshalb – wie form="…" –

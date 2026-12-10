@@ -8,20 +8,24 @@
  * mit ihm der Schaden eines späteren Vorfalls in WordPress, Datenbank oder Backup.
  *
  * ── Woran die Frist hängt ────────────────────────────────────────────────────
- * Gerechnet wird ab SEMINARENDE, nicht ab Anmeldedatum. Das Bildungsprogramm ist
- * bis über ein Jahr im Voraus buchbar; ab Anmeldedatum gerechnet würden
- * Anmeldungen gelöscht, lange bevor das Seminar überhaupt stattfindet.
+ * Gerechnet wird ab ANMELDEDATUM (Spalte `created`): Eine Anmeldung, die älter
+ * als die eingestellte Zahl von Tagen ist, wird bereinigt – unabhängig davon,
+ * wann das Seminar stattfindet. Die Anmeldung geht beim Absenden per Mail an
+ * Geschäftsstelle und Bildungszentrum; die Kopie in WordPress wird danach nur
+ * noch kurz gebraucht.
  *
- * Maßgeblich ist in dieser Reihenfolge:
- *   1. _bi_enddatum des Seminars
- *   2. _bi_startdatum des Seminars (wenn kein Ende hinterlegt ist)
- *   3. das Anmeldedatum (wenn das Seminar nicht mehr existiert)
+ * Bis 1.163.0 zählte die Frist ab Seminarende (Voreinstellung 90 Tage). Seit
+ * 1.164.0 zählt sie ab Anmeldung (Voreinstellung 30 Tage). Die Umstellung
+ * (umstellen()) setzt die Frist einmalig auf 30 Tage und startet die Schonfrist
+ * neu – sonst verschwänden beim ersten Lauf nach dem Update ohne Vorwarnung
+ * alle Anmeldungen für künftige Seminare, die älter als 30 Tage sind.
  *
  * ── Schonfrist vor dem ersten Lauf ───────────────────────────────────────────
- * Beim ersten Aktivieren steht sofort ein Altbestand zur Löschung an. Damit das
- * niemanden unvorbereitet trifft, läuft die Bereinigung erst nach GRACE_DAYS an;
- * bis dahin weist eine Meldung im Backend auf die Zahl der betroffenen
- * Anmeldungen hin. Die Frist lässt sich in dieser Zeit noch ändern.
+ * Beim ersten Aktivieren (und nach der Umstellung) steht sofort ein Altbestand
+ * zur Löschung an. Damit das niemanden unvorbereitet trifft, läuft die
+ * Bereinigung erst nach GRACE_DAYS an; bis dahin weist eine Meldung im Backend
+ * auf die Zahl der betroffenen Anmeldungen hin. Die Frist lässt sich in dieser
+ * Zeit noch ändern.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -35,6 +39,8 @@ class BI_Retention {
 	const LOG_OPTION   = 'bi_retention_last';    // Ergebnis des letzten Laufs
 	const GRACE_DAYS   = 7;
 	const BATCH        = 200;                    // Höchstzahl je Lauf
+	const BASIS_OPTION = 'bi_retention_basis';   // 'anmeldung', sobald umgestellt
+	const DEFAULT_DAYS = 30;
 
 	public static function init() {
 		add_action( self::HOOK, array( __CLASS__, 'run' ) );
@@ -44,6 +50,7 @@ class BI_Retention {
 	}
 
 	public static function ensure_cron() {
+		self::umstellen();
 		if ( ! wp_next_scheduled( self::HOOK ) ) {
 			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', self::HOOK );
 		}
@@ -51,6 +58,28 @@ class BI_Retention {
 		if ( ! get_option( self::START_OPTION ) ) {
 			update_option( self::START_OPTION, time() + self::GRACE_DAYS * DAY_IN_SECONDS, false );
 		}
+	}
+
+	/**
+	 * Einmalige Umstellung von „ab Seminarende" auf „ab Anmeldedatum".
+	 *
+	 * Die alte Zahl (meist 90) meinte etwas anderes und wird deshalb nicht
+	 * übernommen, sondern auf DEFAULT_DAYS gesetzt. Die Schonfrist beginnt neu,
+	 * damit der Hinweis im Backend eine Woche lang ankündigt, wie viele
+	 * Anmeldungen nach der neuen Regel wegfallen.
+	 */
+	public static function umstellen() {
+		if ( 'anmeldung' === get_option( self::BASIS_OPTION ) ) {
+			return;
+		}
+		$saved = get_option( BI_Settings::OPTION, array() );
+		if ( is_array( $saved ) && array_key_exists( 'retention_days', $saved ) ) {
+			$saved['retention_days'] = self::DEFAULT_DAYS;
+			update_option( BI_Settings::OPTION, $saved );
+		}
+		update_option( self::START_OPTION, time() + self::GRACE_DAYS * DAY_IN_SECONDS, false );
+		update_option( self::BASIS_OPTION, 'anmeldung', false );
+		delete_transient( 'bi_retention_due' );
 	}
 
 	public static function clear_cron() {
@@ -83,33 +112,27 @@ class BI_Retention {
 	}
 
 	/**
-	 * IDs fälliger Anmeldungen.
-	 *
-	 * COALESCE bildet die oben beschriebene Reihenfolge ab. NULLIF fängt leere
-	 * Meta-Werte ab: ein hinterlegtes, aber leeres _bi_enddatum darf nicht dazu
-	 * führen, dass eine Anmeldung nie fällig wird.
+	 * Bedingung für „fällig": vor dem Stichtag angemeldet und noch nicht
+	 * anonymisiert. Liefert SQL samt Werten für $wpdb->prepare().
 	 */
+	public static function where_due() {
+		return array(
+			'WHERE created < %s AND status <> %s',
+			array( self::cutoff() . ' 00:00:00', 'anonymisiert' ),
+		);
+	}
+
+	/** IDs fälliger Anmeldungen */
 	public static function due_ids( $limit = self::BATCH ) {
 		global $wpdb;
 		if ( ! self::days() ) {
 			return array();
 		}
-		$sql = $wpdb->prepare(
-			'SELECT DISTINCT a.id
-			   FROM ' . BI_Registration::table() . ' a
-			   LEFT JOIN ' . $wpdb->postmeta . ' e ON e.post_id = a.seminar_id AND e.meta_key = %s
-			   LEFT JOIN ' . $wpdb->postmeta . ' s ON s.post_id = a.seminar_id AND s.meta_key = %s
-			  WHERE COALESCE( NULLIF( e.meta_value, %s ), NULLIF( s.meta_value, %s ), DATE( a.created ) ) < %s
-			    AND a.status <> %s
-			  ORDER BY a.id ASC
-			  LIMIT %d',
-			'_bi_enddatum',
-			'_bi_startdatum',
-			'',
-			'',
-			self::cutoff(),
-			'anonymisiert',
-			(int) $limit
+		list( $where, $args ) = self::where_due();
+		$args[] = (int) $limit;
+		$sql    = $wpdb->prepare(
+			'SELECT id FROM ' . BI_Registration::table() . ' ' . $where . ' ORDER BY id ASC LIMIT %d',
+			$args
 		);
 		return array_map( 'intval', (array) $wpdb->get_col( $sql ) );
 	}
@@ -118,7 +141,7 @@ class BI_Retention {
 	 * Wie viele Anmeldungen sind derzeit fällig?
 	 *
 	 * Kurz zwischengespeichert: Der Hinweis im Backend fragt das sonst auf jeder
-	 * einzelnen Adminseite neu ab, und die Abfrage verbindet zwei Tabellen.
+	 * einzelnen Adminseite neu ab.
 	 */
 	public static function count_due( $cached = true ) {
 		global $wpdb;
@@ -132,21 +155,11 @@ class BI_Retention {
 				return (int) $hit;
 			}
 		}
-		$sql = $wpdb->prepare(
-			'SELECT COUNT( DISTINCT a.id )
-			   FROM ' . BI_Registration::table() . ' a
-			   LEFT JOIN ' . $wpdb->postmeta . ' e ON e.post_id = a.seminar_id AND e.meta_key = %s
-			   LEFT JOIN ' . $wpdb->postmeta . ' s ON s.post_id = a.seminar_id AND s.meta_key = %s
-			  WHERE COALESCE( NULLIF( e.meta_value, %s ), NULLIF( s.meta_value, %s ), DATE( a.created ) ) < %s
-			    AND a.status <> %s',
-			'_bi_enddatum',
-			'_bi_startdatum',
-			'',
-			'',
-			self::cutoff(),
-			'anonymisiert'
-		);
-		$due = (int) $wpdb->get_var( $sql );
+		list( $where, $args ) = self::where_due();
+		$due = (int) $wpdb->get_var( $wpdb->prepare(
+			'SELECT COUNT(*) FROM ' . BI_Registration::table() . ' ' . $where,
+			$args
+		) );
 		set_transient( $ckey, $due, 5 * MINUTE_IN_SECONDS );
 		return $due;
 	}
@@ -158,6 +171,10 @@ class BI_Retention {
 	 * @return int Zahl der bereinigten Anmeldungen.
 	 */
 	public static function run( $force = false ) {
+		// Läuft der Cron vor dem ersten Adminaufruf nach dem Update, darf er
+		// nicht schon nach der neuen Regel löschen – erst umstellen, dann greift
+		// die Schonfrist.
+		self::umstellen();
 		if ( ! self::days() ) {
 			return 0;
 		}
@@ -265,7 +282,7 @@ class BI_Retention {
 		$verb = ( 'anonymize' === self::mode() ) ? 'anonymisiert' : 'gelöscht';
 		printf(
 			'<div class="notice notice-warning"><p><strong>Bildungsprogramm:</strong> '
-			. 'Ab %1$s werden Anmeldungen automatisch %2$s, sobald das Seminar länger als %3$d Tage vorbei ist. '
+			. 'Ab %1$s werden Anmeldungen automatisch %2$s, sobald sie älter als %3$d Tage sind – gerechnet ab Anmeldung, auch wenn das Seminar noch bevorsteht. '
 			. 'Derzeit betrifft das <strong>%4$d Anmeldung(en)</strong>. '
 			. '<a href="%5$s">Jetzt prüfen und Frist anpassen</a></p></div>',
 			esc_html( date_i18n( 'd.m.Y', self::starts_at() ) ),
@@ -283,14 +300,13 @@ class BI_Retention {
 		?>
 		<h2 class="title">Aufbewahrung der Anmeldungen</h2>
 		<p>Anmeldungen enthalten vollständige Kontaktdaten und die Angabe zur Mitgliedschaft.
-			Sie werden automatisch bereinigt, sobald das zugehörige Seminar die eingestellte
-			Zahl von Tagen vorbei ist.</p>
+			Sie werden automatisch bereinigt, sobald sie älter als die eingestellte Zahl von Tagen sind.</p>
 
 		<div class="notice notice-info inline" style="margin:12px 0;padding:10px 14px">
-			<p style="margin:0"><strong>Gerechnet wird ab Seminarende, nicht ab Anmeldedatum.</strong>
-				Das Programm ist über ein Jahr im Voraus buchbar – ab Anmeldedatum gerechnet würden
-				Anmeldungen verschwinden, bevor das Seminar stattgefunden hat. Existiert das Seminar
-				nicht mehr, zählt ersatzweise das Anmeldedatum.</p>
+			<p style="margin:0"><strong>Gerechnet wird ab Anmeldedatum, nicht ab Seminarende.</strong>
+				Auch die Anmeldung für ein Seminar, das erst in einigen Monaten stattfindet, verschwindet
+				nach Ablauf der Frist aus WordPress. Geschäftsstelle und Bildungszentrum haben sie beim
+				Absenden per Mail bekommen – wer sie länger braucht, muss sie dort aufbewahren.</p>
 		</div>
 
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
@@ -299,7 +315,7 @@ class BI_Retention {
 			<?php wp_nonce_field( 'bi_save_settings' ); ?>
 			<table class="form-table" role="presentation">
 				<tr>
-					<th scope="row"><label for="bi_retention_days">Frist nach Seminarende</label></th>
+					<th scope="row"><label for="bi_retention_days">Frist ab Anmeldung</label></th>
 					<td>
 						<input type="number" min="0" max="3650" step="1" id="bi_retention_days"
 							name="retention_days" value="<?php echo esc_attr( self::days() ); ?>" class="small-text"> Tage
@@ -336,7 +352,7 @@ class BI_Retention {
 					<th style="width:260px">Fällige Anmeldungen</th>
 					<td><strong><?php echo (int) $due; ?></strong><?php
 						if ( $due ) {
-							echo ' (Seminar vor dem ' . esc_html( date_i18n( 'd.m.Y', strtotime( self::cutoff() ) ) ) . ' beendet)';
+							echo ' (angemeldet vor dem ' . esc_html( date_i18n( 'd.m.Y', strtotime( self::cutoff() ) ) ) . ')';
 						}
 					?></td>
 				</tr>

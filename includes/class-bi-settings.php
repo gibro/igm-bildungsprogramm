@@ -14,7 +14,7 @@
  *   pdf_logo_id        int    Anhang-ID des Logos für die PDF-Anhänge (0 = keins)
  *   pdf_veranstalter   string Name und Anschrift des Veranstalters (mehrzeilig) –
  *                             steht in den Seminardetails und in der Beschlussvorlage
- *   retention_days     int    Aufbewahrung der Anmeldungen in Tagen NACH SEMINARENDE (0 = aus)
+ *   retention_days     int    Aufbewahrung der Anmeldungen in Tagen AB ANMELDEDATUM (0 = aus)
  *   retention_mode     string delete | anonymize
  *   filter_facets      array  Parameternamen der Filter, die die Such-Filterleiste
  *                             anbietet (Auswahl aus BI_Filter::facets())
@@ -90,7 +90,7 @@ class BI_Settings {
 			'sammel_freistellung' => "§ 37,6 BetrVG\n§ 179,4 SGB IX",
 			'pdf_logo_id'       => 0,
 			'pdf_veranstalter'  => '',
-			'retention_days'    => 90,
+			'retention_days'    => 30,
 			'retention_mode'    => 'delete',
 			// Eine Regel ist von Anfang an da: Sie macht aus dem Haken „Anmeldung
 			// möglich" das, was alle darunter verstehen. Sichtbar und löschbar
@@ -1693,7 +1693,7 @@ class BI_Settings {
 			? 'anonymisiert, sodass sie sich anschließend keiner Person mehr zuordnen lassen'
 			: 'gelöscht';
 		return sprintf(
-			'Die Anmeldedaten werden %d Tage nach Ende des Seminars automatisch %s. '
+			'Die Anmeldedaten werden %d Tage nach Eingang der Anmeldung automatisch %s. '
 				. 'Bestehen im Einzelfall längere gesetzliche Aufbewahrungspflichten, etwa aus Steuer- oder '
 				. 'Förderrecht, gehen diese vor [ggf. ergänzen].',
 			$days,

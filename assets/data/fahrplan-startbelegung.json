@@ -1,6 +1,6 @@
 {
  "version": 2,
- "stand": "2026-11-13",
+ "stand": "2026-11-26",
  "quelle": "Bildungsprogramm 2027, „Exemplarische Bildungswege“",
  "linien": [
   {
@@ -8,6 +8,10 @@
    "titel": "Jugend- und Auszubildendenvertretung",
    "farbe": "",
    "zielgruppe": "Für Jugend- und Auszubildendenvertreter*innen",
+   "themen": [
+    "Jugend und JAV",
+    "Politische Jugendbildung"
+   ],
    "einleitung": "<p>So kann dein Bildungsweg aussehen. Die Kästen zeigen, was nacheinander sinnvoll ist. Fängst du neu an, beginnst du beim ersten Kasten. Hast du schon Erfahrung, beantworte ein paar kurze Fragen: Dann siehst du, wo du einsteigen kannst.</p>",
    "haltestellen": [
     {
@@ -15,6 +19,7 @@
      "name": "JAV-Seminar",
      "stufe": 1,
      "art": "einstieg",
+     "bereich": "jav",
      "punkte": [
       "Die Arbeit der Jugend- und Auszubildendenvertretung"
      ],
@@ -25,13 +30,15 @@
       "Eine Auszubildende muss ständig ausbildungsfremde Arbeiten machen. Weißt du, was die JAV tun kann und wie ihr den Betriebsrat einschaltet?",
       "Kennst du die Rechte der JAV: Teilnahme an Betriebsratssitzungen, Stimmrecht, eigene Sitzungen und JAV-Versammlung?",
       "Weißt du, was Berufsbildungsgesetz und Ausbildungsvertrag regeln, etwa Ausbildungsplan und Freistellung für die Berufsschule?"
-     ]
+     ],
+     "ast": ""
     },
     {
      "id": "J02",
      "name": "Jugend I",
      "stufe": 1,
      "art": "einstieg",
+     "bereich": "einfuehrung",
      "punkte": [
       "Situation und Interessen junger Arbeitnehmer*innen im Betrieb I"
      ],
@@ -42,13 +49,15 @@
       "Könntest du erklären, was die IG Metall im Betrieb für dich als junge*n Beschäftigte*n tut?",
       "Weißt du, was ein Tarifvertrag für deine Ausbildungsvergütung oder dein Entgelt bedeutet?",
       "Kennst du den Unterschied zwischen Betriebsrat, JAV und IG Metall?"
-     ]
+     ],
+     "ast": ""
     },
     {
      "id": "J03",
      "name": "Weiterführende JAV-Seminare",
      "stufe": 2,
      "art": "spezialisierung",
+     "bereich": "jav",
      "punkte": [
       "Qualität der Ausbildung",
       "Arbeitsorganisation",
@@ -66,13 +75,15 @@
       "Ihr wollt die Ausbildungsqualität verbessern. Wüsstest du, wie ihr eine Befragung macht und daraus Forderungen ableitet?",
       "Könntest du eine JAV-Sitzung so planen und leiten, dass am Ende klare Aufgaben verteilt sind?",
       "Wüsstest du, wie ihr Auszubildende und dual Studierende erreicht, die sich bisher nicht für die JAV interessieren?"
-     ]
+     ],
+     "ast": ""
     },
     {
      "id": "J04",
      "name": "Jugend II",
      "stufe": 2,
      "art": "politisch",
+     "bereich": "politische_jugend",
      "punkte": [
       "Zwischen Solidarität und Konkurrenz",
       "Situation und Interessen junger Arbeitnehmer*innen im Betrieb II"
@@ -85,13 +96,15 @@
      "fragen": [
       "Jemand sagt: „Jeder ist sich selbst der Nächste.“ Könntest du erklären, warum Solidarität im Betrieb trotzdem trägt?",
       "Weißt du, wie Konkurrenz zwischen Standorten oder Beschäftigtengruppen entsteht und wem sie nützt?"
-     ]
+     ],
+     "ast": ""
     },
     {
      "id": "J05",
      "name": "Jugend III",
      "stufe": 3,
      "art": "politisch",
+     "bereich": "politische_jugend",
      "punkte": [
       "Aus der Geschichte lernen",
       "Global denken – lokal handeln!"
@@ -104,13 +117,15 @@
      "fragen": [
       "Könntest du erzählen, wie Gewerkschaften Rechte erkämpft haben, die heute selbstverständlich sind?",
       "Weißt du, wie Arbeitsbedingungen in anderen Ländern mit deinem Betrieb zusammenhängen, etwa über Lieferketten?"
-     ]
+     ],
+     "ast": ""
     },
     {
      "id": "J06",
      "name": "Politische Bildung",
      "stufe": 3,
      "art": "politisch",
+     "bereich": "politische_jugend",
      "punkte": [
       "Politische Jugendseminare",
       "Respekt! Kein Platz für Rassismus"
@@ -129,13 +144,15 @@
      "fragen": [
       "In der Berufsschule wird eine Mitschülerin wegen ihrer Herkunft beleidigt. Wüsstest du, wie du eingreifst?",
       "Könntest du erklären, warum Demokratie im Betrieb und in der Gesellschaft zusammengehören?"
-     ]
+     ],
+     "ast": ""
     },
     {
      "id": "J07",
      "name": "Referent*innenqualifizierung Jugend",
      "stufe": 4,
      "art": "referent",
+     "bereich": "referent",
      "punkte": [
       "in Abstimmung mit deiner Geschäftsstelle"
      ],
@@ -145,7 +162,8 @@
      ],
      "regional": false,
      "pflicht": false,
-     "fragen": []
+     "fragen": [],
+     "ast": ""
     }
    ]
   },
@@ -154,6 +172,10 @@
    "titel": "Betriebsrat",
    "farbe": "",
    "zielgruppe": "Für Betriebsrät*innen",
+   "themen": [
+    "BR kompakt - die Ausbildungsreihe für Betriebsräte",
+    "Bildung für Betriebsratsvorsitzende"
+   ],
    "einleitung": "<p>So kann dein Bildungsweg aussehen. Die Kästen zeigen, was nacheinander sinnvoll ist. Fängst du neu an, beginnst du beim ersten Kasten. Hast du schon Erfahrung, beantworte ein paar kurze Fragen: Dann siehst du, wo du einsteigen kannst.</p>",
    "haltestellen": [
     {
@@ -161,6 +183,7 @@
      "name": "Einstieg für Betriebsrät*innen (BR Einstieg)",
      "stufe": 1,
      "art": "einstieg",
+     "bereich": "einfuehrung",
      "punkte": [
       "früher BR I",
       "auch als Online-Seminar"
@@ -174,13 +197,15 @@
       "Ein Kollege fragt dich, wofür der Betriebsrat zuständig ist und wofür nicht. Könntest du ihm das erklären?",
       "Weißt du, wie zu einer Betriebsratssitzung eingeladen wird und wann ein Beschluss gültig ist?",
       "Kennst du deine Rechte und Pflichten als Betriebsratsmitglied, etwa Freistellung für Seminare und Schweigepflicht?"
-     ]
+     ],
+     "ast": ""
     },
     {
      "id": "B02",
      "name": "Grundlagenbildung: BR kompakt",
      "stufe": 2,
      "art": "grundlage",
+     "bereich": "grundlagen",
      "punkte": [
       "Ausbildungsreihe BR kompakt (6 Module)"
      ],
@@ -199,13 +224,15 @@
       "Der Arbeitgeber will kurzfristig Überstunden anordnen. Weißt du, wo der Betriebsrat mitbestimmt und wie ihr reagiert?",
       "Eine Einstellung liegt auf deinem Tisch. Kennst du die Frist und die Gründe, aus denen ihr die Zustimmung verweigern könnt?",
       "Die Geschäftsleitung plant, eine Abteilung zu verlagern. Weißt du, was Interessenausgleich und Sozialplan bedeuten?"
-     ]
+     ],
+     "ast": ""
     },
     {
      "id": "B03",
      "name": "Grundlagen Arbeitsrecht, Wirtschaft und Arbeits- und Gesundheitsschutz",
      "stufe": 3,
      "art": "grundlage",
+     "bereich": "grundlagen",
      "punkte": [
       "Grundlagen des Arbeitsrechts I–III",
       "Grundlagen des Arbeits- und Gesundheitsschutzes"
@@ -222,13 +249,15 @@
       "Eine Kollegin bekommt eine Abmahnung. Kannst du einschätzen, ob sie wirksam ist und was die Kollegin tun kann?",
       "Weißt du, was eine Gefährdungsbeurteilung ist und wer sie im Betrieb machen muss?",
       "Könntest du anhand der Zahlen grob sagen, wie es eurem Unternehmen wirtschaftlich geht?"
-     ]
+     ],
+     "ast": ""
     },
     {
      "id": "B04",
      "name": "Betriebspolitische Spezialisierung",
      "stufe": 4,
      "art": "spezialisierung",
+     "bereich": "schwerpunkt",
      "punkte": [
       "Kommunikation, Beratung, Öffentlichkeitsarbeit",
       "Mitbestimmung und Gestaltung betrieblicher Themen",
@@ -251,13 +280,15 @@
       "Du sitzt im Wirtschaftsausschuss oder einem Fachausschuss, etwa Arbeitsschutz oder IT. Weißt du genau, was dort deine Aufgaben und Rechte sind?",
       "Der Arbeitgeber will eine neue Software mit KI einführen. Weißt du, wo ihr mitbestimmt und was in eine Betriebsvereinbarung gehört?",
       "Könntest du eine Betriebsversammlung oder eine Info für die Belegschaft so vorbereiten, dass sie ankommt?"
-     ]
+     ],
+     "ast": ""
     },
     {
      "id": "B05",
      "name": "Politische Bildung",
      "stufe": 4,
      "art": "politisch",
+     "bereich": "politisch",
      "punkte": [
       "Gesellschaft, Ökonomie und Zukunft der Arbeit",
       "Geschichte und politische Kultur",
@@ -279,13 +310,15 @@
       "Im Pausenraum fallen abfällige Sprüche über Geflüchtete. Wüsstest du, wie du ruhig und mit Argumenten dagegenhältst?",
       "Könntest du erklären, wie die Mitbestimmung in Deutschland entstanden ist und warum sie keine Selbstverständlichkeit ist?",
       "Kannst du einschätzen, wie Weltwirtschaft, Klima- und Industriepolitik gerade deinen Betrieb verändern?"
-     ]
+     ],
+     "ast": ""
     },
     {
      "id": "B06",
      "name": "Referent*innenqualifizierung",
      "stufe": 5,
      "art": "referent",
+     "bereich": "referent",
      "punkte": [
       "Grundlagen: Wie organisiert man politische Lernprozesse?",
       "Konzeptschulungen für einzelne Themen",
@@ -299,24 +332,30 @@
      ],
      "regional": false,
      "pflicht": false,
-     "fragen": []
+     "fragen": [],
+     "ast": ""
     }
    ]
   },
   {
    "schluessel": "sbv",
-   "titel": "Schwerbehindertenvertretung",
+   "titel": "Teilhabepraxis (THP)",
    "farbe": "",
-   "zielgruppe": "Für die Schwerbehindertenvertretung",
+   "zielgruppe": "Für Schwerbehindertenvertreter*innen, ihre Stellvertreter*innen und Betriebsratsmitglieder",
+   "themen": [
+    "SBV und Teilhabepolitik"
+   ],
    "einleitung": "<p>So kann dein Bildungsweg aussehen. Die Kästen zeigen, was nacheinander sinnvoll ist. Fängst du neu an, beginnst du beim ersten Kasten. Hast du schon Erfahrung, beantworte ein paar kurze Fragen: Dann siehst du, wo du einsteigen kannst.</p>",
    "haltestellen": [
     {
      "id": "S01",
-     "name": "Teilhabepraxis I (THP I)",
+     "name": "Teilhabepraxis (THP) I",
      "stufe": 1,
      "art": "einstieg",
+     "bereich": "einfuehrung",
      "punkte": [
-      "Zentrale Aufgaben der Schwerbehindertenvertretung"
+      "Zentrale Aufgaben der Schwerbehindertenvertretung",
+      "1 Woche, auch online"
      ],
      "titel": [
       "Zentrale Aufgaben der Schwerbehindertenvertretung*"
@@ -327,15 +366,18 @@
       "Ein Kollege hat einen Grad der Behinderung von 30. Weißt du, wie er eine Gleichstellung beantragt und was sie ihm bringt?",
       "Weißt du, wann der Arbeitgeber dich als SBV beteiligen muss und was passiert, wenn er es nicht tut?",
       "Kennst du deine eigenen Rechte als Vertrauensperson, etwa Freistellung und Schulungsanspruch?"
-     ]
+     ],
+     "ast": ""
     },
     {
      "id": "S02",
-     "name": "Aufbauseminar (THP II)",
+     "name": "Teilhabepraxis (THP) II",
      "stufe": 2,
      "art": "grundlage",
+     "bereich": "grundlagen",
      "punkte": [
-      "Beschäftigungssicherung und Arbeitsgestaltung für Menschen mit einer (Schwer-)Behinderung"
+      "Beschäftigungssicherung und Arbeitsgestaltung für Menschen mit Behinderung",
+      "1 Woche"
      ],
      "titel": [
       "Beschäftigungssicherung und Arbeitsgestaltung für Menschen mit einer (Schwer-) Behinderung"
@@ -344,86 +386,71 @@
      "pflicht": false,
      "fragen": [
       "Eine schwerbehinderte Kollegin kann ihren Arbeitsplatz nicht mehr wie bisher ausfüllen. Wüsstest du, welche Hilfen es gibt und wer sie bezahlt?",
-      "Weißt du, wie du mit Inklusionsamt und Reha-Trägern zusammenarbeitest?",
-      "Könntest du an einer Inklusionsvereinbarung mitarbeiten?"
-     ]
+      "Weißt du, wie du mit Inklusionsamt und Reha-Trägern zusammenarbeitest?"
+     ],
+     "ast": ""
     },
     {
      "id": "S03",
-     "name": "Optional, hilfreich",
+     "name": "Sinnvoll im Anschluss: Arbeits- und Gesundheitsschutz I",
      "stufe": 3,
      "art": "optional",
+     "bereich": "einfuehrung",
      "punkte": [
-      "Besuch eines Seminars zum Arbeits- und Gesundheitsschutz oder BR I"
+      "nach THP I oder THP II",
+      "regionales Angebot"
      ],
-     "titel": [
-      "Grundlagen des Arbeits- und Gesundheitsschutzes",
-      "Einführung in die Betriebsratsarbeit (BR I)"
-     ],
-     "regional": false,
+     "titel": [],
+     "regional": true,
      "pflicht": false,
-     "fragen": []
+     "fragen": [],
+     "ast": ""
     },
     {
      "id": "S04",
-     "name": "Aufbauseminar (THP III)",
+     "name": "Teilhabepraxis (THP) III",
      "stufe": 4,
      "art": "grundlage",
+     "bereich": "grundlagen",
      "punkte": [
-      "Betriebliches Eingliederungsmanagement (BEM) – Arbeitsfähigkeit erhalten und sichern"
+      "Betriebliches Eingliederungsmanagement (BEM) – Arbeitsfähigkeit erhalten und sichern",
+      "1 Woche"
      ],
      "titel": [
       "Betriebliches Eingliederungsmanagement (BEM)*"
      ],
      "regional": false,
-     "pflicht": true,
+     "pflicht": false,
      "fragen": [
       "Ein Kollege war dieses Jahr acht Wochen krank. Weißt du, wie ein BEM abläuft und welche Rolle du dabei hast?",
       "Kennst du die Regeln für den Datenschutz im BEM?"
-     ]
+     ],
+     "ast": ""
     },
     {
      "id": "S05",
-     "name": "Vertiefungsseminare THP",
+     "name": "Betriebspolitische Spezialisierung",
      "stufe": 5,
      "art": "spezialisierung",
+     "bereich": "schwerpunkt",
      "punkte": [
-      "Qualitätscheck des BEM",
-      "Update Behindertenrecht",
-      "Gesundheitsschutz für SBVen",
-      "Rhetorikseminare"
+      "Umfassendes Antragsverfahren (aller Formulare) mit Widerspruchsschreiben",
+      "Gesundheitsschutz für die SBV",
+      "Kommunikation und Gesprächsführung für die SBV – Grundlagen"
      ],
      "titel": [
-      "Update Behindertenrecht 2027",
+      "Antragsverfahren zur Feststellung einer (Schwer-) Behinderung",
       "Gesundheitsschutz für Schwerbehindertenvertretungen",
-      "BEM: Beratungsgespräche professionell führen",
-      "Kommunikation und Gesprächsführung für die SBV*",
-      "Das Kündigungsverfahren - Beteiligungsrechte der SBV",
-      "Die Inklusionsvereinbarung - ein Schritt zum Erfolg"
+      "Kommunikation und Gesprächsführung für die SBV - Teil 1: Grundlagen"
      ],
      "regional": false,
      "pflicht": false,
      "fragen": [
-      "Kennst du die aktuellen Änderungen im Schwerbehindertenrecht und was sie für deine Arbeit bedeuten?",
+      "Der Antrag einer Kollegin auf einen Grad der Behinderung wird abgelehnt. Könntest du mit ihr einen Widerspruch schreiben?",
+      "Weißt du, wie du als SBV darauf achtest, dass die Gefährdungsbeurteilung auch schwerbehinderte Beschäftigte berücksichtigt?",
       "Wüsstest du, wie du ein schwieriges Beratungsgespräch führst, etwa wenn jemand Angst um den Arbeitsplatz hat?"
-     ]
-    },
-    {
-     "id": "S06",
-     "name": "Referent*innenqualifizierung",
-     "stufe": 6,
-     "art": "referent",
-     "punkte": [
-      "THP I leiten und gestalten",
-      "in Abstimmung mit deiner Geschäftsstelle"
      ],
-     "titel": [
-      "Erfahrungsaustausch für Referent*innen der Seminare \"Teilhabepraxis I\"",
-      "Wie organisiert man politische Lernprozesse?"
-     ],
-     "regional": false,
-     "pflicht": false,
-     "fragen": []
+     "ast": ""
     }
    ]
   },
@@ -432,6 +459,10 @@
    "titel": "Junge Beschäftigte",
    "farbe": "",
    "zielgruppe": "Für junge Arbeitnehmer*innen bis 27 Jahre",
+   "themen": [
+    "Jugend und JAV",
+    "Politische Jugendbildung"
+   ],
    "einleitung": "<p>So kann dein Bildungsweg aussehen. Die Kästen zeigen, was nacheinander sinnvoll ist. Fängst du neu an, beginnst du beim ersten Kasten. Hast du schon Erfahrung, beantworte ein paar kurze Fragen: Dann siehst du, wo du einsteigen kannst.</p>",
    "haltestellen": [
     {
@@ -439,6 +470,7 @@
      "name": "Jugend I",
      "stufe": 1,
      "art": "einstieg",
+     "bereich": "einfuehrung",
      "punkte": [
       "Situation und Interessen junger Arbeitnehmer*innen im Betrieb I"
      ],
@@ -449,26 +481,30 @@
       "Könntest du erklären, was die IG Metall im Betrieb für dich als junge*n Beschäftigte*n tut?",
       "Weißt du, was ein Tarifvertrag für deine Ausbildungsvergütung oder dein Entgelt bedeutet?",
       "Kennst du den Unterschied zwischen Betriebsrat, JAV und IG Metall?"
-     ]
+     ],
+     "ast": ""
     },
     {
      "id": "Y02",
      "name": "Regionale Tages- und Wochenendschulungen",
      "stufe": 1,
      "art": "optional",
+     "bereich": "einfuehrung",
      "punkte": [
       "bei deiner Geschäftsstelle oder im Bezirk"
      ],
      "titel": [],
      "regional": true,
      "pflicht": false,
-     "fragen": []
+     "fragen": [],
+     "ast": ""
     },
     {
      "id": "Y03",
      "name": "Jugend II",
      "stufe": 2,
      "art": "politisch",
+     "bereich": "politische_jugend",
      "punkte": [
       "Zwischen Solidarität und Konkurrenz",
       "Situation und Interessen junger Arbeitnehmer*innen im Betrieb II"
@@ -481,13 +517,15 @@
      "fragen": [
       "Jemand sagt: „Jeder ist sich selbst der Nächste.“ Könntest du erklären, warum Solidarität im Betrieb trotzdem trägt?",
       "Weißt du, wie Konkurrenz zwischen Standorten oder Beschäftigtengruppen entsteht und wem sie nützt?"
-     ]
+     ],
+     "ast": ""
     },
     {
      "id": "Y04",
      "name": "Jugend III",
      "stufe": 3,
      "art": "politisch",
+     "bereich": "politische_jugend",
      "punkte": [
       "Aus der Geschichte lernen",
       "Global denken – lokal handeln!"
@@ -500,13 +538,15 @@
      "fragen": [
       "Könntest du erzählen, wie Gewerkschaften Rechte erkämpft haben, die heute selbstverständlich sind?",
       "Weißt du, wie Arbeitsbedingungen in anderen Ländern mit deinem Betrieb zusammenhängen, etwa über Lieferketten?"
-     ]
+     ],
+     "ast": ""
     },
     {
      "id": "Y05",
      "name": "Politische Bildung",
      "stufe": 3,
      "art": "politisch",
+     "bereich": "politische_jugend",
      "punkte": [
       "Politische Jugendseminare",
       "Respekt! Kein Platz für Rassismus"
@@ -525,13 +565,15 @@
      "fragen": [
       "In der Berufsschule wird eine Mitschülerin wegen ihrer Herkunft beleidigt. Wüsstest du, wie du eingreifst?",
       "Könntest du erklären, warum Demokratie im Betrieb und in der Gesellschaft zusammengehören?"
-     ]
+     ],
+     "ast": ""
     },
     {
      "id": "Y06",
      "name": "Referent*innenqualifizierung Jugend",
      "stufe": 4,
      "art": "referent",
+     "bereich": "referent",
      "punkte": [
       "in Abstimmung mit deiner Geschäftsstelle"
      ],
@@ -541,7 +583,8 @@
      ],
      "regional": false,
      "pflicht": false,
-     "fragen": []
+     "fragen": [],
+     "ast": ""
     }
    ]
   },
@@ -550,6 +593,10 @@
    "titel": "Vertrauensleute",
    "farbe": "",
    "zielgruppe": "Für Vertrauensleute (VL) und aktive Beschäftigte",
+   "themen": [
+    "VL kompakt - die Ausbildungsreihe für Vertrauensleute",
+    "Mitglieder"
+   ],
    "einleitung": "<p>So kann dein Bildungsweg aussehen. Die Kästen zeigen, was nacheinander sinnvoll ist. Fängst du neu an, beginnst du beim ersten Kasten. Hast du schon Erfahrung, beantworte ein paar kurze Fragen: Dann siehst du, wo du einsteigen kannst.</p>",
    "haltestellen": [
     {
@@ -557,6 +604,7 @@
      "name": "Arbeitnehmer*innen I (A I)",
      "stufe": 1,
      "art": "einstieg",
+     "bereich": "einfuehrung",
      "punkte": [
       "Situation und Interessen von Arbeitnehmer*innen in Betrieb, Wirtschaft und Gesellschaft I"
      ],
@@ -567,13 +615,15 @@
       "Eine Kollegin fragt dich, warum sie in die IG Metall eintreten soll. Hättest du überzeugende Antworten?",
       "Könntest du erklären, wie ein Tarifvertrag zustande kommt und warum dabei die Mitglieder zählen?",
       "Weißt du, was Vertrauensleute im Betrieb tun und wie sie mit dem Betriebsrat zusammenarbeiten?"
-     ]
+     ],
+     "ast": ""
     },
     {
      "id": "V02",
      "name": "Regionale Einstiegsseminare",
      "stufe": 1,
      "art": "optional",
+     "bereich": "einfuehrung",
      "punkte": [
       "z. B. VL aktiv im Betrieb",
       "AO-Seminar",
@@ -582,13 +632,15 @@
      "titel": [],
      "regional": true,
      "pflicht": false,
-     "fragen": []
+     "fragen": [],
+     "ast": ""
     },
     {
      "id": "V03",
      "name": "Grundlagenbildung: VL kompakt",
      "stufe": 2,
      "art": "grundlage",
+     "bereich": "vl",
      "punkte": [
       "Ausbildungsreihe VL kompakt (4 Module)"
      ],
@@ -605,13 +657,15 @@
       "Die Tarifrunde beginnt. Wüsstest du, wie du Kolleg*innen direkt ansprichst und für eine Aktion gewinnst?",
       "Könntest du erklären, wie Gewinne, Löhne und Investitionen im Unternehmen zusammenhängen?",
       "Jemand sagt: „Die da oben machen eh, was sie wollen.“ Wüsstest du, wie du darauf reagierst?"
-     ]
+     ],
+     "ast": ""
     },
     {
      "id": "V04",
      "name": "Beteiligung und weiterführende Angebote",
      "stufe": 3,
      "art": "grundlage",
+     "bereich": "vl",
      "punkte": [
       "Qualifizierungsreihe Beteiligungskompetenz und betriebliche Durchsetzungsfähigkeit",
       "Seminare für VK-Leitungen",
@@ -634,13 +688,15 @@
      "fragen": [
       "Ihr wollt ein Problem im Betrieb gemeinsam mit den Beschäftigten lösen. Wüsstest du, wie ihr eine Beteiligungsaktion plant?",
       "Weißt du, wie man einen Vertrauenskörper organisiert: Sitzungen, Aufgaben, neue Vertrauensleute?"
-     ]
+     ],
+     "ast": ""
     },
     {
      "id": "V05",
      "name": "Betriebspolitische Spezialisierung (Auswahl)",
      "stufe": 4,
      "art": "spezialisierung",
+     "bereich": "schwerpunkt",
      "punkte": [
       "Antidiskriminierung",
       "Tarifpolitik (in einigen Bezirken)",
@@ -658,13 +714,15 @@
      "fragen": [
       "Eine Kollegin wird wegen ihres Kopftuchs abfällig behandelt. Wüsstest du, welche Rechte sie hat und was ihr als Vertrauensleute tun könnt?",
       "Weißt du, was der Manteltarifvertrag in deinem Bereich regelt, etwa Arbeitszeit und Zuschläge?"
-     ]
+     ],
+     "ast": ""
     },
     {
      "id": "V06",
      "name": "Politische Bildung",
      "stufe": 4,
      "art": "politisch",
+     "bereich": "politisch",
      "punkte": [
       "Gesellschaft, Ökonomie und Zukunft der Arbeit",
       "Geschichte und politische Kultur",
@@ -686,13 +744,15 @@
       "Im Pausenraum fallen abfällige Sprüche über Geflüchtete. Wüsstest du, wie du ruhig und mit Argumenten dagegenhältst?",
       "Könntest du erklären, wie die Mitbestimmung in Deutschland entstanden ist und warum sie keine Selbstverständlichkeit ist?",
       "Kannst du einschätzen, wie Weltwirtschaft, Klima- und Industriepolitik gerade deinen Betrieb verändern?"
-     ]
+     ],
+     "ast": ""
     },
     {
      "id": "V07",
      "name": "Referent*innenqualifizierung",
      "stufe": 5,
      "art": "referent",
+     "bereich": "referent",
      "punkte": [
       "Grundlagen: Wie organisiert man politische Lernprozesse?",
       "Konzeptschulungen für einzelne Themen",
@@ -706,7 +766,358 @@
      ],
      "regional": false,
      "pflicht": false,
-     "fragen": []
+     "fragen": [],
+     "ast": ""
+    }
+   ]
+  },
+  {
+   "schluessel": "wirtschaftsausschuss",
+   "titel": "Wirtschaftsausschuss",
+   "farbe": "",
+   "zielgruppe": "Für Mitglieder des Wirtschaftsausschusses und des Aufsichtsrats, Betriebsrät*innen, SBVen und Interessierte",
+   "themen": [
+    "Betriebswirtschaft, Personalentwicklung und weitere Arbeitsfelder"
+   ],
+   "einleitung": "<p>So kann dein Bildungsweg aussehen. Die Kästen zeigen, was nacheinander sinnvoll ist. Fängst du neu an, beginnst du beim ersten Kasten. Hast du schon Erfahrung, beantworte ein paar kurze Fragen: Dann siehst du, wo du einsteigen kannst.</p>",
+   "haltestellen": [
+    {
+     "id": "W01",
+     "name": "Einstieg für Betriebsrät*innen (BR Einstieg)",
+     "stufe": 1,
+     "art": "einstieg",
+     "bereich": "einfuehrung",
+     "punkte": [
+      "früher BR I",
+      "auch als Online-Seminar"
+     ],
+     "titel": [
+      "Einführung in die Betriebsratsarbeit (BR I)"
+     ],
+     "regional": true,
+     "pflicht": true,
+     "fragen": [
+      "Ein Kollege fragt dich, wofür der Betriebsrat zuständig ist und wofür nicht. Könntest du ihm das erklären?",
+      "Weißt du, wie zu einer Betriebsratssitzung eingeladen wird und wann ein Beschluss gültig ist?",
+      "Kennst du deine Rechte und Pflichten als Betriebsratsmitglied, etwa Freistellung für Seminare und Schweigepflicht?"
+     ],
+     "ast": "Betriebsrat"
+    },
+    {
+     "id": "W02",
+     "name": "Als Einstieg für BR empfohlen: BR kompakt",
+     "stufe": 2,
+     "art": "grundlage",
+     "bereich": "grundlagen",
+     "punkte": [
+      "Seminare der Reihe BR kompakt"
+     ],
+     "titel": [
+      "Mitbestimmung und Betriebsratshandeln",
+      "Personelle Maßnahmen und Betriebsratshandeln",
+      "Tarifverträge erfolgreich anwenden und umsetzen",
+      "Arbeitszeit - Gestaltungsmöglichkeiten des Betriebsrats",
+      "Arbeitsbedingungen gestalten",
+      "Betriebsänderung, Interessenausgleich und Sozialplan",
+      "BR kompakt *"
+     ],
+     "regional": false,
+     "pflicht": false,
+     "fragen": [
+      "Der Arbeitgeber will kurzfristig Überstunden anordnen. Weißt du, wo der Betriebsrat mitbestimmt und wie ihr reagiert?",
+      "Die Geschäftsleitung plant, eine Abteilung zu verlagern. Weißt du, was Interessenausgleich und Sozialplan bedeuten?"
+     ],
+     "ast": "Betriebsrat"
+    },
+    {
+     "id": "W03",
+     "name": "Als Einstieg für Vertrauensleute empfohlen: VL kompakt",
+     "stufe": 1,
+     "art": "grundlage",
+     "bereich": "vl",
+     "punkte": [
+      "Seminare der Reihe VL kompakt"
+     ],
+     "titel": [
+      "Grundlagen der Tarifpolitik - direkte Kommunikation",
+      "Gute Arbeit sichern – Zukunft gemeinsam gestalten",
+      "Stark durch Demokratie - stark für Demokratie!",
+      "Ökonomische Grundkenntnisse: Zusammenhänge verstehen - betrieblich aktiv werden!",
+      "Besondere Seminartermine der Reihe VL kompakt"
+     ],
+     "regional": false,
+     "pflicht": false,
+     "fragen": [
+      "Könntest du erklären, wie Gewinne, Löhne und Investitionen im Unternehmen zusammenhängen?",
+      "Die Tarifrunde beginnt. Wüsstest du, wie du Kolleg*innen direkt ansprichst und für eine Aktion gewinnst?"
+     ],
+     "ast": "Vertrauensleute"
+    },
+    {
+     "id": "W04",
+     "name": "Einführung in die Arbeit des Wirtschaftsausschusses",
+     "stufe": 3,
+     "art": "spezialisierung",
+     "bereich": "schwerpunkt",
+     "punkte": [
+      "Rechtliche Grundlagen und Organisation der Wirtschaftsausschussarbeit I"
+     ],
+     "titel": [
+      "Einführung in die Arbeit des Wirtschaftsausschusses"
+     ],
+     "regional": false,
+     "pflicht": false,
+     "fragen": [
+      "Du bist neu im Wirtschaftsausschuss. Weißt du, worüber der Arbeitgeber euch unterrichten muss und was ihr tut, wenn er es nicht tut?",
+      "Könntest du mit den anderen Mitgliedern ein Arbeitsprogramm für den Wirtschaftsausschuss aufstellen?",
+      "Weißt du, wie die Ergebnisse aus dem Wirtschaftsausschuss zum Betriebsrat kommen?"
+     ],
+     "ast": ""
+    },
+    {
+     "id": "W05",
+     "name": "Strategische Personalplanung im Wirtschaftsausschuss",
+     "stufe": 4,
+     "art": "spezialisierung",
+     "bereich": "schwerpunkt",
+     "punkte": [
+      "Den Wirtschaftsausschuss sinnvoll nutzen II"
+     ],
+     "titel": [
+      "Strategische Personalplanung im Wirtschaftsausschuss"
+     ],
+     "regional": false,
+     "pflicht": false,
+     "fragen": [
+      "Die Geschäftsleitung kündigt eine Umstrukturierung an. Weißt du, wie ihr früh erkennt, welche Arbeitsplätze in Gefahr sind?",
+      "Könntest du vom Arbeitgeber eine Personalplanung verlangen und sie mit der Unternehmensplanung abgleichen?"
+     ],
+     "ast": ""
+    },
+    {
+     "id": "W06",
+     "name": "Grundlagen der Betriebswirtschaft",
+     "stufe": 5,
+     "art": "grundlage",
+     "bereich": "grundlagen",
+     "punkte": [
+      "Den Wirtschaftsausschuss sinnvoll nutzen III"
+     ],
+     "titel": [
+      "Grundlagen der Betriebswirtschaft"
+     ],
+     "regional": false,
+     "pflicht": false,
+     "fragen": [
+      "Im Wirtschaftsausschuss wird die Unternehmensplanung vorgestellt. Könntest du nachvollziehen, wie sie zustande kommt?",
+      "Weißt du, wie eine Kosten- und Leistungsrechnung funktioniert und wo ihr kritisch nachfragen solltet?"
+     ],
+     "ast": ""
+    },
+    {
+     "id": "W07",
+     "name": "Bilanzanalyse leicht gemacht",
+     "stufe": 6,
+     "art": "spezialisierung",
+     "bereich": "schwerpunkt",
+     "punkte": [
+      "Den Wirtschaftsausschuss sinnvoll nutzen IV"
+     ],
+     "titel": [
+      "Bilanzanalyse leicht gemacht"
+     ],
+     "regional": false,
+     "pflicht": false,
+     "fragen": [
+      "Der Arbeitgeber erläutert euch den Jahresabschluss. Könntest du Bilanz und GuV lesen und gezielt nachfragen?",
+      "Weißt du, wie man aus der Bilanz Kennzahlen bildet und wo das Unternehmen Bilanzierungsspielräume nutzt?"
+     ],
+     "ast": ""
+    },
+    {
+     "id": "W08",
+     "name": "Weitere Spezialisierungen",
+     "stufe": 7,
+     "art": "spezialisierung",
+     "bereich": "schwerpunkt",
+     "punkte": [
+      "für WiA- und AR-Mitglieder, auch aus Konzernen und Unternehmensgruppen"
+     ],
+     "titel": [
+      "Wirtschaftsausschussarbeit in komplexen Unternehmensstrukturen*",
+      "Wie kann der Wirtschaftsausschuss Künstliche Intelligenz für die eigene Arbeit einsetzen?",
+      "Beteiligung von Belegschaften am Unternehmenskapital: Rolle des Betriebsrats",
+      "Das Unternehmen in der Krise",
+      "Neue Herausforderungen für mittelständische Betriebe",
+      "Stark verhandeln in schwierigen Zeiten",
+      "(Risiko)management - Analyse und strategische Planung",
+      "Teil 1: Bilanz und Kennzahlen",
+      "Teil 2: Wirtschaftsrecht und Finanzwissen",
+      "Teil 3: Kosten und Finanzrechnung",
+      "Standorte fair bewerten - Arbeitsplätze sichern!"
+     ],
+     "regional": false,
+     "pflicht": false,
+     "fragen": [
+      "Euer Betrieb gehört zu einem Konzern. Weißt du, wo die Entscheidungen fallen und wie ihr an die Informationen kommt?",
+      "Euch wird ein Standortvergleich vorgelegt, der nur auf Lohnkosten schaut. Könntest du dagegen fundiert argumentieren?",
+      "Das Unternehmen gerät in die Krise. Weißt du, welche Kennzahlen und Risiken ihr jetzt genau beobachten müsst?"
+     ],
+     "ast": ""
+    }
+   ]
+  },
+  {
+   "schluessel": "arbeitsschutz",
+   "titel": "Arbeits- und Gesundheitsschutz",
+   "farbe": "",
+   "zielgruppe": "Für Betriebsrät*innen, SBVen und alle, die sich im Betrieb um Arbeits- und Gesundheitsschutz kümmern",
+   "themen": [
+    "Gesundheit, Prävention, Arbeitsschutz"
+   ],
+   "einleitung": "<p>So kann dein Bildungsweg aussehen. Die Kästen zeigen, was nacheinander sinnvoll ist. Fängst du neu an, beginnst du beim ersten Kasten. Hast du schon Erfahrung, beantworte ein paar kurze Fragen: Dann siehst du, wo du einsteigen kannst.</p>",
+   "haltestellen": [
+    {
+     "id": "A01",
+     "name": "Arbeits- und Gesundheitsschutz I",
+     "stufe": 1,
+     "art": "einstieg",
+     "bereich": "einfuehrung",
+     "punkte": [
+      "auf regionaler Ebene: Geschäftsstelle oder Bildungsregion",
+      "1 Woche"
+     ],
+     "titel": [],
+     "regional": true,
+     "pflicht": false,
+     "fragen": [
+      "Ein Kollege klagt über Rückenschmerzen von seinem Arbeitsplatz. Weißt du, wer im Betrieb für den Arbeitsschutz verantwortlich ist und wo du ansetzt?",
+      "Kennst du die wichtigsten Gesetze im Arbeitsschutz, etwa Arbeitsschutzgesetz und Arbeitsstättenverordnung?",
+      "Weißt du, wo der Betriebsrat beim Arbeits- und Gesundheitsschutz mitbestimmt?"
+     ],
+     "ast": ""
+    },
+    {
+     "id": "A02",
+     "name": "AuG II – Grundlagen des Arbeits- und Gesundheitsschutzes",
+     "stufe": 2,
+     "art": "grundlage",
+     "bereich": "grundlagen",
+     "punkte": [
+      "2 Wochen am Stück oder in zwei Teilen",
+      "Teil 1: Grundlagen der Gefährdungsbeurteilung",
+      "Teil 2: Betriebliche Arbeitsschutzorganisation"
+     ],
+     "titel": [
+      "Grundlagen des Arbeits- und Gesundheitsschutzes",
+      "Grundlagen der Gefährdungsbeurteilung",
+      "Grundlagen der Gefährdungsbeurteilung (AuG 2 / Teil 1",
+      "Betriebliche Arbeitsschutzorganisation"
+     ],
+     "regional": false,
+     "pflicht": false,
+     "fragen": [
+      "In eurem Betrieb gibt es für viele Arbeitsplätze keine Gefährdungsbeurteilung. Wüsstest du, wie ihr sie einfordert und was hineingehört?",
+      "Könntest du erklären, wie ein Arbeitsschutzausschuss arbeitet und welche Rolle Fachkraft für Arbeitssicherheit und Betriebsärztin dort haben?",
+      "Weißt du, wie ihr Arbeitsschutz mit einer Betriebsvereinbarung verbindlich regelt?"
+     ],
+     "ast": ""
+    },
+    {
+     "id": "A03",
+     "name": "Sicher mit Gefahrstoffen umgehen",
+     "stufe": 3,
+     "art": "spezialisierung",
+     "bereich": "schwerpunkt",
+     "punkte": [
+      "2 Wochen am Stück oder als Ausbildungsreihe in drei Teilen",
+      "Gefährdung ermitteln – messen und beurteilen – durch Schutzmaßnahmen verhindern"
+     ],
+     "titel": [
+      "Sicher mit Gefahrstoffen umgehen",
+      "Teil 1: Gefährdungen durch Gefahrstoffe ermitteln",
+      "Teil 2: Gefährdungen und Gefahrstoffe messen und beurteilen",
+      "Teil 3: Gefährdungen durch Schutzmaßnahmen verhindern"
+     ],
+     "regional": false,
+     "pflicht": false,
+     "fragen": [
+      "In der Fertigung wird mit Lösemitteln gearbeitet. Weißt du, wie du prüfst, ob die Schutzmaßnahmen ausreichen?",
+      "Könntest du ein Sicherheitsdatenblatt lesen und daraus ableiten, was am Arbeitsplatz zu tun ist?"
+     ],
+     "ast": "Gefahrstoffe"
+    },
+    {
+     "id": "A04",
+     "name": "Belastungen reduzieren, Arbeitsplätze gestalten",
+     "stufe": 3,
+     "art": "spezialisierung",
+     "bereich": "schwerpunkt",
+     "punkte": [
+      "Lärm und Lasten reduzieren",
+      "Sicher arbeiten mit Arbeitsmitteln und Maschinen (BetrSichV)",
+      "Arbeitsstätten gesundheitsgerecht gestalten",
+      "Gute Arbeit im Büro, mobil und im Homeoffice",
+      "Leitmerkmalmethoden-Führerschein"
+     ],
+     "titel": [
+      "Lärm und Lasten reduzieren",
+      "Sicher arbeiten mit Arbeitsmitteln und Maschinen – Betriebssicherheitsverordnung (BetrSichV)",
+      "Arbeitsstätten gesundheitsgerecht gestalten",
+      "New modern? Gute Arbeit im Büro, mobil und im Homeoffice",
+      "Leitmerkmalmethoden-Führerschein"
+     ],
+     "regional": false,
+     "pflicht": false,
+     "fragen": [
+      "An einem Arbeitsplatz wird schwer gehoben und es ist laut. Wüsstest du, wie ihr die Belastung messt und senkt?",
+      "Eine neue Maschine soll aufgestellt werden. Weißt du, was die Betriebssicherheitsverordnung dafür verlangt?",
+      "Im Homeoffice klagen Kolleg*innen über Rücken und Augen. Weißt du, welche Regeln dort gelten?"
+     ],
+     "ast": "Ergonomie und Arbeitsstätten"
+    },
+    {
+     "id": "A05",
+     "name": "Psychische Belastungen und Zusammenarbeit von BR und SBV",
+     "stufe": 3,
+     "art": "spezialisierung",
+     "bereich": "schwerpunkt",
+     "punkte": [
+      "Psychische Belastungen: ermitteln – beurteilen – verhindern",
+      "Psychologische Ersthilfe im Betrieb für BR und SBV",
+      "Zusammenarbeit zwischen BR und SBV in der Gefährdungsbeurteilung"
+     ],
+     "titel": [
+      "Psychische Belastungen bei der Arbeit: Ermitteln - Beurteilen - Verhindern",
+      "Psychologische Ersthilfe im Betrieb als BR und SBV",
+      "Zusammenarbeit zwischen SBV und Betriebsrat in der Gefährdungsbeurteilung"
+     ],
+     "regional": false,
+     "pflicht": false,
+     "fragen": [
+      "In einer Abteilung häufen sich Krankmeldungen wegen Stress. Wüsstest du, wie ihr psychische Belastungen in der Gefährdungsbeurteilung erfasst?",
+      "Eine Kollegin bricht im Gespräch mit dir zusammen. Wüsstest du, wie du ihr in dem Moment hilfst und wohin du sie weitervermittelst?",
+      "Weißt du, wie Betriebsrat und SBV bei der Gefährdungsbeurteilung zusammenarbeiten?"
+     ],
+     "ast": "Psychische Belastungen"
+    },
+    {
+     "id": "A06",
+     "name": "Referent*innenqualifizierung",
+     "stufe": 4,
+     "art": "referent",
+     "bereich": "referent",
+     "punkte": [
+      "Fit als Referent*in des Seminars „Arbeits- und Gesundheitsschutz I“",
+      "in Abstimmung mit deiner Geschäftsstelle"
+     ],
+     "titel": [
+      "Fit als Referent*in des Seminars \"Arbeits- und Gesundheitsschutz I\""
+     ],
+     "regional": false,
+     "pflicht": false,
+     "fragen": [],
+     "ast": ""
     }
    ]
   }

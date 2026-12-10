@@ -610,9 +610,15 @@ class BI_Kacheln {
 			$atts['text'] = '';
 		}
 
+		// Oberzeile der Reihe („Ausbildungsreihe Transformation") – nur, wenn
+		// auch der Titel aus der Reihe kommt. Wer der Kachel eine eigene
+		// Überschrift gibt, hat sie selbst formuliert; eine Zeile darüber, die
+		// nicht zu ihr passt, wäre dann ungefragt dazugekommen.
+		$oberzeile = '';
 		if ( $reihe_ok ) {
 			if ( '' === trim( $atts['titel'] ) ) {
 				$atts['titel'] = get_the_title( $reihe );
+				$oberzeile     = BI_Reihen::oberzeile( $reihe->ID );
 			}
 			if ( ! $ohne_text && '' === trim( $atts['text'] ) ) {
 				$atts['text'] = self::reihe_teaser( $reihe );
@@ -763,6 +769,9 @@ class BI_Kacheln {
 				<span class="bi-kachel-media"><?php echo $img_html; ?></span>
 			<?php endif; ?>
 			<span class="bi-kachel-body">
+				<?php if ( '' !== $oberzeile ) : ?>
+					<span class="bi-kachel-oberzeile"><?php echo esc_html( $oberzeile ); ?></span>
+				<?php endif; ?>
 				<?php if ( '' !== trim( $atts['titel'] ) ) : ?>
 					<<?php echo $h_tag; ?> class="bi-kachel-titel"><?php echo esc_html( $atts['titel'] ); ?></<?php echo $h_tag; ?>>
 				<?php endif; ?>

@@ -541,7 +541,7 @@ class BI_Registration {
 						<ol class="bi-wiz__teile">
 							<?php foreach ( $teile['liste'] as $t ) : ?>
 								<li class="bi-wiz__teil">
-									<span class="bi-wiz__teil-nr">Teil <?php echo esc_html( $t['teil'] ); ?></span>
+									<span class="bi-wiz__teil-nr"><?php echo esc_html( BI_Reihen::teil_name( $t['teil'], $t['id'] ) ); ?></span>
 									<span class="bi-wiz__teil-titel"><?php echo esc_html( $t['titel'] ); ?></span>
 									<span class="bi-wiz__teil-meta"><?php echo esc_html( trim( $t['termin'] . ( $t['ort'] ? ' · ' . $t['ort'] : '' ) ) ); ?></span>
 								</li>
@@ -889,7 +889,7 @@ class BI_Registration {
 			. '<span class="bi-wiz__summary-val">' . esc_html( $teile['gruppe'] . ' · ' . $teile['umfang'] ) . '</span></div>';
 		foreach ( $teile['liste'] as $t ) {
 			$wert = trim( $t['titel'] . ' – ' . $t['termin'] . ( $t['ort'] ? ', ' . $t['ort'] : '' ) );
-			echo '<div class="bi-wiz__summary-item"><span class="bi-wiz__summary-label">Teil ' . (int) $t['teil'] . '</span>'
+			echo '<div class="bi-wiz__summary-item"><span class="bi-wiz__summary-label">' . esc_html( BI_Reihen::teil_name( $t['teil'], $t['id'] ) ) . '</span>'
 				. '<span class="bi-wiz__summary-val">' . esc_html( $wert ) . '</span></div>';
 		}
 		echo '</div>';
@@ -920,7 +920,7 @@ class BI_Registration {
 						<?php foreach ( $termine as $teil => $sid ) :
 							$info = self::seminar_info( $sid ); ?>
 							<div class="bi-wiz__summary-item">
-								<span class="bi-wiz__summary-label">Teil <?php echo (int) $teil; ?></span>
+								<span class="bi-wiz__summary-label"><?php echo esc_html( BI_Reihen::teil_name( $teil, $sid ) ); ?></span>
 								<span class="bi-wiz__summary-val"><?php echo esc_html( trim( $info['title'] . ' – ' . $info['termin'] . ( $info['ort'] ? ', ' . $info['ort'] : '' ) ) ); ?></span>
 							</div>
 						<?php endforeach; ?>
