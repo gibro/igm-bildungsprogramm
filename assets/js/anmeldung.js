@@ -11,6 +11,7 @@
     var form = root.querySelector('.bi-wiz__form');
     if (!form) return; // Erfolgs-Screen o. Ä. -> keine Logik
 
+    var english = root.getAttribute('lang') === 'en';
     var steps   = Array.prototype.slice.call(form.querySelectorAll('.bi-wiz__step'));
     var items   = Array.prototype.slice.call(form.querySelectorAll('.bi-wiz__step-item'));
     var fill    = form.querySelector('.bi-wiz__progress-fill');
@@ -100,7 +101,7 @@
       if (!box) return;
       var items = reviewItems();
       if (!items.length) {
-        box.innerHTML = '<p class="bi-wiz__review-empty">Bitte fülle die vorherigen Schritte aus.</p>';
+        box.innerHTML = '<p class="bi-wiz__review-empty">' + (english ? 'Complete the previous steps.' : 'Bitte fülle die vorherigen Schritte aus.') + '</p>';
         return;
       }
       box.innerHTML = items.map(function (it) {
@@ -121,7 +122,7 @@
       if (fill) fill.style.width = Math.round(((step + 1) / total) * 100) + '%';
       if (curEl) curEl.textContent = String(step + 1);
       if (back) back.hidden = (step === 0);
-      if (primary) primary.textContent = (step === total - 1) ? 'Verbindlich anmelden' : 'Weiter →';
+      if (primary) primary.textContent = (step === total - 1) ? (english ? 'Submit registration' : 'Verbindlich anmelden') : (english ? 'Next →' : 'Weiter →');
       renderReview();
     }
 

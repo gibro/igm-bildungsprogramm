@@ -74,7 +74,11 @@ class BI_Registration {
 		}
 		$url   = '';
 		$pages = get_posts( array( 'post_type' => 'page', 'post_status' => 'publish', 'posts_per_page' => 100, 'fields' => 'ids' ) );
+		$english_page = (int) BI_Settings::get( 'english_search_page_id' );
 		foreach ( $pages as $pid ) {
+			if ( $english_page === (int) $pid ) {
+				continue;
+			}
 			if ( has_shortcode( (string) get_post_field( 'post_content', $pid ), 'bi_seminarsuche' ) ) {
 				$url = get_permalink( $pid );
 				break;
@@ -246,13 +250,15 @@ class BI_Registration {
 	}
 
 	/** Seminar-Infos für Sidebar/Übersicht/Erfolg */
-	private static function seminar_info( $id ) {
+	private static function seminar_info( $id, $english = false ) {
 		$start = get_post_meta( $id, '_bi_startdatum', true );
 		$end   = get_post_meta( $id, '_bi_enddatum', true );
 		$ort   = wp_get_object_terms( $id, BI_TAX_ORT, array( 'fields' => 'names' ) );
 
 		$termin = '';
-		if ( $start ) {
+		if ( $start && $english ) {
+			$termin = $end && $end !== $start ? date( 'j M', strtotime( $start ) ) . ' – ' . date( 'j M Y', strtotime( $end ) ) : date( 'j M Y', strtotime( $start ) );
+		} elseif ( $start ) {
 			$termin = date_i18n( 'd.m.', strtotime( $start ) );
 			if ( $end && $end !== $start ) {
 				$termin .= ' – ' . date_i18n( 'd.m.Y', strtotime( $end ) );
@@ -351,13 +357,17 @@ class BI_Registration {
 		}
 		$reihe_id = intval( $atts['reihe'] ) ?: intval( bi_get( 'reihe' ) );
 
+		$english = 'en' === bi_get( 'bi_lang' );
+		if ( $english && ( $reihe_id || ! bi_in_english_selection( $seminar_id ) ) ) {
+			return '<div class="bi-wiz-note" lang="en">This seminar is unavailable in the English seminar search.</div>';
+		}
 		$state = bi_get( 'bi_anmeldung' );
 
 		// Erfolgs-Screen
 		if ( 'ok' === $state ) {
 			return $reihe_id
 				? self::render_success_reihe( $reihe_id, self::termine_aus_request() )
-				: self::render_success( $seminar_id );
+				: self::render_success( $seminar_id, $english );
 		}
 
 		// Auf Fehlerseiten stehen wieder Eingaben im Formular – die dürfen kein
@@ -399,6 +409,9 @@ class BI_Registration {
 		// Adresse aus der URL stammt und jede getippte Zahl tragen kann.
 		$nur_komplett = BI_Reihen::nur_komplett( $seminar_id );
 		if ( $nur_komplett ) {
+			if ( $english ) {
+				return '<div class="bi-wiz-note" lang="en">This seminar can only be booked as part of the full seminar series.</div>';
+			}
 			$zurueck = get_permalink( $nur_komplett );
 			return '<div class="bi-wiz-note"><p><strong>Dieses Seminar ist Teil einer Ausbildungsreihe</strong>, '
 				. 'die sich nur vollständig buchen lässt. Eine Anmeldung zu einem einzelnen Teil ist nicht möglich.</p>'
@@ -428,11 +441,15 @@ class BI_Registration {
 				$grund = ' Die Anmeldung läuft hier über die Geschäftsstelle.';
 			}
 
+			if ( $english ) {
+				return '<div class="bi-wiz-note" lang="en">Direct registration is unavailable for this seminar. See the <a href="'
+					. esc_url( add_query_arg( 'bi_lang', 'en', get_permalink( $seminar_id ) ) ) . '">seminar details</a> for more information.</div>';
+			}
 			return '<div class="bi-wiz-note">Für dieses Seminar ist keine Direktanmeldung möglich.'
 				. esc_html( $grund ) . ( $link ? ' ' . $link : '' ) . '</div>';
 		}
 
-		return self::render_form( array( 'termine' => array( 0 => $seminar_id ) ), $state );
+		return self::render_form( array( 'termine' => array( 0 => $seminar_id ) ), $state, $english );
 	}
 
 	/**
@@ -441,7 +458,7 @@ class BI_Registration {
 	 * @param array  $buchung reihe_id, durchgang, termine (teil => post_id).
 	 * @param string $state   Zustand aus der URL (err/limit/fail).
 	 */
-	private static function render_form( $buchung, $state ) {
+	private static function render_form( $buchung, $state, $english = false ) {
 		$reihe_id  = (int) ( $buchung['reihe_id'] ?? 0 );
 		$termine   = (array) $buchung['termine'];
 		$ids       = array_values( array_map( 'intval', $termine ) );
@@ -468,7 +485,7 @@ class BI_Registration {
 		// Buchungs-Button erreicht, sein Aufruf ist also der Klick auf „Jetzt buchen".
 		BI_Tracking::track( 'formular', $erste );
 
-		$info = self::seminar_info( $erste );
+		$info = self::seminar_info( $erste, $english );
 		// Freistellung: Bei einer Reihe muss die Angabe zu allen Teilen passen,
 		// also zählt der Durchschnitt nicht, sondern die Schnittmenge – was nur bei
 		// einem Teil erlaubt ist, ist für die Reihe keine gültige Freistellung.
@@ -477,14 +494,29 @@ class BI_Registration {
 		// Teil für alle – eine Anmeldung, ein Satz Angaben; zwei verschiedene
 		// Formulare in einem Vorgang gäbe es keine sinnvolle Reihenfolge für.
 		$steps     = self::form_steps( self::formular_key( $erste ) );
+		if ( $english ) {
+			$notices = array(
+				'err' => 'Check your entries. Some required fields are missing or invalid.',
+				'limit' => 'Too many registrations were submitted in a short time. Try again in about an hour or contact your local IG Metall office.',
+				'fail' => 'Your registration could not be saved. Your entries are still in the form. Please try again or contact your local IG Metall office.',
+			);
+			$notice = $notices[ $state ] ?? '';
+			foreach ( $steps as &$step ) {
+				foreach ( array( 'title', 'sub', 'desc' ) as $part ) {
+					$step[ $part ] = self::english_text( $step[ $part ] );
+				}
+			}
+			unset( $step );
+		}
 		$letzte    = count( $steps ) - 1;
 		$teile     = $ist_reihe ? self::reihe_info( $reihe_id, $buchung['durchgang'] ?? 0, $termine ) : null;
 
 		ob_start();
 		?>
-		<div class="bi-wiz" style="--accent:#E2001A;--sidebar-bg:#E2001A;">
+		<div class="bi-wiz"<?php if ( $english ) : ?> lang="en"<?php endif; ?> style="--accent:#E2001A;--sidebar-bg:#E2001A;">
 			<form class="bi-wiz__form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" novalidate>
 				<input type="hidden" name="action" value="bi_anmeldung">
+				<?php if ( $english ) : ?><input type="hidden" name="bi_lang" value="en"><?php endif; ?>
 				<input type="hidden" name="seminar_id" value="<?php echo esc_attr( $erste ); ?>">
 				<?php if ( $ist_reihe ) : ?>
 					<input type="hidden" name="reihe_id" value="<?php echo esc_attr( $reihe_id ); ?>">
@@ -493,11 +525,11 @@ class BI_Registration {
 				<input type="hidden" name="redirect" value="<?php echo esc_url( self::current_url() ); ?>">
 				<?php wp_nonce_field( 'bi_anmeldung', 'bi_anmeldung_nonce' ); ?>
 				<?php echo self::timestamp_field(); // phpcs:ignore – intern escaped ?>
-				<div class="bi-wiz__hp" aria-hidden="true"><label>Bitte leer lassen<input type="text" name="bi_hp" tabindex="-1" autocomplete="off"></label></div>
+				<div class="bi-wiz__hp" aria-hidden="true"><label><?php echo $english ? 'Leave this field empty' : 'Bitte leer lassen'; ?><input type="text" name="bi_hp" tabindex="-1" autocomplete="off"></label></div>
 
 				<!-- Sidebar -->
 				<aside class="bi-wiz__sidebar">
-					<div class="bi-wiz__eyebrow"><?php echo esc_html( $ist_reihe ? 'Anmeldung zur Ausbildungsreihe' : 'Seminaranmeldung' ); ?></div>
+					<div class="bi-wiz__eyebrow"><?php echo esc_html( $english ? 'Seminar registration' : ( $ist_reihe ? 'Anmeldung zur Ausbildungsreihe' : 'Seminaranmeldung' ) ); ?></div>
 					<h2 class="bi-wiz__title"><?php echo esc_html( $ist_reihe ? $teile['titel'] : $info['title'] ); ?></h2>
 					<div class="bi-wiz__divider"></div>
 					<?php if ( $ist_reihe ) : ?>
@@ -517,12 +549,12 @@ class BI_Registration {
 						</ol>
 					<?php else : ?>
 					<div class="bi-wiz__info">
-						<?php if ( $info['termin'] ) : ?><div class="bi-wiz__info-row"><span class="bi-wiz__info-label">Termin</span><span class="bi-wiz__info-val"><?php echo esc_html( $info['termin'] ); ?></span></div><?php endif; ?>
-						<?php if ( $info['ort'] ) : ?><div class="bi-wiz__info-row"><span class="bi-wiz__info-label">Seminarort</span><span class="bi-wiz__info-val"><?php echo esc_html( $info['ort'] ); ?></span></div><?php endif; ?>
-						<?php if ( $info['zentrum'] ) : ?><div class="bi-wiz__info-row"><span class="bi-wiz__info-label">Zuständiges Bildungszentrum</span><span class="bi-wiz__info-val"><?php echo esc_html( $info['zentrum'] ); ?></span></div><?php endif; ?>
+						<?php if ( $info['termin'] ) : ?><div class="bi-wiz__info-row"><span class="bi-wiz__info-label"><?php echo $english ? 'Date' : 'Termin'; ?></span><span class="bi-wiz__info-val"><?php echo esc_html( $info['termin'] ); ?></span></div><?php endif; ?>
+						<?php if ( $info['ort'] ) : ?><div class="bi-wiz__info-row"><span class="bi-wiz__info-label"><?php echo $english ? 'Venue' : 'Seminarort'; ?></span><span class="bi-wiz__info-val"><?php echo esc_html( $info['ort'] ); ?></span></div><?php endif; ?>
+						<?php if ( $info['zentrum'] ) : ?><div class="bi-wiz__info-row"><span class="bi-wiz__info-label"><?php echo $english ? 'Responsible training centre' : 'Zuständiges Bildungszentrum'; ?></span><span class="bi-wiz__info-val"><?php echo esc_html( $info['zentrum'] ); ?></span></div><?php endif; ?>
 						<div class="bi-wiz__info-cols">
-							<?php if ( $info['nummer'] ) : ?><div class="bi-wiz__info-row"><span class="bi-wiz__info-label">Seminarnummer</span><span class="bi-wiz__info-val"><?php echo esc_html( $info['nummer'] ); ?></span></div><?php endif; ?>
-							<?php if ( $info['ansprechpartner'] ) : ?><div class="bi-wiz__info-row"><span class="bi-wiz__info-label">Ansprechpartner*in</span><span class="bi-wiz__info-val"><?php echo esc_html( $info['ansprechpartner'] ); ?></span></div><?php endif; ?>
+							<?php if ( $info['nummer'] ) : ?><div class="bi-wiz__info-row"><span class="bi-wiz__info-label"><?php echo $english ? 'Seminar number' : 'Seminarnummer'; ?></span><span class="bi-wiz__info-val"><?php echo esc_html( $info['nummer'] ); ?></span></div><?php endif; ?>
+							<?php if ( $info['ansprechpartner'] ) : ?><div class="bi-wiz__info-row"><span class="bi-wiz__info-label"><?php echo $english ? 'Contact person' : 'Ansprechpartner*in'; ?></span><span class="bi-wiz__info-val"><?php echo esc_html( $info['ansprechpartner'] ); ?></span></div><?php endif; ?>
 						</div>
 					</div>
 					<?php endif; ?>
@@ -544,7 +576,7 @@ class BI_Registration {
 				<!-- Formularpanel -->
 				<div class="bi-wiz__panel">
 					<div class="bi-wiz__panel-head">
-						<div class="bi-wiz__counter">Schritt <span class="bi-wiz__cur">1</span> von <?php echo count( $steps ); ?></div>
+						<div class="bi-wiz__counter"><?php echo $english ? 'Step' : 'Schritt'; ?> <span class="bi-wiz__cur">1</span> <?php echo $english ? 'of' : 'von'; ?> <?php echo count( $steps ); ?></div>
 						<div class="bi-wiz__progress"><span class="bi-wiz__progress-fill" style="width:<?php echo esc_attr( round( 100 / count( $steps ) ) ); ?>%"></span></div>
 					</div>
 
@@ -556,15 +588,15 @@ class BI_Registration {
 						$c = self::category( $st['category'] ); ?>
 						<section class="bi-wiz__step<?php echo 0 === $i ? ' is-active' : ''; ?>" data-step="<?php echo $i; ?>">
 							<div class="bi-wiz__badge bi-wiz__badge--<?php echo esc_attr( $st['category'] ); ?>">
-								<span class="bi-wiz__badge-dot" style="background:<?php echo esc_attr( $c['dot'] ); ?>"></span><?php echo esc_html( $c['label'] ); ?>
+								<span class="bi-wiz__badge-dot" style="background:<?php echo esc_attr( $c['dot'] ); ?>"></span><?php echo esc_html( $english ? self::english_text( $c['label'] ) : $c['label'] ); ?>
 							</div>
 							<h2 class="bi-wiz__step-h2"><?php echo esc_html( $st['title'] ); ?></h2>
 							<p class="bi-wiz__step-desc"><?php echo esc_html( $st['desc'] ); ?></p>
-							<div class="bi-wiz__msg" hidden>Bitte fülle die markierten Pflichtfelder korrekt aus.</div>
+							<div class="bi-wiz__msg" hidden><?php echo $english ? 'Complete the highlighted required fields.' : 'Bitte fülle die markierten Pflichtfelder korrekt aus.'; ?></div>
 
 							<div class="bi-wiz__grid">
 								<?php foreach ( $st['fields'] as $key => $f ) {
-									echo self::render_field( $key, $f, $old[ $key ] ?? '', $frei_opts ); // phpcs:ignore – intern escaped
+									echo self::render_field( $key, $f, $old[ $key ] ?? '', $frei_opts, $english ); // phpcs:ignore – intern escaped
 								} ?>
 							</div>
 
@@ -574,25 +606,27 @@ class BI_Registration {
 							      // Absendeknopf verschwinden lassen.
 							if ( $i === $letzte ) : ?>
 								<div class="bi-wiz__review">
-									<div class="bi-wiz__review-title">Deine Angaben</div>
+									<div class="bi-wiz__review-title"><?php echo $english ? 'Your details' : 'Deine Angaben'; ?></div>
 									<div class="bi-wiz__review-list" data-review>
-										<p class="bi-wiz__review-empty">Bitte fülle die vorherigen Schritte aus.</p>
+										<p class="bi-wiz__review-empty"><?php echo $english ? 'Complete the previous steps.' : 'Bitte fülle die vorherigen Schritte aus.'; ?></p>
 									</div>
 								</div>
-								<?php echo $ist_reihe ? self::summary_card_reihe( $teile ) : self::summary_card( $info ); // phpcs:ignore ?>
+								<?php echo $ist_reihe ? self::summary_card_reihe( $teile ) : self::summary_card( $info, $english ); // phpcs:ignore ?>
 								<label class="bi-wiz__consent">
 									<input type="checkbox" name="datenschutz" value="1" data-req="1">
 									<span><?php echo $ist_reihe
 										? 'Ich melde mich verbindlich zu <strong>allen oben genannten Teilen</strong> der Ausbildungsreihe an und habe die Hinweise zur Verarbeitung meiner personenbezogenen Daten zur Kenntnis genommen.'
-										: 'Ich melde mich verbindlich an und habe die Hinweise zur Verarbeitung meiner personenbezogenen Daten zur Kenntnis genommen.'; // phpcs:ignore ?> <span class="bi-wiz__req">*</span></span>
+										: ( $english
+											? 'I understand that my registration is binding and acknowledge the information on how my personal data is processed.'
+											: 'Ich melde mich verbindlich an und habe die Hinweise zur Verarbeitung meiner personenbezogenen Daten zur Kenntnis genommen.' ); // phpcs:ignore ?> <span class="bi-wiz__req">*</span></span>
 								</label>
 							<?php endif; ?>
 						</section>
 					<?php endforeach; ?>
 
 					<div class="bi-wiz__footer">
-						<button type="button" class="bi-wiz__back" hidden>← Zurück</button>
-						<button type="submit" class="bi-wiz__primary">Weiter →</button>
+						<button type="button" class="bi-wiz__back" hidden><?php echo $english ? '← Back' : '← Zurück'; ?></button>
+						<button type="submit" class="bi-wiz__primary"><?php echo $english ? 'Next →' : 'Weiter →'; ?></button>
 					</div>
 				</div>
 			</form>
@@ -601,8 +635,91 @@ class BI_Registration {
 		return ob_get_clean();
 	}
 
+	/** Standardtexte des vorhandenen Formulars. Gespeicherte Feldwerte bleiben gleich. */
+	private static function english_text( $text ) {
+		$labels = array(
+			'Persönliche Angaben' => 'Personal details',
+			'Privat' => 'Personal',
+			'Name und Anschrift der teilnehmenden Person.' => 'Name and address of the participant.',
+			'Kontakt & Mitgliedschaft' => 'Contact and membership',
+			'Wie wir dich erreichen und deine IG-Metall-Mitgliedschaft.' => 'Your contact details and IG Metall membership.',
+			'Betrieb & Funktion' => 'Employer and role',
+			'Dienstlich' => 'Work',
+			'Angaben zu Arbeitgeber, Funktion und Freistellung.' => 'Details about your employer, role and leave entitlement.',
+			'Abschluss' => 'Review and submit',
+			'Wünsche ergänzen und Anmeldung absenden.' => 'Add any requests and submit your registration.',
+			'Private Angaben' => 'Personal details',
+			'Dienstliche Angaben' => 'Work details',
+			'Anrede' => 'Salutation',
+			'Titel' => 'Title',
+			'z. B. Dr.' => 'e.g. Dr',
+			'Vorname' => 'First name',
+			'Nachname' => 'Last name',
+			'Straße & Hausnummer' => 'Street and house number',
+			'Musterstraße 12' => '12 Example Street',
+			'PLZ' => 'Postcode',
+			'Ort' => 'City',
+			'Beispielort' => 'Example city',
+			'Telefon' => 'Phone',
+			'Mobiltelefon' => 'Mobile phone',
+			'E-Mail' => 'Email',
+			'name@beispiel.de' => 'name@example.org',
+			'Bist du Mitglied der IG Metall?' => 'Are you an IG Metall member?',
+			'Mitgliedsnummer' => 'Membership number',
+			'z. B. 1234567890' => 'e.g. 1234567890',
+			'Ich willige ein, dass meine hier angegebenen personenbezogenen Daten von der IG Metall im Rahmen des Anmeldeprozesses verarbeitet werden.' => 'I consent to IG Metall processing the personal data I provide for this registration.',
+			'Die Einwilligung kann jederzeit für die Zukunft widerrufen werden, z. B. an datenschutz@igmetall.de.' => 'You can withdraw your consent for future processing at any time, for example by emailing datenschutz@igmetall.de.',
+			'Betrieb / Arbeitgeber' => 'Company / employer',
+			'Name des Unternehmens' => 'Company name',
+			'Straße & Hausnummer (Betrieb)' => 'Work street and house number',
+			'Werkstraße 1' => '1 Example Street',
+			'PLZ (Betrieb)' => 'Work postcode',
+			'Bestimmt die zuständige Geschäftsstelle.' => 'Used to identify your local IG Metall office.',
+			'Ort (Betrieb)' => 'Work city',
+			'E-Mail (Betrieb)' => 'Work email',
+			'personal@beispiel-gmbh.de' => 'hr@example.org',
+			'Dienstliche Adresse, z. B. von Personalabteilung oder Betriebsrat.' => 'Work email address, for example for HR or the works council.',
+			'Funktion im Betriebsrat' => 'Role on the works council',
+			'Freistellung nach' => 'Leave entitlement under',
+			'Bemerkungen / Sonstiges' => 'Comments and requests',
+			'Anmerkungen zur Anreise, besondere Wünsche o. Ä.' => 'Travel notes, special requests or other information.',
+			'Bitte wählen' => 'Please select',
+			'Frau' => 'Ms',
+			'Herr' => 'Mr',
+			'Divers' => 'Diverse',
+			'Keine Angabe' => 'Prefer not to say',
+			'Ja' => 'Yes',
+			'Nein' => 'No',
+			'BR-Mitglied' => 'Works council member',
+			'BR-Vorsitz' => 'Works council chair',
+			'stellv. BR-Vorsitz' => 'Deputy works council chair',
+			'Ersatzmitglied' => 'Substitute member',
+			'JAV' => 'Youth and trainee representative',
+			'Schwerbehindertenvertretung' => 'Representative for severely disabled employees',
+			'Bildungsurlaub' => 'Educational leave',
+			'Bildungszeit' => 'Educational leave',
+			'Seminar' => 'Seminar',
+			'Nummer' => 'Number',
+			'Termin' => 'Date',
+			'Seminarort' => 'Venue',
+			'Bildungszentrum' => 'Training centre',
+			'Zuständiges Bildungszentrum' => 'Responsible training centre',
+			'Seminarnummer' => 'Seminar number',
+			'Ansprechpartner*in' => 'Contact person',
+			'Rückfragen' => 'Questions',
+		);
+		return $labels[ $text ] ?? $text;
+	}
+
 	/** Einzelfeld rendern */
-	private static function render_field( $key, $f, $val, $frei_opts ) {
+	private static function render_field( $key, $f, $val, $frei_opts, $english = false ) {
+		if ( $english ) {
+			foreach ( array( 'label', 'placeholder', 'hint' ) as $part ) {
+				if ( isset( $f[ $part ] ) ) {
+					$f[ $part ] = self::english_text( $f[ $part ] );
+				}
+			}
+		}
 		$id   = 'bi_' . $key;
 		$req  = ! empty( $f['required'] );
 		$full = ! empty( $f['full'] );
@@ -638,7 +755,7 @@ class BI_Registration {
 					esc_attr( $key ),
 					esc_attr( $ov ),
 					checked( $cur, $ov, false ),
-					esc_html( $ol )
+					esc_html( $english ? self::english_text( $ol ) : $ol )
 				);
 			}
 			echo '</div>';
@@ -681,11 +798,12 @@ class BI_Registration {
 				// Bei einer Zuordnung („vegan|Vegan") fehlt die leere Auswahl,
 				// die eine Aufzählung als ersten Eintrag mitbringt.
 				if ( $opts && ! BI_Anmeldefelder::ist_liste( $opts ) ) {
-					echo '<option value="">Bitte wählen</option>';
+					echo '<option value="">' . ( $english ? 'Please select' : 'Bitte wählen' ) . '</option>';
 				}
 				foreach ( $opts as $ov => $ol ) {
 					$ov    = is_int( $ov ) ? $ol : $ov;
 					$label = '' === $ol ? 'Bitte wählen' : $ol;
+					$label = $english ? self::english_text( $label ) : $label;
 					echo '<option value="' . esc_attr( $ov ) . '"' . selected( $cur, $ov, false ) . '>' . esc_html( $label ) . '</option>';
 				}
 				echo '</select>';
@@ -704,10 +822,10 @@ class BI_Registration {
 				}
 				echo '<select class="bi-wiz__input bi-wiz__select" id="' . esc_attr( $id ) . '" name="' . esc_attr( $key ) . '"' . $reqa . '>';
 				if ( ! $single ) {
-					echo '<option value="">Bitte wählen</option>';
+					echo '<option value="">' . ( $english ? 'Please select' : 'Bitte wählen' ) . '</option>';
 				}
 				foreach ( $frei_opts as $opt ) {
-					echo '<option value="' . esc_attr( $opt ) . '"' . selected( $val, $opt, false ) . '>' . esc_html( $opt ) . '</option>';
+					echo '<option value="' . esc_attr( $opt ) . '"' . selected( $val, $opt, false ) . '>' . esc_html( $english ? self::english_text( $opt ) : $opt ) . '</option>';
 				}
 				echo '</select>';
 				break;
@@ -739,7 +857,7 @@ class BI_Registration {
 	}
 
 	/** Übersichtskarte in Schritt 4 */
-	private static function summary_card( $info ) {
+	private static function summary_card( $info, $english = false ) {
 		$rows = array(
 			'Seminar'         => $info['title'],
 			'Nummer'          => $info['nummer'],
@@ -748,8 +866,9 @@ class BI_Registration {
 			'Bildungszentrum' => $info['zentrum'] ?? '',
 		);
 		ob_start();
-		echo '<div class="bi-wiz__summary"><div class="bi-wiz__summary-title">Deine Anmeldung im Überblick</div><div class="bi-wiz__summary-list">';
+		echo '<div class="bi-wiz__summary"><div class="bi-wiz__summary-title">' . ( $english ? 'Registration summary' : 'Deine Anmeldung im Überblick' ) . '</div><div class="bi-wiz__summary-list">';
 		foreach ( $rows as $label => $value ) {
+			$label = $english ? self::english_text( $label ) : $label;
 			if ( '' === trim( (string) $value ) ) {
 				continue;
 			}
@@ -815,24 +934,30 @@ class BI_Registration {
 	}
 
 	/** Erfolgs-Screen */
-	private static function render_success( $seminar_id ) {
-		$info  = $seminar_id ? self::seminar_info( $seminar_id ) : array( 'title' => '', 'nummer' => '', 'termin' => '', 'ansprechpartner' => '' );
-		$reset = remove_query_arg( array( 'bi_anmeldung', 'old', 'e' ) );
+	private static function render_success( $seminar_id, $english = false ) {
+		$info = $seminar_id ? self::seminar_info( $seminar_id, $english ) : array( 'title' => '', 'nummer' => '', 'termin' => '', 'ansprechpartner' => '' );
+		$overview = $english ? bi_english_search_url() : self::uebersicht_url();
 		ob_start();
 		?>
-		<div class="bi-wiz bi-wiz--success" style="--accent:#E2001A;">
+		<div class="bi-wiz bi-wiz--success"<?php if ( $english ) : ?> lang="en"<?php endif; ?> style="--accent:#E2001A;">
 			<div class="bi-wiz__success">
 				<div class="bi-wiz__success-circle">✓</div>
-				<h2 class="bi-wiz__success-h2">Anmeldung übermittelt</h2>
-				<p class="bi-wiz__success-text">Vielen Dank! Deine Anmeldung<?php echo $info['title'] ? ' für das Seminar <strong>' . esc_html( $info['title'] ) . '</strong>' : ''; ?> ist eingegangen. Eine Bestätigung erhältst du per E-Mail.</p>
+				<h2 class="bi-wiz__success-h2"><?php echo $english ? 'Registration submitted' : 'Anmeldung übermittelt'; ?></h2>
+				<?php if ( $english ) : ?>
+					<p class="bi-wiz__success-text">Thank you. We received your registration<?php echo $info['title'] ? ' for <strong>' . esc_html( $info['title'] ) . '</strong>' : ''; ?>. You will receive a confirmation email.</p>
+				<?php else : ?>
+					<p class="bi-wiz__success-text">Vielen Dank! Deine Anmeldung<?php echo $info['title'] ? ' für das Seminar <strong>' . esc_html( $info['title'] ) . '</strong>' : ''; ?> ist eingegangen. Eine Bestätigung erhältst du per E-Mail.</p>
+				<?php endif; ?>
 				<?php if ( $info['nummer'] || $info['termin'] || $info['ansprechpartner'] ) : ?>
 					<div class="bi-wiz__success-box">
-						<?php if ( $info['nummer'] ) : ?><div class="bi-wiz__summary-item"><span class="bi-wiz__summary-label">Seminarnummer</span><span class="bi-wiz__summary-val"><?php echo esc_html( $info['nummer'] ); ?></span></div><?php endif; ?>
-						<?php if ( $info['termin'] ) : ?><div class="bi-wiz__summary-item"><span class="bi-wiz__summary-label">Termin</span><span class="bi-wiz__summary-val"><?php echo esc_html( $info['termin'] ); ?></span></div><?php endif; ?>
-						<?php if ( $info['ansprechpartner'] ) : ?><div class="bi-wiz__summary-item"><span class="bi-wiz__summary-label">Rückfragen</span><span class="bi-wiz__summary-val"><?php echo esc_html( $info['ansprechpartner'] ); ?></span></div><?php endif; ?>
+						<?php if ( $info['nummer'] ) : ?><div class="bi-wiz__summary-item"><span class="bi-wiz__summary-label"><?php echo $english ? 'Seminar number' : 'Seminarnummer'; ?></span><span class="bi-wiz__summary-val"><?php echo esc_html( $info['nummer'] ); ?></span></div><?php endif; ?>
+						<?php if ( $info['termin'] ) : ?><div class="bi-wiz__summary-item"><span class="bi-wiz__summary-label"><?php echo $english ? 'Date' : 'Termin'; ?></span><span class="bi-wiz__summary-val"><?php echo esc_html( $info['termin'] ); ?></span></div><?php endif; ?>
+						<?php if ( $info['ansprechpartner'] ) : ?><div class="bi-wiz__summary-item"><span class="bi-wiz__summary-label"><?php echo $english ? 'Questions' : 'Rückfragen'; ?></span><span class="bi-wiz__summary-val"><?php echo esc_html( $info['ansprechpartner'] ); ?></span></div><?php endif; ?>
 					</div>
 				<?php endif; ?>
-				<a class="bi-wiz__success-btn" href="<?php echo esc_url( self::uebersicht_url() ); ?>">Zur Seminarübersicht</a>
+				<?php if ( $overview ) : ?>
+					<a class="bi-wiz__success-btn" href="<?php echo esc_url( $overview ); ?>"><?php echo $english ? 'Back to seminar search' : 'Zur Seminarübersicht'; ?></a>
+				<?php endif; ?>
 			</div>
 		</div>
 		<?php
@@ -1090,6 +1215,10 @@ class BI_Registration {
 		// Hosts zwar ebenfalls abweisen, aber ins wp-admin umleiten – dort landet
 		// eine anmeldende Person auf der Loginmaske statt auf der Anmeldeseite.
 		$redirect = wp_validate_redirect( esc_url_raw( bi_post( 'redirect' ) ), self::anmeldung_page_url() ?: home_url() );
+		$english = 'en' === bi_post( 'bi_lang' );
+		if ( $english ) {
+			$redirect = add_query_arg( 'bi_lang', 'en', $redirect );
+		}
 
 		if ( ! wp_verify_nonce( bi_post( 'bi_anmeldung_nonce' ), 'bi_anmeldung' ) ) {
 			wp_safe_redirect( add_query_arg( 'bi_anmeldung', 'err', $redirect ) );
@@ -1098,6 +1227,9 @@ class BI_Registration {
 
 		$seminar_id = (int) bi_post( 'seminar_id' );
 		$reihe_id   = (int) bi_post( 'reihe_id' );
+		if ( $english && ( $reihe_id || ! bi_in_english_selection( $seminar_id ) ) ) {
+			wp_die( 'This seminar is unavailable in the English seminar search.', 'Seminar unavailable', array( 'response' => 404 ) );
+		}
 
 		// Honeypot und Zeitfalle: beides kann nur ein Automat auslösen. Beide melden
 		// bewusst Erfolg zurück, damit ein Bot nicht erkennt, woran er gescheitert ist.
@@ -1217,6 +1349,9 @@ class BI_Registration {
 		// auch wenn das Formular später umgebaut oder gelöscht wird – die
 		// Detailansicht gruppiert danach.
 		$data['_formular'] = $formular;
+		if ( $english ) {
+			$data['_lang'] = 'en';
+		}
 
 		// Doppelte Anmeldung derselben Person innerhalb weniger Minuten: kommt im
 		// Alltag durch Doppelklick oder Zurück-Taste zustande. Für die anmeldende

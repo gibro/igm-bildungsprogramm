@@ -3,7 +3,7 @@
  * Plugin Name:       Bildungsprogramm
  * Plugin URI:        https://bildung.igmetall.de/
  * Description:        Eigenständiges Seminar-/Veranstaltungssystem: Such- & Filterleiste, CSV-Import für Präsenz- und Online-Seminare sowie PLZ-Geschäftsstellen, Anmeldeformular mit konfigurierbaren Mail-Triggern. Unabhängig von Formidable.
- * Version:           1.164.0
+ * Version:           1.165.1
  * Author:            IG Metall Bildung
  * Text Domain:       bi-seminarsuche
  * Requires at least: 5.8
@@ -46,7 +46,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Direktaufruf verhindern
 }
 
-define( 'BI_VERSION', '1.164.0' );
+define( 'BI_VERSION', '1.165.1' );
 define( 'BI_DB_VERSION', '10' ); // Schema-Version der eigenen Tabellen (Upgrade via dbDelta)
 define( 'BI_FILE', __FILE__ );
 define( 'BI_PATH', plugin_dir_path( __FILE__ ) );
@@ -685,6 +685,21 @@ function bi_seminar_post_types() {
 /** Ist die Post-ID ein Seminar (Präsenz oder Online)? */
 function bi_is_seminar_post( $post_id ) {
 	return in_array( get_post_type( (int) $post_id ), bi_seminar_post_types(), true );
+}
+
+/** Gehört der veröffentlichte Termin zur englischen Seminarauswahl? */
+function bi_in_english_selection( $post_id ) {
+	if ( ! bi_is_seminar_post( $post_id ) || 'publish' !== get_post_status( $post_id ) || ! BI_CPT::is_visible( $post_id ) ) {
+		return false;
+	}
+	$number = strtoupper( trim( (string) get_post_meta( $post_id, '_bi_seminarnummer', true ) ) );
+	return in_array( $number, (array) BI_Settings::get( 'english_seminar_numbers' ), true );
+}
+
+/** Rücksprung zur Seite mit der englischen Suche. */
+function bi_english_search_url() {
+	$page = (int) BI_Settings::get( 'english_search_page_id' );
+	return $page && 'publish' === get_post_status( $page ) ? (string) get_permalink( $page ) : '';
 }
 
 /** Ist die Post-ID ein Online-Seminar? */

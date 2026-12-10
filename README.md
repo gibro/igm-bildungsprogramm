@@ -177,6 +177,84 @@ wird über GET-Parameter (`?thema=…&ort=…`, Mehrfachwerte pipe-getrennt) –
 Filterseiten sind damit verlinkbar und bookmarkfähig. Angezeigt werden nur
 kommende, sichtbare Seminare, sortiert nach Startdatum.
 
+#### Englische Landingpage
+
+1. Unter **Einstellungen → Suche** im Plugin die Seminarnummern für die
+   englische Landingpage eintragen, eine pro Zeile.
+2. Eine WordPress-Seite mit englischem Seitentitel und Einleitung anlegen und
+   den Shortcode `[bi_seminarsuche lang="en" auswahl="englisch"]` einfügen.
+3. Unter **Einstellungen → Suche** diese Seite als englische Landingpage
+   auswählen, damit der Zurück-Link dorthin führt.
+
+Für die erste Auswahl sind diese Seminarnummern vorgesehen:
+
+```text
+K00027260
+B00027216
+K00027434
+K00027071
+B00027375
+K00027234
+K00028070
+B00027118
+B00027220
+```
+
+Titel, Beschreibungen und weitere redaktionelle Angaben werden am vorhandenen
+Seminar gepflegt. Bei `B00027220` steht die polnische Durchführung im englischen
+Seminartext. Die englische Suche führt zu Detailseiten mit `bi_lang=en`. Bei
+Direktanmeldungen bleibt diese Sprache beim Formular, bei Validierungsfehlern
+und auf der Bestätigungsseite erhalten. Die vorhandenen Teilnehmer-Mail-Trigger
+versenden bei englischen Anmeldungen eine englische Sofortbestätigung. Das
+vom Plugin erzeugte Seminar-PDF erscheint auf dem englischen Weg ebenfalls
+auf Englisch. Redaktionelle Angaben sowie hochgeladene Themenpläne und
+Dateianhänge brauchen englische Fassungen, sofern sie dort angeboten werden.
+Ist eine deutsche Beschlussvorlage angehängt, die Anhänge für diese Seminare
+vor Veröffentlichung im bestehenden Benachrichtigungsregelwerk prüfen.
+
+**Abnahme in WordPress**
+
+- Die angezeigten Termine mit der Liste abgleichen. Nur sichtbare, kommende
+  Termine sollen im Ergebnis und in den Suchvorschlägen auftauchen.
+- Auf Mobilgeräten und am Desktop Filter anwenden, zurücksetzen und vom
+  Seminardetail zur gefilterten Liste zurückgehen. Bei mehreren Ergebnisseiten
+  muss eine Filteränderung wieder auf Seite 1 führen.
+- Pro vorkommendem Anmeldeweg einen Testtermin prüfen. Bei Direktanmeldung erst
+  eine ungültige und dann eine gültige Anmeldung abschicken. Bestätigungsseite,
+  aufgezeichnete Teilnehmendenmail und etwaige Anhänge kontrollieren.
+- Die deutsche Suche und die deutsche Direktanmeldung zusätzlich prüfen.
+
+**Vor der Freigabe mit den echten Seminaren prüfen**
+
+- Bei einer nur komplett buchbaren Reihe führt die Detailseite zur deutschen
+  Reihenseite. Die englische Direktanmeldung gilt für einzeln buchbare
+  Seminare. Prüfen, ob einer der ausgewählten Termine nur als Reihe buchbar ist.
+- Englische Teilnehmendenmails nutzen einen festen Bestätigungstext und werden
+  sofort gesendet. Prüfen, ob die bisherige Vorlage verpflichtende Angaben
+  enthält oder ein anderer Versandzeitpunkt benötigt wird. Redaktionell
+  geänderte Formularlabels und eigene Felder auf Englisch kontrollieren.
+- Links mit `thema`, `ziel` oder `frei` können die englische Suche einschränken.
+  Diese Filter haben dort keine Bedienelemente. Für die Navigation mit der
+  ungefilterten Landingpage-URL starten.
+- Nach Änderungen an der Nummernliste bei aktivem Seitencache unter
+  **Einstellungen → Suche** auf **Cache jetzt leeren** klicken. Anschließend
+  auch ohne Anmeldung im WordPress-Backend prüfen, welche Termine sichtbar sind.
+
+**Lokaler Prüfstand**
+
+Mit fiktiven Seminaren geprüft sind Filter und Suchvorschläge, Seitennummerierung,
+Direktanmeldung mit Fehler- und Erfolgsfall, Bestätigungsmails, PDF,
+Geschäftsstellenanfrage und Webinar-Link. Die deutsche Suche und Direktanmeldung
+wurden als Vergleich mitgeprüft. Die Branch-Dateien bestanden `php -l`, die
+PHPCompatibility-Prüfung ab PHP 7.4 und den ESLint-Lauf mit Basisregeln für Browser-JavaScript.
+Die Abnahme der neun echten Seminare steht aus.
+
+`lang="en"` stellt die Suchoberfläche auf Englisch. `auswahl="englisch"`
+begrenzt die Treffer und Suchvorschläge auf die gespeicherten Seminarnummern.
+Eine leere Liste liefert keine Treffer. Auf der englischen Seite stehen die
+Filter für Format, Programm, Bildungszentrum und Zeitraum zur Verfügung.
+Seminartitel und -inhalt kommen aus den vorhandenen Seminarbeiträgen.
+
 #### Wie viele Seminare auf eine Seite kommen (seit 1.124.0)
 
 Zwischen der Filterleiste und der Trefferliste steht rechtsbündig die Wahl

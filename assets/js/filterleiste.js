@@ -77,11 +77,11 @@
 
   function el(html) { var d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; }
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function fmtRange(f, t) {
-    function d(s) { var a = s.split('-'); return a[2] + '.' + a[1] + '.' + a[0].slice(2); }
+  function fmtRange(f, t, english) {
+    function d(s) { var a = s.split('-'); return english ? a[2] + '/' + a[1] + '/' + a[0] : a[2] + '.' + a[1] + '.' + a[0].slice(2); }
     if (f && t) return d(f) + ' – ' + d(t);
-    if (f) return 'ab ' + d(f);
-    if (t) return 'bis ' + d(t);
+    if (f) return (english ? 'From ' : 'ab ') + d(f);
+    if (t) return (english ? 'To ' : 'bis ') + d(t);
     return '';
   }
 
@@ -112,13 +112,21 @@
     if (cfg) { for (var k in cfg) { if (Object.prototype.hasOwnProperty.call(cfg, k)) CONFIG[k] = cfg[k]; } }
 
     var standalone = !!CONFIG.standalone;
+    var english = !!CONFIG.english;
+
+    // Kopf der Karte auf der englischen Seite: Die deutschen Vorgaben oben
+    // gelten nur, solange kein eigener Text über die Konfiguration kommt.
+    if (english) {
+      if (CONFIG.kicker === 'Bildungsprogramm') CONFIG.kicker = 'Education programme';
+      if (CONFIG.title === 'Seminar finden') CONFIG.title = 'Find a seminar';
+    }
 
     // Diese Trefferliste samt Filtern für den Zurück-Link der Detailseiten
     // merken (siehe zurueck.js). Nur die Ergebnisseite ist ein Ziel, auf das
     // sich zurückkehren lohnt – die Suchmaske hält ihre Auswahl ohnehin nur
     // im Browser und hätte nach dem Absprung nichts mehr zu zeigen.
     if (!standalone) {
-      try { sessionStorage.setItem('biSuche', window.location.pathname + window.location.search); } catch (e) {}
+      try { sessionStorage.setItem(english && CONFIG.englishSelection ? 'biSucheEn' : 'biSuche', window.location.pathname + window.location.search); } catch (e) {}
     }
     /* Der graue Hinweis unter dem Suchfeld nennt seit 1.107.0 auch, WAS die
        Suche liest: Sie vergleicht nicht mehr nur den Titel, sondern alle
@@ -127,6 +135,7 @@
        tippt weiter nur Titelwörter ein. Seit 1.108.0 steht dort auch, dass es
        beim Tippen Vorschläge gibt – ein Kasten, der erst beim zweiten Zeichen
        aufgeht, wird sonst schlicht übersehen. */
+    if (!CONFIG.hint && english) CONFIG.hint = 'Search all seminar information. Suggestions appear as you type. Press Enter to search.';
     if (!CONFIG.hint) CONFIG.hint = standalone
       ? 'Suche über alle Seminardaten · Vorschläge beim Tippen · dann Suche starten'
       : 'Suche über alle Seminardaten · Vorschläge beim Tippen, Enter sucht · Filter wirken sofort';
@@ -158,7 +167,10 @@
         scheduleRefresh();
       } else {
         try { sessionStorage.setItem('biOpenPanel', state.open || ''); } catch (e) {}
-        window.location.search = p.toString();
+        var target = new URL(CONFIG.firstPageUrl || window.location.href, window.location.href);
+        target.search = p.toString();
+        target.hash = window.location.hash;
+        window.location.href = target.href;
       }
     }
 
@@ -252,7 +264,7 @@
       acItems.forEach(function (it, i) {
         if (it.typ !== gruppe) {
           gruppe = it.typ;
-          html += '<div class="bi-ac-head" role="presentation">' + escapeHtml(AC_TITEL[gruppe] || '') + '</div>';
+          html += '<div class="bi-ac-head" role="presentation">' + escapeHtml(english && gruppe === 'seminar' ? 'Seminars' : (AC_TITEL[gruppe] || '')) + '</div>';
         }
         var aktiv = (i === acActive);
         html += '<div class="bi-ac-item' + (aktiv ? ' is-active' : '') + '" role="option" id="' + acId(i) + '"' +
@@ -293,6 +305,8 @@
       var body = new URLSearchParams();
       body.set('action', 'bi_suche_vorschlag');
       body.set('q', text);
+      if (CONFIG.english) body.set('bi_english_ui', '1');
+      if (CONFIG.englishSelection) body.set('bi_english_selection', '1');
       if (CONFIG.programm) body.set('bi_force_programm', CONFIG.programm);
       if (CONFIG.form) body.set('bi_force_form', CONFIG.form);
 
@@ -498,9 +512,10 @@
       var count = rootEl.getAttribute('data-bi-count') || '';
       var num, lbl;
       if (count !== '' && total !== '' && count !== total) {
-        num = count; lbl = 'von ' + total + ' Seminaren';
+        num = count; lbl = english ? 'of ' + total + ' seminars' : 'von ' + total + ' Seminaren';
       } else {
-        num = count !== '' ? count : total; lbl = 'buchbare Seminare';
+        num = count !== '' ? count : total;
+        lbl = english ? (num === '1' ? 'seminar available' : 'seminars available') : 'buchbare Seminare';
       }
       var head = '<div class="bi-head">' +
         '<div><div class="bi-kicker">' + escapeHtml(CONFIG.kicker) + '</div>' +
@@ -519,10 +534,10 @@
       var search = el('<div class="bi-search"><span class="bi-search-icon">' + svg('search', 20) + '</span>' +
         '<input type="search" enterkeyhint="search" autocomplete="off" spellcheck="false"' +
         ' role="combobox" aria-autocomplete="list" aria-expanded="false" aria-haspopup="listbox"' +
-        ' aria-controls="bi-ac-' + acSeq + '" aria-label="Seminare durchsuchen"' +
-        ' placeholder="Suchbegriff eingeben und Enter drücken – gesucht wird in allen Seminardaten">' +
-        (shown ? '<button class="bi-search-clear" aria-label="Suche löschen">' + svg('x', 15, 2) + '</button>' : '') +
-        '<div class="bi-ac" id="bi-ac-' + acSeq + '" role="listbox" aria-label="Vorschläge" hidden></div>' +
+        ' aria-controls="bi-ac-' + acSeq + '" aria-label="' + (english ? 'Search seminars' : 'Seminare durchsuchen') + '"' +
+        ' placeholder="' + (english ? 'Enter a search term and press Enter' : 'Suchbegriff eingeben und Enter drücken – gesucht wird in allen Seminardaten') + '">' +
+        (shown ? '<button class="bi-search-clear" aria-label="' + (english ? 'Clear search' : 'Suche löschen') + '">' + svg('x', 15, 2) + '</button>' : '') +
+        '<div class="bi-ac" id="bi-ac-' + acSeq + '" role="listbox" aria-label="' + (english ? 'Suggestions' : 'Vorschläge') + '" hidden></div>' +
         '</div>');
       var input = search.querySelector('input');
       input.value = shown;
@@ -594,7 +609,7 @@
          da, weil sie sonst niemand findet. Das UND bleibt die Vorgabe: Wer
          nichts aufklappt, sucht wie immer. Was hier steht, muss zu
          BI_Suche::operatorwoerter() passen. */
-      card.appendChild(el(
+      if (!english) card.appendChild(el(
         '<details class="bi-suchtipps"><summary>Suche verfeinern</summary>' +
         '<ul>' +
         '<li><code>arbeitsrecht bonn</code> beide Wörter müssen vorkommen</li>' +
@@ -659,23 +674,24 @@
 
       var chips = collectChips(p);
       if (chips.length) {
-        var active = el('<div class="bi-active"><span class="bi-active-label">Aktive Filter</span></div>');
+        var active = el('<div class="bi-active"><span class="bi-active-label">' + (english ? 'Active filters' : 'Aktive Filter') + '</span></div>');
         chips.forEach(function (c) {
           var chip = el('<span class="bi-chip"><span class="bi-chip-cat">' + c.cat + '</span>' +
             '<span>' + escapeHtml(c.label) + '</span>' +
-            '<button class="bi-chip-x" aria-label="Filter entfernen">' + svg('x', 12, 2.4) + '</button></span>');
+            '<button class="bi-chip-x" aria-label="' + (english ? 'Remove filter' : 'Filter entfernen') + '">' + svg('x', 12, 2.4) + '</button></span>');
           chip.querySelector('.bi-chip-x').addEventListener('click', c.onRemove);
           active.appendChild(chip);
         });
-        var reset = el('<button class="bi-reset" type="button">Alle zurücksetzen</button>');
+        var reset = el('<button class="bi-reset" type="button">' + (english ? 'Reset all' : 'Alle zurücksetzen') + '</button>');
         reset.addEventListener('click', function () {
           /* „Alle zurücksetzen" meint die Filter, nicht die Ansicht: Die unter
              der Liste gewählte Listenlänge (?bi_pro_seite) bleibt stehen. Sie
              ist keine Aussage darüber, welche Seminare gesucht werden. */
-          var leer = new URLSearchParams();
-          var pps = params().get('bi_pro_seite');
-          if (pps) leer.set('bi_pro_seite', pps);
-          apply(leer);
+          var clean = params();
+          (CONFIG.filterParams || queryKeys(CONFIG)).forEach(function (key) { clean.delete(key); });
+          clean.delete('paged');
+          typedQ = null;
+          apply(clean);
         });
         active.appendChild(reset);
         card.appendChild(active);
@@ -713,10 +729,10 @@
       var isDate = cat.type === 'daterange';
       var hasSel = isDate ? !!(p.get(cat.fromParam) || p.get(cat.toParam)) : getVals(p, cat.param, cat.multi).length > 0;
 
-      var head = el('<div class="bi-panel-head"><span class="bi-panel-title">' + cat.label + ' wählen</span>' +
+      var head = el('<div class="bi-panel-head"><span class="bi-panel-title">' + (english ? 'Select ' + cat.label.toLowerCase() : cat.label + ' wählen') + '</span>' +
         '<div class="bi-panel-actions">' +
-        (hasSel ? '<button class="bi-link" type="button">zurücksetzen</button>' : '') +
-        '<button class="bi-panel-close" aria-label="Schließen">' + svg('x', 16, 2) + '</button></div></div>');
+        (hasSel ? '<button class="bi-link" type="button">' + (english ? 'Reset' : 'zurücksetzen') + '</button>' : '') +
+        '<button class="bi-panel-close" aria-label="' + (english ? 'Close' : 'Schließen') + '">' + svg('x', 16, 2) + '</button></div></div>');
       var clear = head.querySelector('.bi-link');
       if (clear) clear.addEventListener('click', function () {
         var pp = params();
@@ -749,8 +765,8 @@
     function renderDatePanel(cat, p) {
       var wrap = el('<div></div>');
       var presets = el('<div class="bi-presets">' +
-        '<button class="bi-preset" data-preset="month" type="button">Diesen Monat</button>' +
-        '<button class="bi-preset" data-preset="next3" type="button">Nächste 3 Monate</button></div>');
+        '<button class="bi-preset" data-preset="month" type="button">' + (english ? 'This month' : 'Diesen Monat') + '</button>' +
+        '<button class="bi-preset" data-preset="next3" type="button">' + (english ? 'Next 3 months' : 'Nächste 3 Monate') + '</button></div>');
       function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
       presets.querySelectorAll('.bi-preset').forEach(function (b) {
         b.addEventListener('click', function () {
@@ -763,9 +779,10 @@
       });
       wrap.appendChild(presets);
 
+      var datePlaceholder = english ? 'DD/MM/YYYY' : 'TT.MM.JJJJ';
       var dates = el('<div class="bi-dates">' +
-        '<label>von<input type="text" data-k="' + cat.fromParam + '" placeholder="TT.MM.JJJJ"></label>' +
-        '<label>bis<input type="text" data-k="' + cat.toParam + '" placeholder="TT.MM.JJJJ"></label></div>');
+        '<label>' + (english ? 'From' : 'von') + '<input type="text" data-k="' + cat.fromParam + '" placeholder="' + datePlaceholder + '"></label>' +
+        '<label>' + (english ? 'To' : 'bis') + '<input type="text" data-k="' + cat.toParam + '" placeholder="' + datePlaceholder + '"></label></div>');
       dates.querySelectorAll('input').forEach(function (inp) {
         inp.value = p.get(inp.dataset.k) || '';
         inp.addEventListener('change', function () {
@@ -778,8 +795,14 @@
       wrap.appendChild(dates);
 
       if (typeof flatpickr !== 'undefined') {
-        if (flatpickr.l10ns && flatpickr.l10ns.de) flatpickr.localize(flatpickr.l10ns.de);
-        var common = { altInput: true, altFormat: 'd.m.Y', dateFormat: 'Y-m-d', minDate: 'today', allowInput: true };
+        var common = {
+          locale: english ? 'en' : 'de',
+          altInput: true,
+          altFormat: english ? 'd/m/Y' : 'd.m.Y',
+          dateFormat: 'Y-m-d',
+          minDate: 'today',
+          allowInput: true
+        };
         var fromInp = dates.querySelector('[data-k="' + cat.fromParam + '"]');
         var toInp   = dates.querySelector('[data-k="' + cat.toParam + '"]');
         var bisPicker = flatpickr(toInp, Object.assign({}, common, { defaultDate: p.get(cat.toParam) || null }));
@@ -794,11 +817,11 @@
     function collectChips(p) {
       var chips = [];
       var q = p.get(CONFIG.searchParam);
-      if (q) chips.push({ cat: 'Suche', label: '„' + q + '“', onRemove: function () { removeParam(CONFIG.searchParam); } });
+      if (q) chips.push({ cat: english ? 'Search' : 'Suche', label: '„' + q + '“', onRemove: function () { removeParam(CONFIG.searchParam); } });
       CONFIG.categories.forEach(function (cat) {
         if (cat.type === 'daterange') {
           var f = p.get(cat.fromParam), t = p.get(cat.toParam);
-          if (f || t) chips.push({ cat: 'Zeitraum', label: fmtRange(f, t), onRemove: function () { var pp = params(); pp.delete(cat.fromParam); pp.delete(cat.toParam); pp.delete('paged'); apply(pp); } });
+          if (f || t) chips.push({ cat: cat.label, label: fmtRange(f, t, english), onRemove: function () { var pp = params(); pp.delete(cat.fromParam); pp.delete(cat.toParam); pp.delete('paged'); apply(pp); } });
           return;
         }
         getVals(p, cat.param, cat.multi).forEach(function (v) {

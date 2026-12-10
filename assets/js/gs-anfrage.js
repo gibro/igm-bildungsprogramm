@@ -148,7 +148,7 @@
 				zeilen.push( feld.getAttribute( 'data-bi-label' ) + ': ' + wert );
 			}
 		} );
-		return zeilen.length ? 'Meine Daten:\r\n' + zeilen.join( '\r\n' ) + '\r\n' : '';
+		return zeilen.length ? (form.closest('[lang="en"]') ? 'My details:\r\n' : 'Meine Daten:\r\n') + zeilen.join( '\r\n' ) + '\r\n' : '';
 	}
 
 	/** Vor- und Nachname aus dem Dialog – für die Grußformel. */
@@ -311,7 +311,7 @@
 
 		var p = document.createElement( 'p' );
 		p.className = 'igm-gs-anfrage__gs';
-		p.appendChild( document.createTextNode( 'Deine Geschäftsstelle: ' ) );
+		p.appendChild( document.createTextNode( (widget.lang === 'en' ? 'Your local office: ' : 'Deine Geschäftsstelle: ') ) );
 		var strong = document.createElement( 'strong' );
 		strong.textContent = data.geschaeftsstelle;
 		p.appendChild( strong );
@@ -324,7 +324,7 @@
 			var b = document.createElement( 'button' );
 			b.type = 'button';
 			b.className = 'igm-btn-buchen igm-gs-anfrage__senden';
-			b.textContent = 'Anfrage senden';
+			b.textContent = widget.lang === 'en' ? 'Request registration' : 'Anfrage senden';
 			b.addEventListener( 'click', function () {
 				anfrageStarten( widget, data.email );
 			} );
@@ -332,7 +332,7 @@
 		} else {
 			var note = document.createElement( 'p' );
 			note.className = 'igm-gs-anfrage__error';
-			note.textContent = 'Für diese Geschäftsstelle ist keine E-Mail-Adresse hinterlegt – bitte nutze die Geschäftsstellensuche.';
+			note.textContent = widget.lang === 'en' ? 'No email address is available for this office. Use the office finder.' : 'Für diese Geschäftsstelle ist keine E-Mail-Adresse hinterlegt – bitte nutze die Geschäftsstellensuche.';
 			result.appendChild( note );
 		}
 	}
@@ -346,11 +346,11 @@
 					store( { plz: plz, geschaeftsstelle: res.data.geschaeftsstelle, email: res.data.email } );
 					showResult( widget, res.data );
 				} else {
-					showResult( widget, { error: ( res && res.data && res.data.message ) || 'Keine Geschäftsstelle gefunden.' } );
+					showResult( widget, { error: widget.lang === 'en' ? 'No local office found for this postcode.' : ( ( res && res.data && res.data.message ) || 'Keine Geschäftsstelle gefunden.' ) } );
 				}
 			} )
 			.catch( function () {
-				showResult( widget, { error: 'Die Suche ist gerade nicht erreichbar – bitte versuche es später erneut.' } );
+				showResult( widget, { error: widget.lang === 'en' ? 'The office finder is unavailable. Try again later.' : 'Die Suche ist gerade nicht erreichbar – bitte versuche es später erneut.' } );
 			} );
 	}
 
@@ -364,7 +364,7 @@
 		var submit = function () {
 			var plz = ( input.value || '' ).replace( /\D/g, '' );
 			if ( 5 !== plz.length ) {
-				showResult( widget, { error: 'Bitte gib eine fünfstellige Postleitzahl ein.' } );
+				showResult( widget, { error: widget.lang === 'en' ? 'Enter a five-digit postcode.' : 'Bitte gib eine fünfstellige Postleitzahl ein.' } );
 				return;
 			}
 			lookup( widget, plz );

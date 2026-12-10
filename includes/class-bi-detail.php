@@ -58,6 +58,12 @@ class BI_Detail {
 
 	const GS_SUCHE_URL = 'https://www.igmetall.de/vor-ort';
 
+	private static $english = false;
+
+	private static function label( $german, $english ) {
+		return self::$english ? $english : $german;
+	}
+
 	public static function init() {
 		// Früh registrieren: BI_CPT::enqueue_single und BI_Reihen holen die
 		// Handles später nur noch ab.
@@ -71,6 +77,7 @@ class BI_Detail {
 		} );
 		// Dauerhafte Links (?bi_nr=…) auf die aktuelle Seminarseite umleiten
 		add_action( 'template_redirect', array( __CLASS__, 'dauerlink_aufloesen' ), 1 );
+		add_action( 'template_redirect', array( __CLASS__, 'check_english_detail' ) );
 	}
 
 	/* ===================================================================
@@ -145,15 +152,15 @@ class BI_Detail {
 			return '';
 		}
 		wp_enqueue_script( 'bi-link-kopieren' );
-		$url = self::dauerlink( $post_id );
+		$url = self::$english ? add_query_arg( 'bi_lang', 'en', get_permalink( $post_id ) ) : self::dauerlink( $post_id );
 
 		return '<div class="igm-box igm-box--klein igm-box--download igm-box--link" data-bi-mobil="ueberblick">'
-			. '<h2 class="igm-box__titel">Link zu diesem Seminar</h2>'
-			. '<p class="igm-box__text">Zum Weitergeben oder Wiederfinden.</p>'
+			. '<h2 class="igm-box__titel">' . self::label( 'Link zu diesem Seminar', 'Seminar link' ) . '</h2>'
+			. '<p class="igm-box__text">' . self::label( 'Zum Weitergeben oder Wiederfinden.', 'Share this link or save it for later.' ) . '</p>'
 			. '<a class="igm-btn igm-btn--sek igm-btn--download" href="' . esc_url( $url ) . '" target="_top" data-bi-link-kopieren>'
 			. BI_Icons::get( 'link', 20 )
-			. '<span>Link kopieren</span></a>'
-			. '<input type="text" class="igm-link__feld" value="' . esc_attr( $url ) . '" readonly hidden aria-label="Link zu diesem Seminar">'
+			. '<span>' . self::label( 'Link kopieren', 'Copy link' ) . '</span></a>'
+			. '<input type="text" class="igm-link__feld" value="' . esc_attr( $url ) . '" readonly hidden aria-label="' . self::label( 'Link zu diesem Seminar', 'Seminar link' ) . '">'
 			. '<p class="igm-link__status" aria-live="polite"></p>'
 			. '</div>';
 	}
@@ -202,12 +209,22 @@ class BI_Detail {
 		// zurück. Die ist als Ziel eines „Zurück zur Suche" falsch – dann steht
 		// hier lieber kein Link.
 		$url = class_exists( 'BI_Registration' ) ? BI_Registration::uebersicht_url() : BI_Settings::uebersicht_page_url();
+		if ( self::$english ) {
+			$url = bi_english_search_url();
+		}
 		if ( '' === $url || untrailingslashit( $url ) === untrailingslashit( home_url( '/' ) ) ) {
 			return '';
 		}
-		return '<p class="igm-brotkrumen"><a class="igm-zurueck" href="' . esc_url( $url ) . '" data-bi-zurueck>'
+		return '<p class="igm-brotkrumen"><a class="igm-zurueck" href="' . esc_url( $url ) . '" data-bi-zurueck' . ( self::$english ? ' data-bi-english' : '' ) . '>'
 			. BI_Icons::get( 'pfeil-links', 18 )
-			. '<span>Zurück zur Suche</span></a></p>';
+			. '<span>' . self::label( 'Zurück zur Suche', 'Back to seminar search' ) . '</span></a></p>';
+	}
+
+	public static function check_english_detail() {
+		if ( 'en' === bi_get( 'bi_lang' ) && is_singular( bi_seminar_post_types() )
+			&& ! bi_in_english_selection( get_queried_object_id() ) ) {
+			wp_die( 'This seminar is unavailable in the English seminar search.', 'Seminar unavailable', array( 'response' => 404 ) );
+		}
 	}
 
 	/** Eigenes Single-Template für beide Seminar-Beitragstypen verwenden */
@@ -344,7 +361,7 @@ class BI_Detail {
 
 		return '<div class="' . esc_attr( $klasse ) . '">'
 			. '<span class="igm-termin__ort">' . esc_html( BI_CPT::ort_anzeige( $post_id ) ) . '</span>'
-			. '<a class="igm-termin__datum" href="' . esc_url( (string) get_permalink( $post_id ) ) . '">'
+			. '<a class="igm-termin__datum" href="' . esc_url( self::$english ? add_query_arg( 'bi_lang', 'en', get_permalink( $post_id ) ) : get_permalink( $post_id ) ) . '">'
 			. esc_html( self::zeitraum( $post_id, true ) ) . '</a>'
 			. '<span class="igm-termin__aktion">' . $aktion . '</span>'
 			. '</div>';
@@ -434,7 +451,12 @@ class BI_Detail {
 			? 'Zum Termin'
 			: BI_Settings::get( 'direct_label' );
 
-		return '<a class="igm-btn-buchen" href="' . esc_url( (string) get_permalink( $post_id ) ) . '">'
+		$url = get_permalink( $post_id );
+		if ( self::$english ) {
+			$url = add_query_arg( 'bi_lang', 'en', $url );
+			$label = 'View seminar';
+		}
+		return '<a class="igm-btn-buchen" href="' . esc_url( $url ) . '">'
 			. esc_html( $label ) . '</a>';
 	}
 
@@ -449,7 +471,10 @@ class BI_Detail {
 			return '';
 		}
 		if ( ! $end || $end === $start ) {
-			return date_i18n( 'd.m.Y', strtotime( $start ) );
+			return self::$english ? date( 'j M Y', strtotime( $start ) ) : date_i18n( 'd.m.Y', strtotime( $start ) );
+		}
+		if ( self::$english ) {
+			return date( $kurz ? 'j M' : 'j M Y', strtotime( $start ) ) . ' – ' . date( 'j M Y', strtotime( $end ) );
 		}
 		$von = date_i18n( $kurz ? 'd.m.' : 'd.m.Y', strtotime( $start ) );
 		return $von . ( $kurz ? '–' : ' – ' ) . date_i18n( 'd.m.Y', strtotime( $end ) );
@@ -487,12 +512,14 @@ class BI_Detail {
 	/** Vollständige Detail-Ausgabe für ein Seminar */
 	public static function render( $post_id ) {
 		$post_id    = intval( $post_id );
+		$previous_english = self::$english;
+		self::$english = 'en' === bi_get( 'bi_lang' ) && bi_in_english_selection( $post_id );
 		$is_online  = bi_is_online( $post_id );
 		$desc       = apply_filters( 'the_content', get_post_field( 'post_content', $post_id ) );
 		$themen     = get_post_meta( $post_id, '_bi_themen', true );
 		$untertitel = $is_online ? (string) get_post_meta( $post_id, '_bi_untertitel', true ) : '';
 
-		$html = '<div class="igm-seite igm-seite--seminar">';
+		$html = '<div class="igm-seite igm-seite--seminar"' . ( self::$english ? ' lang="en"' : '' ) . '>';
 
 		/* ---- Kopf ---- */
 		// Kein Badge mit der Seminarnummer unter dem Titel: Sie ist eine Angabe
@@ -528,25 +555,25 @@ class BI_Detail {
 		}
 		$themen_html = self::themen_html( $themen );
 		if ( '' !== $themen_html ) {
-			$themen_html = '<div data-bi-mobil="ueberblick">' . self::abschnitt( 'Themen des Seminars' )
+			$themen_html = '<div data-bi-mobil="ueberblick">' . self::abschnitt( self::label( 'Themen des Seminars', 'Seminar topics' ) )
 				. '<div class="igm-abschnitt__inhalt">' . $themen_html . '</div></div>';
 		}
 		$weitere = self::weitere_termine( $post_id );
 		$kosten  = self::kosten_block( $post_id ) . self::mobil_beschluss( $post_id );
 		$pdf     = self::pdf_box( $post_id );
-		$plan    = class_exists( 'BI_Themenplan' ) ? BI_Themenplan::box( $post_id ) : '';
+		$plan    = class_exists( 'BI_Themenplan' ) ? BI_Themenplan::box( $post_id, self::$english ) : '';
 		$kontakt = self::kontakt_box( $post_id );
 		$aktion  = self::mobil_aktion( $post_id );
 
-		$tabs = array( 'ueberblick' => 'Überblick' );
+		$tabs = array( 'ueberblick' => self::label( 'Überblick', 'Overview' ) );
 		if ( '' !== $weitere ) {
-			$tabs['termine'] = 'Termine';
+			$tabs['termine'] = self::label( 'Termine', 'Dates' );
 		}
 		if ( '' !== $kosten || '' !== $pdf ) {
-			$tabs['kosten'] = 'Kosten';
+			$tabs['kosten'] = self::label( 'Kosten', 'Costs' );
 		}
 		if ( '' !== $kontakt ) {
-			$tabs['kontakt'] = 'Kontakt';
+			$tabs['kontakt'] = self::label( 'Kontakt', 'Contact' );
 		}
 		$html .= self::mobil_tabs( $tabs );
 
@@ -570,13 +597,13 @@ class BI_Detail {
 		// mit Marke; am Schreibtisch sind die Kästen unsichtbare Hüllen.
 		$html .= '<aside class="igm-layout__side">';
 		$html .= '<div class="igm-box igm-box--akzent">';
-		$html .= '<h2 class="igm-box__titel">Seminardetails</h2>';
+		$html .= '<h2 class="igm-box__titel">' . self::label( 'Seminardetails', 'Seminar details' ) . '</h2>';
 		$html .= '<div class="igm-box__teil igm-box__teil--info" data-bi-mobil="ueberblick">';
 		$html .= self::ausgebucht_box( $post_id );
 		// lang="de" damit die Silbentrennung des Browsers greift (hyphens: auto):
 		// „Schwerbehindertenvertretung" passt nie in die schmale Wertespalte und
 		// soll an einer Silbengrenze brechen, nicht dort, wo der Platz endet.
-		$html .= '<dl class="igm-daten" lang="de">' . self::sidebar_rows( $post_id ) . '</dl>';
+		$html .= '<dl class="igm-daten" lang="' . self::label( 'de', 'en' ) . '">' . self::sidebar_rows( $post_id ) . '</dl>';
 		$html .= '</div>';
 		if ( '' !== $kosten ) {
 			$html .= '<div class="igm-box__teil igm-box__teil--kosten" data-bi-mobil="kosten">' . $kosten . '</div>';
@@ -594,6 +621,7 @@ class BI_Detail {
 
 		$html .= '</div>';
 		$html .= $aktion;
+		self::$english = $previous_english;
 		return $html . '</div>';
 	}
 
@@ -622,7 +650,7 @@ class BI_Detail {
 		if ( count( $tabs ) < 2 ) {
 			return '';
 		}
-		$html  = '<nav class="igm-mobil-tabs igm-mobil-nur" role="tablist" aria-label="Abschnitte dieser Seite">';
+		$html  = '<nav class="igm-mobil-tabs igm-mobil-nur" role="tablist" aria-label="' . self::label( 'Abschnitte dieser Seite', 'Page sections' ) . '">';
 		$erste = true;
 		foreach ( $tabs as $key => $label ) {
 			$html .= '<button type="button" role="tab" data-bi-tab="' . esc_attr( $key ) . '"'
@@ -667,9 +695,9 @@ class BI_Detail {
 
 	/** Kasten „Ausgewählt" über den weiteren Terminen (Tab „Termine"). */
 	private static function mobil_aktuell( $post_id ) {
-		$ort = bi_is_online( $post_id ) ? 'Online-Seminar' : BI_Reihen::ort_kurz( BI_CPT::ort_anzeige( $post_id ) );
+		$ort = bi_is_online( $post_id ) ? self::label( 'Online-Seminar', 'Online seminar' ) : BI_Reihen::ort_kurz( BI_CPT::ort_anzeige( $post_id ) );
 		return '<div class="igm-mobil-aktuell igm-mobil-nur" data-bi-mobil="termine">'
-			. '<span class="igm-mobil-aktuell__label">Ausgewählt</span>'
+			. '<span class="igm-mobil-aktuell__label">' . self::label( 'Ausgewählt', 'Selected' ) . '</span>'
 			. '<span class="igm-mobil-aktuell__ort">' . esc_html( $ort ) . '</span>'
 			. '<span class="igm-mobil-aktuell__datum">' . esc_html( self::zeitraum( $post_id, true ) ) . '</span>'
 			. '</div>';
@@ -688,7 +716,7 @@ class BI_Detail {
 		if ( BI_Reihen::nur_komplett( $post_id ) || 'direct' !== BI_Settings::variant_for( $post_id ) ) {
 			return '';
 		}
-		return '<p class="igm-mobil-beschluss igm-mobil-nur">Das Gremium muss die Seminarteilnahme beschließen und sie dem Arbeitgeber melden.</p>';
+		return '<p class="igm-mobil-beschluss igm-mobil-nur">' . self::label( 'Das Gremium muss die Seminarteilnahme beschließen und sie dem Arbeitgeber melden.', 'The representative body must approve your participation and notify your employer.' ) . '</p>';
 	}
 
 	/**
@@ -704,11 +732,11 @@ class BI_Detail {
 	private static function mobil_aktion( $post_id ) {
 		$rid = BI_Reihen::nur_komplett( $post_id );
 		if ( $rid ) {
-			$knopf = '<a class="igm-btn-buchen igm-mobil-aktion__btn" href="' . esc_url( (string) get_permalink( $rid ) ) . '">Zur Ausbildungsreihe</a>';
+			$knopf = '<a class="igm-btn-buchen igm-mobil-aktion__btn" href="' . esc_url( (string) get_permalink( $rid ) ) . '">' . self::label( 'Zur Ausbildungsreihe', 'View seminar series' ) . '</a>';
 			return self::mobil_leiste( $knopf );
 		}
 		if ( BI_CPT::meta_bool( $post_id, '_bi_ausgebucht' ) ) {
-			$knopf = '<span class="igm-btn-buchen igm-btn-buchen--disabled igm-mobil-aktion__btn" aria-disabled="true">Ausgebucht</span>';
+			$knopf = '<span class="igm-btn-buchen igm-btn-buchen--disabled igm-mobil-aktion__btn" aria-disabled="true">' . self::label( 'Ausgebucht', 'Fully booked' ) . '</span>';
 			return self::mobil_leiste( $knopf );
 		}
 
@@ -716,12 +744,12 @@ class BI_Detail {
 			$variante = BI_Online::variante( $post_id );
 			if ( 'extern' === $variante ) {
 				$knopf = '<a class="igm-btn-buchen igm-mobil-aktion__btn" href="' . esc_url( BI_Online::anmeldelink( $post_id ) )
-					. '" target="_blank" rel="noopener">Zur Anmeldung</a>';
+					. '" target="_blank" rel="noopener">' . self::label( 'Zur Anmeldung', 'Register' ) . '</a>';
 				return self::mobil_leiste( $knopf );
 			}
 			if ( 'offen' === $variante ) {
 				$knopf = '<a class="igm-btn-buchen igm-mobil-aktion__btn" href="' . esc_url( BI_Online::online_link( $post_id ) )
-					. '" target="_blank" rel="noopener">Direkt teilnehmen</a>';
+					. '" target="_blank" rel="noopener">' . self::label( 'Direkt teilnehmen', 'Join now' ) . '</a>';
 				return self::mobil_leiste( $knopf );
 			}
 		}
@@ -729,13 +757,13 @@ class BI_Detail {
 		$variante = BI_Settings::variant_for( $post_id );
 		if ( 'keine' === $variante ) {
 			$knopf = '<span class="igm-btn-buchen igm-btn-buchen--disabled igm-mobil-aktion__btn" aria-disabled="true">'
-				. esc_html( BI_Settings::keine_texte( $post_id )['label'] ) . '</span>';
+				. esc_html( self::label( BI_Settings::keine_texte( $post_id )['label'], 'Registration unavailable' ) ) . '</span>';
 			return self::mobil_leiste( $knopf );
 		}
 		if ( 'direct' === $variante ) {
 			// „Jetzt buchen · 1.250,00 €": Der Preis steht am Knopf, wie im
 			// Entwurf – aber nur, wenn es eine Summe gibt, die jemand zahlt.
-			$label = BI_Settings::get( 'direct_label' );
+			$label = self::label( BI_Settings::get( 'direct_label' ), 'Register now' );
 			$summe = self::kosten_summe( $post_id );
 			if ( '' !== $summe ) {
 				$label .= ' · ' . $summe;
@@ -748,7 +776,7 @@ class BI_Detail {
 		// Geschäftsstelle: Klappe statt Link.
 		$knopf = '<button type="button" class="igm-btn-buchen igm-mobil-aktion__btn igm-mobil-js"'
 			. ' data-bi-panel="igm-mobil-buchen" aria-controls="igm-mobil-buchen" aria-expanded="false">'
-			. 'Anmeldung über Geschäftsstelle</button>';
+			. self::label( 'Anmeldung über Geschäftsstelle', 'Register through your local office' ) . '</button>';
 		return self::mobil_leiste( $knopf );
 	}
 
@@ -767,7 +795,7 @@ class BI_Detail {
 	 * „vor Ort oder online?" und „worum geht es überhaupt?".
 	 */
 	private static function overline( $post_id ) {
-		$teile = array( bi_is_online( $post_id ) ? 'Online-Seminar' : 'Präsenzseminar' );
+		$teile = array( bi_is_online( $post_id ) ? self::label( 'Online-Seminar', 'Online seminar' ) : self::label( 'Präsenzseminar', 'In-person seminar' ) );
 		$thema = self::term_list( $post_id, BI_TAX_THEMA );
 		if ( '' !== $thema ) {
 			$teile[] = $thema;
@@ -783,17 +811,17 @@ class BI_Detail {
 
 		if ( bi_is_online( $post_id ) ) {
 			return array(
-				'Zeitraum'        => $zeitraum,
-				'Veranstalter*in' => self::term_list( $post_id, BI_TAX_ORT ),
-				'Freistellung'    => $frei,
-				'Zielgruppe'      => $ziel,
+				self::label( 'Zeitraum', 'Dates' )        => $zeitraum,
+				self::label( 'Veranstalter*in', 'Organiser' ) => self::term_list( $post_id, BI_TAX_ORT ),
+				self::label( 'Freistellung', 'Leave entitlement' ) => $frei,
+				self::label( 'Zielgruppe', 'Who should attend' ) => $ziel,
 			);
 		}
 		return array(
-			'Zeitraum'     => $zeitraum,
-			'Ort'          => BI_CPT::ort_anzeige( $post_id ),
-			'Freistellung' => $frei,
-			'Zielgruppe'   => $ziel,
+			self::label( 'Zeitraum', 'Dates' ) => $zeitraum,
+			self::label( 'Ort', 'Venue' ) => BI_CPT::ort_anzeige( $post_id ),
+			self::label( 'Freistellung', 'Leave entitlement' ) => $frei,
+			self::label( 'Zielgruppe', 'Who should attend' ) => $ziel,
 		);
 	}
 
@@ -807,7 +835,7 @@ class BI_Detail {
 		}
 		return '<div class="igm-ausgebucht">'
 			. '<span class="igm-ausgebucht__punkt" aria-hidden="true"></span>'
-			. '<span class="igm-ausgebucht__text"><span class="igm-visually-hidden">Verfügbarkeit: </span>Ausgebucht</span>'
+			. '<span class="igm-ausgebucht__text"><span class="igm-visually-hidden">' . self::label( 'Verfügbarkeit: ', 'Availability: ' ) . '</span>' . self::label( 'Ausgebucht', 'Fully booked' ) . '</span>'
 			. '</div>';
 	}
 
@@ -882,6 +910,23 @@ class BI_Detail {
 			if ( '' === trim( (string) $value ) ) {
 				return '';
 			}
+			if ( self::$english ) {
+				$labels = array(
+					'Seminarnummer' => 'Seminar number',
+					'Veranstalter*in' => 'Organiser',
+					'Zeitraum' => 'Dates',
+					'Referent*innen' => 'Trainers',
+					'Freistellung' => 'Leave entitlement',
+					'Zielgruppe' => 'Who should attend',
+					'Voraussetzungen' => 'Prerequisites',
+					'Plattform' => 'Platform',
+					'Ort' => 'Venue',
+					'Anreise' => 'Arrival',
+					'Kinderbetreuung' => 'Childcare',
+					'Freie Plätze' => 'Places available',
+				);
+				$label = $labels[ $label ] ?? $label;
+			}
 			return '<div class="igm-daten__zeile"><dt>' . esc_html( $label ) . '</dt><dd>' . $value . '</dd></div>';
 		};
 
@@ -906,7 +951,7 @@ class BI_Detail {
 
 		if ( bi_is_online( $post_id ) ) {
 			$rows .= $row( 'Seminarnummer', esc_html( $nr ) );
-			$rows .= $row( 'Format', 'Online-Seminar' );
+			$rows .= $row( 'Format', self::label( 'Online-Seminar', 'Online seminar' ) );
 			$rows .= $row( 'Veranstalter*in', esc_html( self::term_list( $post_id, BI_TAX_ORT ) ) );
 			$rows .= $row( 'Zeitraum', esc_html( $zeitraum ) );
 			// $rows .= $row( 'Uhrzeit', $uhrzeit );
@@ -927,9 +972,9 @@ class BI_Detail {
 			// $rows .= $row( 'Uhrzeit', $uhrzeit );
 
 			if ( $anrd || $anru ) {
-				$an = $anrd ? date_i18n( 'd.m.Y', strtotime( $anrd ) ) : '';
+				$an = $anrd ? ( self::$english ? date( 'j M Y', strtotime( $anrd ) ) : date_i18n( 'd.m.Y', strtotime( $anrd ) ) ) : '';
 				if ( $anru ) {
-					$an = trim( $an . ( $an ? ', ' : '' ) . 'ab ' . $anru . ' Uhr' );
+					$an = trim( $an . ( $an ? ', ' : '' ) . self::label( 'ab ', 'from ' ) . $anru . self::label( ' Uhr', '' ) );
 				}
 				$rows .= $row( 'Anreise', esc_html( $an ) );
 			}
@@ -938,7 +983,7 @@ class BI_Detail {
 			$rows .= $row( 'Zielgruppe', esc_html( $ziel ) );
 			$rows .= $row( 'Voraussetzungen', self::voraussetzungen_html( $post_id ) );
 			if ( BI_CPT::meta_bool( $post_id, '_bi_kinderbetreuung' ) ) {
-				$rows .= $row( 'Kinderbetreuung', 'wird angeboten' );
+				$rows .= $row( 'Kinderbetreuung', self::label( 'wird angeboten', 'Available' ) );
 			}
 			if ( '' !== trim( (string) $plaetze ) ) {
 				$rows .= $row( 'Freie Plätze', esc_html( $plaetze ) );
@@ -1028,20 +1073,20 @@ class BI_Detail {
 			if ( '' === $nur_text ) {
 				return '';
 			}
-			return '<div class="igm-kosten"><p class="igm-kosten__titel">Kosten</p>'
+			return '<div class="igm-kosten"><p class="igm-kosten__titel">' . self::label( 'Kosten', 'Costs' ) . '</p>'
 				. '<p class="igm-kosten__text">' . esc_html( $nur_text ) . '</p></div>';
 		}
 
-		$html = '<div class="igm-kosten"><p class="igm-kosten__titel">Kosten</p><table><tbody>';
+		$html = '<div class="igm-kosten"><p class="igm-kosten__titel">' . self::label( 'Kosten', 'Costs' ) . '</p><table><tbody>';
 		foreach ( $liste as $p ) {
 			$hinweis = '' !== $p['hinweis']
 				? ' <span class="igm-kosten__ust">' . esc_html( $p['hinweis'] ) . '</span>'
 				: '';
-			$html .= '<tr><td>' . esc_html( $p['label'] ) . $hinweis . '</td>'
+			$html .= '<tr><td>' . esc_html( self::$english ? BI_CPT::kosten_label_en( $p['label'] ) : $p['label'] ) . $hinweis . '</td>'
 				. '<td>' . esc_html( BI_CPT::money_format( $p['betrag'] ) ) . '</td></tr>';
 		}
 		if ( null !== $gesamt && count( $liste ) > 1 ) {
-			$html .= '<tr class="igm-kosten__gesamt"><td>Gesamt</td>'
+			$html .= '<tr class="igm-kosten__gesamt"><td>' . self::label( 'Gesamt', 'Total' ) . '</td>'
 				. '<td>' . esc_html( BI_CPT::money_format( $gesamt ) ) . '</td></tr>';
 		}
 		$html .= '</tbody></table>';
@@ -1074,11 +1119,11 @@ class BI_Detail {
 		}
 
 		return '<div class="igm-box igm-box--klein igm-box--download" data-bi-mobil="kosten">'
-			. '<h2 class="igm-box__titel">Seminardetails als PDF</h2>'
-			. '<p class="igm-box__text">Seminarzusammenfassung zum Ausdrucken und Weitergeben.</p>'
-			. '<a class="igm-btn igm-btn--sek igm-btn--download" href="' . esc_url( BI_PDF::download_url( $post_id ) ) . '" download>'
+			. '<h2 class="igm-box__titel">' . self::label( 'Seminardetails als PDF', 'Seminar details as PDF' ) . '</h2>'
+			. '<p class="igm-box__text">' . self::label( 'Seminarzusammenfassung zum Ausdrucken und Weitergeben.', 'A seminar summary to print or share.' ) . '</p>'
+			. '<a class="igm-btn igm-btn--sek igm-btn--download" href="' . esc_url( BI_PDF::download_url( $post_id, self::$english ) ) . '" download>'
 			. BI_Icons::get( 'download', 20 )
-			. '<span>PDF herunterladen</span></a>'
+			. '<span>' . self::label( 'PDF herunterladen', 'Download PDF' ) . '</span></a>'
 			. '</div>';
 	}
 
@@ -1117,7 +1162,7 @@ class BI_Detail {
 		}
 
 		return '<div class="igm-box igm-box--klein igm-box--kontakt" data-bi-mobil="kontakt">'
-			. '<h2 class="igm-box__titel">Ansprechpartner*in</h2>'
+			. '<h2 class="igm-box__titel">' . self::label( 'Ansprechpartner*in', 'Contact person' ) . '</h2>'
 			. '<div class="igm-kontakt">' . implode( '', $zeilen ) . '</div>'
 			. '</div>';
 	}
@@ -1129,9 +1174,8 @@ class BI_Detail {
 	/** Ziel-URL der Direktanmeldung für ein Seminar */
 	private static function direct_url( $post_id ) {
 		$url = BI_Registration::anmeldung_page_url();
-		return $url
-			? add_query_arg( 'seminar', $post_id, $url )
-			: add_query_arg( 'seminar', $post_id, get_permalink( $post_id ) );
+		$url = add_query_arg( 'seminar', $post_id, $url ?: get_permalink( $post_id ) );
+		return self::$english ? add_query_arg( 'bi_lang', 'en', $url ) : $url;
 	}
 
 	/**
@@ -1198,19 +1242,19 @@ class BI_Detail {
 	 */
 	private static function booking_button( $post_id ) {
 		if ( BI_CPT::meta_bool( $post_id, '_bi_ausgebucht' ) ) {
-			return '<span class="igm-btn-buchen igm-btn-buchen--disabled" aria-disabled="true">Ausgebucht</span>';
+			return '<span class="igm-btn-buchen igm-btn-buchen--disabled" aria-disabled="true">' . self::label( 'Ausgebucht', 'Fully booked' ) . '</span>';
 		}
 
 		// Online-Seminare: eigene Weiche (externe Anmeldeseite bzw. offener Zugang).
 		if ( bi_is_online( $post_id ) ) {
 			$variante = BI_Online::variante( $post_id );
 			if ( 'extern' === $variante ) {
-				return '<a class="igm-btn-buchen" aria-label="Zur Anmeldung beim Webinar-Anbieter" href="'
-					. esc_url( BI_Online::anmeldelink( $post_id ) ) . '" target="_blank" rel="noopener">Zur Anmeldung</a>';
+				return '<a class="igm-btn-buchen" aria-label="' . self::label( 'Zur Anmeldung beim Webinar-Anbieter', 'Register with the webinar provider' ) . '" href="'
+					. esc_url( BI_Online::anmeldelink( $post_id ) ) . '" target="_blank" rel="noopener">' . self::label( 'Zur Anmeldung', 'Register' ) . '</a>';
 			}
 			if ( 'offen' === $variante ) {
-				return '<a class="igm-btn-buchen igm-btn-buchen--alt" aria-label="Direkt am Online-Seminar teilnehmen" href="'
-					. esc_url( BI_Online::online_link( $post_id ) ) . '" target="_blank" rel="noopener">Direkt teilnehmen</a>';
+				return '<a class="igm-btn-buchen igm-btn-buchen--alt" aria-label="' . self::label( 'Direkt am Online-Seminar teilnehmen', 'Join the online seminar' ) . '" href="'
+					. esc_url( BI_Online::online_link( $post_id ) ) . '" target="_blank" rel="noopener">' . self::label( 'Direkt teilnehmen', 'Join now' ) . '</a>';
 			}
 		}
 
@@ -1222,8 +1266,8 @@ class BI_Detail {
 		}
 
 		if ( 'direct' === $variante ) {
-			return '<a class="igm-btn-buchen" aria-label="Jetzt Seminar buchen" href="' . esc_url( self::direct_url( $post_id ) ) . '">'
-				. esc_html( BI_Settings::get( 'direct_label' ) ) . '</a>';
+			return '<a class="igm-btn-buchen" aria-label="' . self::label( 'Jetzt Seminar buchen', 'Register for this seminar' ) . '" href="' . esc_url( self::direct_url( $post_id ) ) . '">'
+				. esc_html( self::label( BI_Settings::get( 'direct_label' ), 'Register now' ) ) . '</a>';
 		}
 
 		// Bleibt die Geschäftsstellen-Variante. Ein Button auf die
@@ -1259,7 +1303,7 @@ class BI_Detail {
 		}
 
 		if ( BI_CPT::meta_bool( $post_id, '_bi_ausgebucht' ) ) {
-			return '<div class="igm-buchen-hinweis">Dieses Seminar ist <strong>ausgebucht</strong>.</div>';
+			return '<div class="igm-buchen-hinweis">' . self::label( 'Dieses Seminar ist <strong>ausgebucht</strong>.', 'This seminar is <strong>fully booked</strong>.' ) . '</div>';
 		}
 
 		$html     = '';
@@ -1267,22 +1311,22 @@ class BI_Detail {
 
 		if ( 'extern' === $variante ) {
 			$html .= self::booking_button( $post_id );
-			$html .= '<div class="igm-buchen-hinweis">Die Anmeldung läuft über die Anmeldeseite des Webinars.</div>';
+			$html .= '<div class="igm-buchen-hinweis">' . self::label( 'Die Anmeldung läuft über die Anmeldeseite des Webinars.', 'Register on the webinar provider’s website.' ) . '</div>';
 		} elseif ( 'offen' === $variante ) {
 			// Öffentliche Veranstaltung: nur der Teilnahme-Link (wird unten angehängt)
-			$html .= '<div class="igm-buchen-hinweis">Diese Veranstaltung ist <strong>öffentlich zugänglich</strong> – eine Anmeldung ist nicht nötig.</div>';
+			$html .= '<div class="igm-buchen-hinweis">' . self::label( 'Diese Veranstaltung ist <strong>öffentlich zugänglich</strong> – eine Anmeldung ist nicht nötig.', 'This event is <strong>open to the public</strong> and does not require registration.' ) . '</div>';
 		} elseif ( 'keine' === BI_Settings::variant_for( $post_id ) ) {
 			// Störer statt Button, mit dem erklärenden Satz darunter.
 			// Fristregel → Fristtexte, sonst die allgemeinen (keine_texte).
 			$texte = BI_Settings::keine_texte( $post_id );
-			$html .= self::stoerer( $texte['label'], $texte['hinweis'] );
+			$html .= self::stoerer( self::label( $texte['label'], 'Registration unavailable' ), self::label( $texte['hinweis'], 'Online registration is unavailable for this seminar.' ) );
 		} elseif ( 'direct' === BI_Settings::variant_for( $post_id ) ) {
 			// Erst der Grund, dann der Weg: der Beschluss-Satz steht über dem Button
 			// (wie beim Reihen-Verweis), nicht als Fußnote darunter. Er gilt nur
 			// für § 37,6 BetrVG – bei reinem § 37,7 oder Bildungsurlaub/-zeit
 			// beschließt kein Gremium, also bleibt der Satz weg.
 			if ( ! $is_online && self::hat_frei_37_6( $post_id ) ) {
-				$html .= '<p class="igm-buchen-hinweis igm-buchen-hinweis--oben"><strong>Bitte beachten: Das Gremium muss die Seminarteilnahme beschließen und sie dem Arbeitgeber melden.</strong></p>';
+				$html .= '<p class="igm-buchen-hinweis igm-buchen-hinweis--oben"><strong>' . self::label( 'Bitte beachten: Das Gremium muss die Seminarteilnahme beschließen und sie dem Arbeitgeber melden.', 'The representative body must approve your participation and notify your employer.' ) . '</strong></p>';
 			}
 			$html .= self::booking_button( $post_id );
 		} else {
@@ -1295,7 +1339,7 @@ class BI_Detail {
 			$link = BI_Online::online_link( $post_id );
 			if ( '' !== $link ) {
 				$html .= '<a class="igm-btn-buchen igm-btn-buchen--alt" href="' . esc_url( $link )
-					. '" target="_blank" rel="noopener">Direkt teilnehmen</a>';
+					. '" target="_blank" rel="noopener">' . self::label( 'Direkt teilnehmen', 'Join now' ) . '</a>';
 			}
 		}
 
@@ -1308,16 +1352,16 @@ class BI_Detail {
 	 * „Anfrage senden"-mailto-Link aus den data-bi-Attributen.
 	 */
 	private static function gs_anfrage_widget( $post_id ) {
-		$html  = '<div class="igm-gs-anfrage"' . self::gs_mail_attrs( $post_id ) . '>';
-		$html .= '<div class="igm-buchen-hinweis">' . esc_html( BI_Settings::get( 'gs_hinweis' ) ) . '</div>';
-		$html .= '<label class="igm-gs-anfrage__label" for="igm-gs-plz">Postleitzahl deines Arbeitsortes:</label>';
+		$html  = '<div class="igm-gs-anfrage"' . ( self::$english ? ' lang="en"' : '' ) . self::gs_mail_attrs( $post_id ) . '>';
+		$html .= '<div class="igm-buchen-hinweis">' . esc_html( self::label( BI_Settings::get( 'gs_hinweis' ), 'Register through your local IG Metall office.' ) ) . '</div>';
+		$html .= '<label class="igm-gs-anfrage__label" for="igm-gs-plz">' . self::label( 'Postleitzahl deines Arbeitsortes:', 'Work postcode:' ) . '</label>';
 		$html .= '<div class="igm-gs-anfrage__form">';
-		$html .= '<input type="text" id="igm-gs-plz" class="igm-gs-anfrage__plz" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="z. B. 60329" aria-label="Postleitzahl">';
-		$html .= '<button type="button" class="igm-gs-anfrage__find">Geschäftsstelle finden</button>';
+		$html .= '<input type="text" id="igm-gs-plz" class="igm-gs-anfrage__plz" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="' . self::label( 'z. B. 60329', 'e.g. 60329' ) . '" aria-label="' . self::label( 'Postleitzahl', 'Postcode' ) . '">';
+		$html .= '<button type="button" class="igm-gs-anfrage__find">' . self::label( 'Geschäftsstelle finden', 'Find your local office' ) . '</button>';
 		$html .= '</div>';
 		$html .= '<div class="igm-gs-anfrage__result" role="status" hidden></div>';
 		$html .= '<a class="igm-gs-anfrage__fallback" href="' . esc_url( self::gs_such_url() )
-			. '" target="_blank" rel="noopener">Oder: zur Geschäftsstellensuche auf igmetall.de</a>';
+			. '" target="_blank" rel="noopener">' . self::label( 'Oder: zur Geschäftsstellensuche auf igmetall.de', 'Find your local office on igmetall.de' ) . '</a>';
 		$html .= self::gs_modal_html( 'igm-gs' );
 		$html .= '</div>';
 		return $html;
@@ -1357,13 +1401,13 @@ class BI_Detail {
 	 */
 	public static function gs_felder() {
 		return array(
-			array( 'name' => 'vorname',  'label' => 'Vorname',         'typ' => 'text',  'pflicht' => true,  'autocomplete' => 'given-name' ),
-			array( 'name' => 'nachname', 'label' => 'Name',            'typ' => 'text',  'pflicht' => true,  'autocomplete' => 'family-name' ),
-			array( 'name' => 'email',    'label' => 'E-Mail',          'typ' => 'email', 'pflicht' => true,  'autocomplete' => 'email' ),
-			array( 'name' => 'mobil',    'label' => 'Mobilnummer',     'typ' => 'tel',   'pflicht' => true,  'autocomplete' => 'tel' ),
-			array( 'name' => 'adresse',  'label' => 'Adresse',         'typ' => 'text',  'pflicht' => true,  'autocomplete' => 'street-address', 'hinweis' => 'Straße, Hausnummer, PLZ, Ort', 'breit' => true ),
-			array( 'name' => 'mitglied', 'label' => 'Mitgliedsnummer', 'typ' => 'text',  'pflicht' => false, 'hinweis' => 'steht auf deinem Mitgliedsausweis' ),
-			array( 'name' => 'betrieb',  'label' => 'Betrieb',         'typ' => 'text',  'pflicht' => true,  'autocomplete' => 'organization', 'breit' => true ),
+			array( 'name' => 'vorname',  'label' => 'Vorname', 'english_label' => 'First name', 'typ' => 'text',  'pflicht' => true,  'autocomplete' => 'given-name' ),
+			array( 'name' => 'nachname', 'label' => 'Name', 'english_label' => 'Last name', 'typ' => 'text',  'pflicht' => true,  'autocomplete' => 'family-name' ),
+			array( 'name' => 'email',    'label' => 'E-Mail', 'english_label' => 'Email', 'typ' => 'email', 'pflicht' => true,  'autocomplete' => 'email' ),
+			array( 'name' => 'mobil',    'label' => 'Mobilnummer', 'english_label' => 'Mobile phone', 'typ' => 'tel',   'pflicht' => true,  'autocomplete' => 'tel' ),
+			array( 'name' => 'adresse',  'label' => 'Adresse', 'english_label' => 'Address', 'typ' => 'text',  'pflicht' => true,  'autocomplete' => 'street-address', 'hinweis' => 'Straße, Hausnummer, PLZ, Ort', 'breit' => true ),
+			array( 'name' => 'mitglied', 'label' => 'Mitgliedsnummer', 'english_label' => 'Membership number', 'typ' => 'text',  'pflicht' => false, 'hinweis' => 'steht auf deinem Mitgliedsausweis' ),
+			array( 'name' => 'betrieb',  'label' => 'Betrieb', 'english_label' => 'Company', 'typ' => 'text',  'pflicht' => true,  'autocomplete' => 'organization', 'breit' => true ),
 		);
 	}
 
@@ -1390,41 +1434,45 @@ class BI_Detail {
 
 		$html  = '<dialog class="igm-gs-modal" aria-labelledby="' . esc_attr( $prefix ) . '-modal-titel">';
 		$html .= '<form method="dialog" class="igm-gs-modal__form">';
-		$html .= '<h2 class="igm-gs-modal__titel" id="' . esc_attr( $prefix ) . '-modal-titel">Deine Daten für die Anfrage</h2>';
-		$html .= '<p class="igm-gs-modal__intro">Damit deine Geschäftsstelle die Anmeldung bearbeiten kann, '
-			. 'braucht sie ein paar Angaben. Sie werden in die E-Mail eingesetzt, die sich anschließend öffnet – '
-			. 'abgeschickt wird sie erst von dir.</p>';
+		$html .= '<h2 class="igm-gs-modal__titel" id="' . esc_attr( $prefix ) . '-modal-titel">' . self::label( 'Deine Daten für die Anfrage', 'Your details for the registration request' ) . '</h2>';
+		$html .= '<p class="igm-gs-modal__intro">' . self::label(
+			'Damit deine Geschäftsstelle die Anmeldung bearbeiten kann, braucht sie ein paar Angaben. Sie werden in die E-Mail eingesetzt, die sich anschließend öffnet – abgeschickt wird sie erst von dir.',
+			'Your local office needs a few details to process your registration. We will put them into an email draft for you to send.'
+		) . '</p>';
 
 		$html .= '<div class="igm-gs-modal__felder">';
 		foreach ( self::gs_felder() as $feld ) {
 			$id = $prefix . '-f-' . $feld['name'];
+			$hints = array( 'adresse' => 'Street, house number, postcode, city', 'mitglied' => 'On your membership card' );
+			$label = self::label( $feld['label'], $feld['english_label'] );
+			$hint = self::label( $feld['hinweis'] ?? '', $hints[ $feld['name'] ] ?? '' );
 			$html .= '<p class="igm-gs-modal__feld' . ( empty( $feld['breit'] ) ? '' : ' igm-gs-modal__feld--breit' ) . '">';
-			$html .= '<label for="' . esc_attr( $id ) . '">' . esc_html( $feld['label'] );
+			$html .= '<label for="' . esc_attr( $id ) . '">' . esc_html( $label );
 			$html .= $feld['pflicht']
 				? ' <span class="igm-gs-modal__pflicht" aria-hidden="true">*</span>'
-				: ' <span class="igm-gs-modal__optional">(freiwillig)</span>';
+				: ' <span class="igm-gs-modal__optional">' . self::label( '(freiwillig)', '(optional)' ) . '</span>';
 			$html .= '</label>';
 			$html .= '<input type="' . esc_attr( $feld['typ'] ) . '" id="' . esc_attr( $id ) . '"'
 				. ' name="' . esc_attr( $feld['name'] ) . '"'
 				// Die Beschriftung reist am Feld mit: Das Skript baut daraus die
 				// Zeilen der Mail und muss die deutschen Wörter nicht kennen.
-				. ' data-bi-label="' . esc_attr( $feld['label'] ) . '"'
+				. ' data-bi-label="' . esc_attr( $label ) . '"'
 				. ( ! empty( $feld['autocomplete'] ) ? ' autocomplete="' . esc_attr( $feld['autocomplete'] ) . '"' : '' )
 				. ( $feld['pflicht'] ? ' required' : '' )
-				. ( ! empty( $feld['hinweis'] ) ? ' placeholder="' . esc_attr( $feld['hinweis'] ) . '"' : '' )
+				. ( '' !== $hint ? ' placeholder="' . esc_attr( $hint ) . '"' : '' )
 				. '>';
 			$html .= '</p>';
 		}
 		$html .= '</div>';
 
-		$html .= '<p class="igm-gs-modal__hinweis"><span aria-hidden="true">*</span> Pflichtangabe – ohne sie '
-			. 'muss die Geschäftsstelle nachfragen. '
-			. 'Deine Eingaben werden <strong>nicht an diese Website übertragen</strong> und hier auch nicht '
-			. 'gespeichert – sie stehen gleich nur in deiner E-Mail.</p>';
+		$html .= '<p class="igm-gs-modal__hinweis"><span aria-hidden="true">*</span> ' . self::label(
+			'Pflichtangabe – ohne sie muss die Geschäftsstelle nachfragen. Deine Eingaben werden <strong>nicht an diese Website übertragen</strong> und hier auch nicht gespeichert – sie stehen gleich nur in deiner E-Mail.',
+			'Required. Your details appear only in your email draft. This website does not receive or store them.'
+		) . '</p>';
 
 		$html .= '<div class="igm-gs-modal__aktionen">';
-		$html .= '<button type="button" class="igm-btn igm-btn--sek igm-btn--auto igm-gs-modal__abbrechen">Abbrechen</button>';
-		$html .= '<button type="submit" class="igm-btn igm-btn--auto igm-gs-modal__absenden">Absenden</button>';
+		$html .= '<button type="button" class="igm-btn igm-btn--sek igm-btn--auto igm-gs-modal__abbrechen">' . self::label( 'Abbrechen', 'Cancel' ) . '</button>';
+		$html .= '<button type="submit" class="igm-btn igm-btn--auto igm-gs-modal__absenden">' . self::label( 'Absenden', 'Open email draft' ) . '</button>';
 		$html .= '</div>';
 
 		$html .= '</form>';
@@ -1452,23 +1500,23 @@ class BI_Detail {
 
 		$zeitraum = self::zeitraum( $post_id );
 
-		$subject = 'Seminaranmeldung ' . trim( ( $nr ? $nr . ' – ' : '' ) . $titel );
+		$subject = self::label( 'Seminaranmeldung ', 'Seminar registration ' ) . trim( ( $nr ? $nr . ' – ' : '' ) . $titel );
 
-		$body  = "Guten Tag,\r\n\r\n";
-		$body .= "hiermit möchte ich mich für folgendes Seminar anmelden:\r\n\r\n";
+		$body  = self::label( "Guten Tag,\r\n\r\n", "Hello,\r\n\r\n" );
+		$body .= self::label( "hiermit möchte ich mich für folgendes Seminar anmelden:\r\n\r\n", "I would like to register for the following seminar:\r\n\r\n" );
 		$body .= 'Seminar: ' . $titel . "\r\n";
 		if ( $nr ) {
-			$body .= 'Seminarnummer: ' . $nr . "\r\n";
+			$body .= self::label( 'Seminarnummer: ', 'Seminar number: ' ) . $nr . "\r\n";
 		}
 		if ( $zeitraum ) {
-			$body .= 'Zeitraum: ' . $zeitraum . "\r\n";
+			$body .= self::label( 'Zeitraum: ', 'Dates: ' ) . $zeitraum . "\r\n";
 		}
 		if ( bi_is_online( $post_id ) ) {
-			$body .= 'Format: Online-Seminar' . ( $ort ? ' (' . $ort . ')' : '' ) . "\r\n";
+			$body .= self::label( 'Format: Online-Seminar', 'Format: Online seminar' ) . ( $ort ? ' (' . $ort . ')' : '' ) . "\r\n";
 		} elseif ( $ort ) {
-			$body .= 'Bildungszentrum: ' . $ort . "\r\n";
+			$body .= self::label( 'Bildungszentrum: ', 'Training centre: ' ) . $ort . "\r\n";
 		}
-		$body .= 'Link: ' . get_permalink( $post_id ) . "\r\n\r\n";
+		$body .= 'Link: ' . ( self::$english ? add_query_arg( 'bi_lang', 'en', get_permalink( $post_id ) ) : get_permalink( $post_id ) ) . "\r\n\r\n";
 
 		return ' data-bi-subject="' . esc_attr( $subject ) . '"'
 			. ' data-bi-body="' . esc_attr( $body ) . '"'
@@ -1483,13 +1531,13 @@ class BI_Detail {
 	 * Angaben fragt als das Formular.
 	 */
 	public static function gs_mail_rest_attrs() {
-		$leer = "Meine Daten:\r\n";
+		$leer = self::label( "Meine Daten:\r\n", "My details:\r\n" );
 		foreach ( self::gs_felder() as $feld ) {
-			$leer .= $feld['label'] . ": \r\n";
+			$leer .= self::label( $feld['label'], $feld['english_label'] ) . ": \r\n";
 		}
 
 		return ' data-bi-daten="' . esc_attr( $leer ) . '"'
-			. ' data-bi-gruss="' . esc_attr( "Viele Grüße\r\n" ) . '"';
+			. ' data-bi-gruss="' . esc_attr( self::label( "Viele Grüße\r\n", "Kind regards,\r\n" ) ) . '"';
 	}
 
 	/**
@@ -1580,6 +1628,13 @@ class BI_Detail {
 			array( 'key' => '_bi_startdatum', 'value' => $today, 'compare' => '>=', 'type' => 'DATE' ),
 		);
 
+		if ( self::$english ) {
+			$ids = array_filter( $ids, 'bi_in_english_selection' );
+			if ( ! $ids ) {
+				return '';
+			}
+		}
+
 		$q = new WP_Query( array(
 			'post_type'      => $post_type,
 			'post__in'       => array_map( 'intval', $ids ),
@@ -1601,10 +1656,10 @@ class BI_Detail {
 
 		$html = '<div class="igm-weitere-termine" data-bi-mobil="termine">';
 		$html .= self::abschnitt(
-			'Weitere Termine zu diesem Seminar',
+			self::label( 'Weitere Termine zu diesem Seminar', 'Other dates for this seminar' ),
 			bi_is_online( $post_id )
-				? 'Gleicher Inhalt, andere Woche'
-				: 'Gleicher Inhalt, andere Woche oder anderes Bildungszentrum'
+				? self::label( 'Gleicher Inhalt, andere Woche', 'Same seminar, different week' )
+				: self::label( 'Gleicher Inhalt, andere Woche oder anderes Bildungszentrum', 'Same seminar, different week or training centre' )
 		);
 		$html .= '<div class="igm-termine igm-abschnitt__inhalt">' . $zeilen . '</div>';
 		return $html . '</div>';

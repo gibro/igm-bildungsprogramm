@@ -46,11 +46,12 @@
     var box = knopf.closest('.igm-box--link');
     var feld = box ? box.querySelector('.igm-link__feld') : null;
     var status = box ? box.querySelector('.igm-link__status') : null;
+    var english = !!knopf.closest('[lang="en"]');
     var url = knopf.getAttribute('href');
 
     kopieren(url).then(function (ok) {
       if (ok) {
-        if (status) status.textContent = 'Link kopiert.';
+        if (status) status.textContent = english ? 'Link copied.' : 'Link kopiert.';
         knopf.classList.add('is-kopiert');
         setTimeout(function () {
           knopf.classList.remove('is-kopiert');
@@ -64,7 +65,7 @@
         feld.focus();
         feld.select();
       }
-      if (status) status.textContent = 'Bitte den markierten Link kopieren (Strg+C bzw. ⌘+C).';
+      if (status) status.textContent = english ? 'Copy the selected link (Ctrl+C or ⌘+C).' : 'Bitte den markierten Link kopieren (Strg+C bzw. ⌘+C).';
     });
   });
 })();
