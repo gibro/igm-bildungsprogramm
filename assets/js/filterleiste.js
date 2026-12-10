@@ -114,6 +114,13 @@
     var standalone = !!CONFIG.standalone;
     var english = !!CONFIG.english;
 
+    // Kopf der Karte auf der englischen Seite: Die deutschen Vorgaben oben
+    // gelten nur, solange kein eigener Text über die Konfiguration kommt.
+    if (english) {
+      if (CONFIG.kicker === 'Bildungsprogramm') CONFIG.kicker = 'Education programme';
+      if (CONFIG.title === 'Seminar finden') CONFIG.title = 'Find a seminar';
+    }
+
     // Diese Trefferliste samt Filtern für den Zurück-Link der Detailseiten
     // merken (siehe zurueck.js). Nur die Ergebnisseite ist ein Ziel, auf das
     // sich zurückkehren lohnt – die Suchmaske hält ihre Auswahl ohnehin nur
@@ -505,9 +512,10 @@
       var count = rootEl.getAttribute('data-bi-count') || '';
       var num, lbl;
       if (count !== '' && total !== '' && count !== total) {
-        num = count; lbl = 'von ' + total + ' Seminaren';
+        num = count; lbl = english ? 'of ' + total + ' seminars' : 'von ' + total + ' Seminaren';
       } else {
-        num = count !== '' ? count : total; lbl = 'buchbare Seminare';
+        num = count !== '' ? count : total;
+        lbl = english ? (num === '1' ? 'seminar available' : 'seminars available') : 'buchbare Seminare';
       }
       var head = '<div class="bi-head">' +
         '<div><div class="bi-kicker">' + escapeHtml(CONFIG.kicker) + '</div>' +
