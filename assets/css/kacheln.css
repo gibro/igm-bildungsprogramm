@@ -89,6 +89,7 @@
    also BREITER als die Kachel, und das overflow:hidden der Kachel schnitt es
    ab, statt es umbrechen zu lassen. Genau das sah aus wie ein fehlender
    Zeilenumbruch und war in Wahrheit ein fehlendes max-width. */
+.bi-kachel-oberzeile,
 .bi-kachel-titel,
 .bi-kachel-text,
 .bi-kachel-meta { max-width: 100%; }
@@ -201,6 +202,18 @@
    deshalb auf mitzuwachsen; das justify-content:flex-end der Kachel setzt ihn
    dann selbst nach unten. Mit Button bleibt alles, wie es war. */
 .bi-kachel-overlay.bi-kachel-ohne-btn .bi-kachel-body { flex: 0 0 auto; }
+/* Oberzeile der Ausbildungsreihe über dem Kacheltitel (nur Reihen-Kacheln). */
+.bi-kachel-oberzeile {
+  display: block;
+  margin: 0 0 -6px; /* rückt an den Titel – der Körper hat gap:10px */
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  opacity: .8;
+}
+.bi-kachel-overlay .bi-kachel-oberzeile { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .4); opacity: .9; }
 .bi-kachel-overlay .bi-kachel-titel { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
 .bi-kachel-overlay .bi-kachel-text { color: rgba(255, 255, 255, .88); }
 .bi-kachel-overlay:hover, .bi-kachel-overlay:focus-visible { color: #fff; }

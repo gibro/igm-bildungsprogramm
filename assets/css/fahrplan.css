@@ -39,7 +39,7 @@
 	color: var(--bil-text);
 	cursor: pointer;
 }
-.bil-wahl__knopf:hover { border-color: var(--bil-rot); }
+.bil-wahl__knopf:hover { border-color: var(--bil-text); }
 .bil-wahl__knopf[aria-selected="true"] {
 	background: var(--bil-rot);
 	border-color: var(--bil-rot);
@@ -94,7 +94,7 @@
 	color: var(--bil-text);
 	cursor: pointer;
 }
-.bil-knopf:hover { border-color: var(--bil-rot); }
+.bil-knopf:hover { border-color: var(--bil-text); }
 .bil-knopf strong { font-size: 16px; }
 .bil-knopf span { font-size: 14px; color: var(--bil-leise); }
 .bil-knopf--ja,
@@ -156,7 +156,7 @@
  * Linie, seine Haltestellen hängen rechts daneben (mehrere untereinander).
  * Aufklappen wächst nur nach unten – nichts springt. */
 .bil-strecke {
-	--bil-gleis: var(--bil-rot);
+	--bil-gleis: var(--bil-text);
 	--bil-einzug: 64px;   /* Platz links für Gleis und Punkte */
 	--bil-gleis-x: 22px;  /* linke Kante des Gleises, vom Rand der Strecke */
 	--bil-gleis-b: 8px;   /* Gleisbreite */
@@ -684,7 +684,7 @@
 	box-shadow: none;
 }
 .bil .bil-wahl__knopf:hover,
-.bil .bil-knopf:hover { border-color: var(--bil-rot); }
+.bil .bil-knopf:hover { border-color: var(--bil-text); }
 .bil .bil-richtung:hover { border-color: var(--bil-text); }
 .bil .bil-knopf span { color: var(--bil-leise); }
 
@@ -719,3 +719,221 @@
 	text-transform: none;
 	box-shadow: none;
 }
+
+/* =====================================================================
+   Band über der Trefferliste der Suche (1.159.0)
+   Kurz und waagerecht; der volle Fahrplan bleibt senkrecht ([bi_fahrplan]).
+   ===================================================================== */
+.bil-band {
+	container: bilband / inline-size;
+	--bil-gelb: #f2a900;
+	--bil-gruen: #6ab023;
+	--bil-blau: #0f9bd7;
+	--bil-rot: #e3051b;
+	--bil-orange: #ec6608;
+	--bil-grau: #9ca3af;
+	--bil-text: #1f2937;
+	--bil-leise: #6b7280;
+	--bil-linie: #e3e5e8;
+	--bil-flaeche: #f6f7f8;
+	color: var(--bil-text);
+	background: var(--bil-flaeche);
+	border: 1px solid var(--bil-linie);
+	border-radius: 14px;
+	padding: 12px 16px;
+	margin: 0 0 18px;
+}
+.bil-band *,
+.bil-band *::before,
+.bil-band *::after { box-sizing: border-box; }
+.bil-band [hidden] { display: none !important; }
+
+.bil-band-art--einstieg { --bil-k: var(--bil-gelb); }
+.bil-band-art--grundlage { --bil-k: var(--bil-gruen); }
+.bil-band-art--spezialisierung { --bil-k: var(--bil-blau); }
+.bil-band-art--politisch { --bil-k: var(--bil-rot); }
+.bil-band-art--referent { --bil-k: var(--bil-orange); }
+.bil-band-art--optional { --bil-k: var(--bil-grau); }
+
+.bil-band__kopf {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	cursor: pointer;
+	list-style: none;
+}
+.bil-band__kopf::-webkit-details-marker { display: none; }
+.bil-band__ueber {
+	font-size: 12px;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+	color: var(--bil-rot);
+	font-weight: 700;
+}
+.bil-band__zu { margin-left: auto; font-size: 14px; color: var(--bil-leise); }
+.bil-band__zu::after { content: "zuklappen ▴"; }
+.bil-band:not([open]) .bil-band__zu::after { content: "Weg zeigen ▾"; }
+.bil-band__kopf:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; border-radius: 4px; }
+
+.bil-band__wahl { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
+.bil-band__knopf {
+	font: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	padding: 4px 12px;
+	border-radius: 999px;
+	border: 2px solid var(--bil-linie);
+	background: #fff;
+	color: var(--bil-text);
+	cursor: pointer;
+}
+.bil-band__knopf:hover { border-color: var(--bil-text); }
+.bil-band__knopf[aria-pressed="true"] { background: var(--bil-rot); border-color: var(--bil-rot); color: #fff; }
+.bil-band__knopf:focus-visible,
+.bil-band__link:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+
+.bil-band__titel { font-size: 18px; line-height: 1.3; font-weight: 700; margin: 6px 0 0; }
+.bil-band__ziel { font-size: 13px; color: var(--bil-leise); margin: 0 0 6px; }
+
+/* Strecke: waagerecht, auf schmalen Bildschirmen wischen */
+.bil-band__strecke {
+	list-style: none;
+	margin: 0;
+	padding: 4px 2px 10px;
+	display: flex;
+	overflow-x: auto;
+	scroll-snap-type: x proximity;
+	-webkit-overflow-scrolling: touch;
+}
+.bil-band__halt {
+	flex: 1 0 128px;
+	max-width: 210px;
+	position: relative;
+	margin: 0;
+	padding: 30px 0 0;
+	scroll-snap-align: start;
+}
+.bil-band__halt::before {
+	content: "";
+	position: absolute;
+	top: 13px;
+	left: 0;
+	right: 0;
+	height: 4px;
+	background: #c9ced4;
+}
+.bil-band__halt:first-child::before { left: 50%; }
+.bil-band__halt:last-child::before { right: 50%; }
+.bil-band__punkt {
+	position: absolute;
+	top: 3px;
+	left: 50%;
+	transform: translateX(-50%);
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	background: #fff;
+	border: 4px solid var(--bil-k);
+	font-size: 11px;
+	font-weight: 800;
+	line-height: 16px;
+	text-align: center;
+	z-index: 1;
+}
+.bil-band__halt:last-child .bil-band__punkt { background: var(--bil-k); color: #fff; }
+.bil-band__karte {
+	display: block;
+	margin: 0 5px;
+	padding: 6px 8px;
+	min-height: 58px;
+	border-radius: 8px;
+	background: #fff;
+	border: 1px solid var(--bil-linie);
+	border-top: 4px solid var(--bil-k);
+	font-size: 13px;
+	line-height: 1.3;
+}
+.bil-band__name { display: block; font-size: 13.5px; overflow-wrap: anywhere; hyphens: auto; }
+.bil-band__info { display: block; color: var(--bil-leise); font-size: 12px; margin-top: 2px; }
+.bil-band__karte--hier { outline: 2px solid var(--bil-text); outline-offset: 1px; }
+.bil-band__hier { display: inline-block; font-size: 11px; font-weight: 700; color: var(--bil-rot); margin-top: 3px; }
+
+/* Weiche: eine Karte, die Richtungen als Zeilen */
+.bil-band__halt--weiche { flex-basis: 230px; max-width: 300px; }
+.bil-band__karte--weiche { padding: 5px 6px 4px; }
+.bil-band__wahlhinweis { display: block; font-size: 11px; font-weight: 700; color: var(--bil-leise); margin: 0 2px 2px; }
+.bil-band__richtungen { list-style: none; margin: 0; padding: 0; }
+.bil-band__richtung {
+	margin: 2px 0;
+	padding: 2px 6px;
+	border-left: 3px solid var(--bil-k);
+	border-radius: 3px;
+}
+.bil-band__richtung strong { display: block; font-size: 13px; }
+.bil-band__richtung span { display: block; font-size: 11.5px; color: var(--bil-leise); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bil-band__richtung--hier { background: #fdecee; }
+
+.bil-band__fuss {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 16px;
+	border-top: 1px solid var(--bil-linie);
+	padding-top: 8px;
+	font-size: 14px;
+}
+.bil-band__link { color: var(--bil-rot); font-weight: 600; text-decoration: none; }
+.bil-band__link:hover { text-decoration: underline; }
+.bil-band__legende {
+	list-style: none;
+	margin: 0 0 0 auto;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 12px;
+	font-size: 12px;
+	color: var(--bil-leise);
+}
+.bil-band__legende li { display: flex; align-items: center; gap: 5px; margin: 0; }
+.bil-band__legende .bil-legende__farbe { width: 11px; height: 11px; border-radius: 2px; }
+.bil-band .screen-reader-text {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(1px, 1px, 1px, 1px);
+	white-space: nowrap;
+}
+
+@container bilband (max-width: 600px) {
+	.bil-band__halt { flex-basis: 118px; }
+	.bil-band__legende { margin-left: 0; }
+}
+@media (max-width: 600px) {
+	.bil-band { padding: 10px 12px; border-radius: 12px; }
+}
+
+/* ---------- Farben je Bereich (1.162.0) ----------
+ * Wie die „Orientierungshilfe zur Seminarsuche“ im Heft: Die Farbe kommt aus
+ * dem Bereich des Seminars, nicht aus der Rolle auf dem Weg. Steht am Ende,
+ * damit sie die Farben der Arten (.bil-kasten--…, .bil-band-art--…) ersetzt;
+ * deren Form (gestrichelt, doppelt) bleibt. */
+.bil-bereich--einfuehrung       { --bil-k: #ffd011; }
+.bil-bereich--grundlagen        { --bil-k: #90c841; }
+.bil-bereich--vl                { --bil-k: #0d734c; }
+.bil-bereich--schwerpunkt       { --bil-k: #5bb0e3; }
+.bil-bereich--jav               { --bil-k: #5bb0e3; }
+.bil-bereich--politische_jugend { --bil-k: #ec202c; }
+.bil-bereich--politisch         { --bil-k: #ec202c; }
+.bil-bereich--forum             { --bil-k: #8b2c37; }
+.bil-bereich--referent          { --bil-k: #f7941d; }
+.bil-bereich--fachakademie      { --bil-k: #6583c2; }
+.bil-bereich--gremien           { --bil-k: #346ab2; }
+
+/* Auf Gelb und Hellgrün liest sich weiße Schrift schlecht */
+.bil-frage__kasten.bil-bereich--einfuehrung,
+.bil-frage__kasten.bil-bereich--grundlagen,
+.bil-band__halt.bil-bereich--einfuehrung:last-child .bil-band__punkt,
+.bil-band__halt.bil-bereich--grundlagen:last-child .bil-band__punkt { color: var(--bil-text); }
+
+.bil-legende__farbe--optional { background: #fff; border: 2px dashed var(--bil-leise); }

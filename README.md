@@ -1500,6 +1500,45 @@ der Link bleibt also auch nach Titeländerungen gültig) oder eine freie Adresse
 z. B. die Seminarsuche mit gesetzten Filtern. Zusätzliche Parameter am
 Kampagnen-Link werden an das Ziel durchgereicht.
 
+**Ein Werbemittel, mehrere Seminare (seit 1.160.0).** Bewirbt ein Newsletter
+mehrere Seminare, braucht es dafür keine eigene Kampagne je Seminar. Jeder Link
+derselben Kampagne bekommt das Seminar als Zusatz:
+
+```text
+https://beispiel.de/?bi_k=newsletter-nov-2026&bi_s=4711   → Seminar 4711
+https://beispiel.de/?bi_k=newsletter-nov-2026&bi_s=4812   → Seminar 4812
+https://beispiel.de/?bi_k=newsletter-nov-2026             → Ziel der Kampagne
+```
+
+`bi_s` ist die Seminar-ID (Präsenz oder online) und hat Vorrang vor dem Ziel der
+Kampagne. Ist das Seminar nicht (mehr) veröffentlicht, führt der Link auf das
+Ziel der Kampagne. Der Klick wird mit dem Seminar gespeichert; die Tabelle
+„Seminare in dieser Kampagne" zeigt dazu die Spalte **Link-Klicks**. Alle
+Anmeldungen zählen zusammen für die Kampagne. Die Links erzeugt der aufklappbare
+Kasten **„Links für mehrere Seminare in diesem Werbemittel erzeugen"** in der
+Auswertung der Kampagne: Seminare ankreuzen (Filter nach Titel, Seminarnummer,
+Datum), Links einzeln oder alle mit Titel kopieren. Gespeichert wird dabei nichts.
+
+**Gefilterte Suchen und andere Seiten (seit 1.161.0).** Ebenso bekommt eine
+gefilterte Suche oder eine andere Seite der Website ihren eigenen Link derselben
+Kampagne – Pfad als `bi_z`, die Filter wie gewohnt dahinter:
+
+```text
+https://beispiel.de/?bi_k=newsletter-nov-2026&bi_z=%2Fseminare%2F&thema=Digitalisierung&form=online
+```
+
+Im Generator (Kasten heißt jetzt „Links für mehrere Seminare und Suchen …")
+die Adresse der gefilterten Suche aus der Adresszeile einfügen, optional eine
+Bezeichnung dazu, „Link erzeugen". Nur Adressen dieser Website; `paged` und
+`bi_*` werden weggelassen. Vorrang: `bi_s` vor `bi_z` vor dem Ziel der Kampagne.
+Der Klick speichert sein Ziel (Pfad + Filter, sortiert) in der neuen Spalte
+`ziel` von `wp_bi_events` (DB-Version 10). Die Tabelle **„Suchen und Seiten in
+dieser Kampagne"** zeigt je Ziel Link-Klicks, „mit Seminar" (danach mindestens
+ein Seminar angesehen) und Anmeldungen, die im selben Besuch nach dem Klick
+abgeschickt wurden. Auch der allgemeine Link ohne Zusatz erscheint dort, sofern
+die Kampagne nicht auf ein festes Seminar zeigt. Klicks von vor 1.161.0 haben
+kein Ziel und fehlen in dieser Tabelle.
+
 Ab dem Klick wird der Weg desselben Besuchs mitgeschrieben:
 
 | Schritt | Wird erfasst, wenn … |
@@ -1770,7 +1809,7 @@ im Heft 2027) trägt Texte auf drei Ebenen:
 
 | Ebene | Inhalt | Kommt her aus |
 |---|---|---|
-| **Reihe** | Einleitung, Zielgruppe, Voraussetzungen, Freistellung, Seminarleitung | Beitragstyp `bi_reihe` – wird von Hand geschrieben |
+| **Reihe** | Oberzeile, Einleitung, Zielgruppe, Voraussetzungen, Freistellung, Seminarleitung | Beitragstyp `bi_reihe` – wird von Hand geschrieben |
 | **Teil** | Teil-Titel, „Themen im Seminar" | den Terminen selbst |
 | **Termin** | Datum, Seminarnummer, Ort, Marker | den vorhandenen Seminaren |
 
@@ -1870,6 +1909,46 @@ Zwei Grenzen:
 
 Hängt ein Termin bereits an einer **anderen** Reihe, steht das rot in der
 Trefferzeile: Zuordnen zöge ihn dort weg.
+
+### Oberzeile der Reihe (seit 1.158.0)
+
+Im Heft hat ein Reihenkopf zwei Zeilen: eine **Oberzeile** („Ausbildungsreihe
+Transformation", „Die Aktiven-Reihe für wirksame Interessenvertretung in
+Gesellschaft und Betrieb") und darunter den **Titel der Reihe**
+(„Zertifikatslehrgang: Lean-Prozessbegleiter*in"). Das Feld **„Oberzeile"**
+(`_bir_oberzeile`) an der Reihe trägt die erste Zeile. Der Titel bleibt der
+Schlüssel der Zuordnung – in `_bi_teil_reihe` steht weiter nur „Teil 1 | <Titel
+der Reihe>"; die Oberzeile ist reine Anzeige und lässt sich ändern, ohne dass ein
+Termin seine Reihe verliert.
+
+Ist sie gesetzt, steht sie als eigene Zeile über dem Titel:
+
+- Reihenseite: im Kopf an Stelle der allgemeinen Zeile „Ausbildungsreihe",
+- Übersicht `[bi_reihen]`: über dem Kacheltitel,
+- Reihen-Kachel `[bi_kachel reihe=…]` und `[bi_kachel_reihen]`: über dem
+  Titel – nur, wenn der Titel aus der Reihe kommt, nicht bei eigener Überschrift,
+- Seminarseite: im Hinweis „Teil 2 der Reihe …" unter dem Titel und im Kasten
+  „Zur Ausbildungsreihe" einer nur komplett buchbaren Reihe.
+
+Leer: alles wie bisher. Der Paket-Import (bi-paket) und der Abgleich übernehmen
+das Feld aus `reihen[].meta._bir_oberzeile` wie die übrigen `_bir_*`-Felder.
+
+**Paket der Programmplanung.** Die Programmplanung schickt je Reihe nur
+`{"title": …, "meta": {"_bir_oberzeile": …}}`. Der Import ändert nur, was ein
+Eintrag mitbringt: Fehlen `content`, `excerpt` oder `status`, bleiben Einleitung,
+Auszug und Status der vorhandenen Reihe stehen, ebenso jedes `_bir_*`-Feld ohne
+Schlüssel. Ein leerer String leert das Feld. Eine neue Reihe ohne Status kommt
+als Entwurf.
+
+**Teilangaben.** In `_bi_teil_reihe` ist der Reihenname das Stück hinter dem
+letzten Strich. Links versteht der Parser neben „Teil 2" und „Reihe 1 - Teil 2"
+auch „Teil 1: <Teil-Titel>" und Angaben ohne Nummer wie „Auftakt" oder
+„Reihe 2 - Auftakt". Diese freieren Formen ordnen nur einer schon vorhandenen
+Reihe zu und legen nie selbst eine an. Ein Teil ohne Nummer wird Teil 0 (steht
+also vor Teil 1) und behält seinen Wortlaut in `_bi_teil_bezeichnung`; Website und
+Anmeldung zeigen dann „Auftakt" statt „Teil 0". Je Reihe und Gruppe trägt nur
+EINE Teilangabe ohne Nummer – zwei („Auftakt", „Abschluss") fielen beide auf
+Teil 0 zusammen.
 
 ### Namen der festen Gruppen (seit 1.149.0)
 
@@ -4407,7 +4486,7 @@ Zusatzmodul `includes/class-bi-fahrplan.php`. Es zeigt die „Exemplarischen Bil
 **Auf einer Seite einbinden**
 
 - `[bi_fahrplan]` – alle veröffentlichten Wege, oben Knöpfe „Für …" zur Auswahl. Der gewählte Weg steht im Anker (`#bildungsweg-betriebsrat`).
-- `[bi_fahrplan linie="betriebsrat"]` – nur ein Weg. Mitgeliefert: `jav`, `betriebsrat`, `sbv`, `junge`, `vertrauensleute`.
+- `[bi_fahrplan linie="betriebsrat"]` – nur ein Weg. Mitgeliefert: `jav`, `betriebsrat`, `sbv` (seit 26.11.2026 nach dem Bildungsnavigator Teilhabepolitik), `junge`, `vertrauensleute`, `wirtschaftsausschuss`, `arbeitsschutz`.
 
 **Was man sieht**
 
@@ -4435,4 +4514,63 @@ Zusatzmodul `includes/class-bi-fahrplan.php`. Es zeigt die „Exemplarischen Bil
 - **Prüfliste**: Halt ohne Ast mitten in einer Weiche (fährt auf dem ersten Ast mit), Ast ohne zweiten Ast daneben (keine Weiche), mehr als drei Äste, Voraussetzung auf einem anderen Ast.
 - Keine neuen Dateien; geändert: `includes/class-bi-fahrplan.php`, `assets/js/fahrplan.js`, `assets/js/fahrplan-admin.js`, `assets/css/fahrplan.css`. Die Startbelegung bleibt ohne Weichen.
 
+**Bildungsweg über der Trefferliste (seit 1.159.0)**
+
+- Feld **„Über der Suche zeigen bei"** in „Angaben zum Weg": Mehrfachauswahl aus den Themenfeldern der Suche (`_bil_themen`, Namen wie im Filter). Spalte „Über der Suche bei" in der Liste der Wege.
+- Ist in `[bi_seminarsuche]` ein solches Themenfeld gewählt (`?thema=…`), steht der Weg **kurz und waagerecht** über den Treffern: nummerierte Halte auf einer Linie, Farbe wie im Heft. Ohne Seminarzahl; nur „regional bei der Geschäftsstelle“ oder „zurzeit kein Termin“ steht unter dem Namen. Eine Weiche ist **eine** Karte mit ihren Richtungen als Zeilen, damit das Band flach bleibt. Halte mit Seminaren aus der aktuellen Trefferseite tragen „in deiner Trefferliste". Passen mehrere Wege (Jugend und JAV: JAV und Junge Beschäftigte), schaltet man oben im Band um. Das Band steht auch bei null Treffern.
+- Zuklappbar (`<details>`); auf Bildschirmen bis 600 px startet es zugeklappt, damit die Treffer oben bleiben. Auf dem Handy wischt man seitlich durch die Halte.
+- Link **„Ganzen Weg ansehen – mit Einstiegshilfe"** zur Seite mit dem vollen Fahrplan, direkt auf den Weg (`#bildungsweg-…`). Die Seite wird selbst gefunden: erste veröffentlichte Seite mit `[bi_fahrplan]` ohne `linie=`; 12 Stunden gemerkt, beim Speichern einer Seite neu gesucht. Anders: Filter `bi_fahrplan_seite_url`. Ohne solche Seite fehlt nur der Link.
+- Die Startbelegung bringt Themenfelder mit (Zuordnung von Hand in `handoff/bildungswege-startbelegung.py`, `THEMEN`). Export und Import tragen sie mit. Für **schon angelegte Wege** ohne Themenfelder zeigt die Liste der Wege einmalig den Knopf **„Themenfelder aus dem Heft-Vorschlag ergänzen"** – er ändert nur Wege ohne Themenfelder.
+- Der Import teilt „A | B" in zwei Themenfelder. Deshalb heißt es „Politische Jugendbildung", nicht „Jugend und JAV | Politische Jugendbildung".
+- Keine neuen Dateien; geändert: `includes/class-bi-fahrplan.php`, `includes/class-bi-filter.php`, `assets/js/fahrplan.js`, `assets/css/fahrplan.css`, `assets/data/fahrplan-startbelegung.json`.
+
 **Handdeploy – neue Dateien seit 1.154.0:** `includes/class-bi-fahrplan.php`, `assets/js/fahrplan.js`, `assets/js/fahrplan-admin.js`, `assets/css/fahrplan.css`, `assets/css/fahrplan-admin.css`, `assets/data/fahrplan-startbelegung.json`. Fehlt `class-bi-fahrplan.php`, lädt das Plugin trotzdem; der Fahrplan bleibt dann aus und das Fehlerprotokoll nennt die Datei.
+
+**Kampagnen: ein Werbemittel, mehrere Seminar-Links (seit 1.160.0)**
+
+- Zusatz `&bi_s=<Seminar-ID>` am Kampagnen-Link: führt auf dieses Seminar statt auf das Ziel der Kampagne. Nicht veröffentlicht, kein Seminar oder Unsinn → Ziel der Kampagne. Unbekannte Kampagne → Seminar trotzdem erreicht, aber kein Klick gezählt. `bi_s` wird nicht ans Ziel durchgereicht, andere Zusätze weiter schon.
+- Der Klick speichert das Seminar des Links (bisher: das Ziel-Seminar der Kampagne). „Seminare in dieser Kampagne" mit neuer Spalte **Link-Klicks**, bis zu 30 Seminare statt 10.
+- Link-Generator in der Auswertung der Kampagne: kommende Seminare (bis 1000) ankreuzen, Links einzeln kopieren oder alle mit Titel. Nur im Browser, nichts gespeichert.
+- Bereits verschickte Links bleiben gültig. Keine neue Datei, keine Datenbankänderung; geändert: `includes/class-bi-tracking.php`, `igm-bildungsprogramm.php` (Version). Test: `php tests/test-kampagne-seminarlink.php`.
+
+**Kampagnen: Links auf gefilterte Suchen und andere Seiten (seit 1.161.0)**
+
+- Zusatz `&bi_z=<Pfad>` am Kampagnen-Link, Filter als normale Parameter dahinter. Nur Pfade dieser Website (kein `//`, kein `..`, kein Backslash, nur URL-Zeichen); sonst Ziel der Kampagne. `bi_s` hat Vorrang; ist das Seminar offline, greift `bi_z`.
+- Neue Spalte `ziel` in `wp_bi_events` (DB-Version 9 → 10, legt das Plugin beim ersten Aufruf selbst an). Jeder Klick speichert dort Pfad + Filter (sortiert, ohne `bi_*`).
+- Der Klick zählt nur noch dann für das Ziel-Seminar der Kampagne, wenn der Link wirklich dorthin führt (Seminar veröffentlicht, kein `bi_s`/`bi_z`).
+- Auswertung: neue Tabelle „Suchen und Seiten in dieser Kampagne" (Link-Klicks, mit Seminar, Anmeldungen je Ziel).
+- Generator: Feld für die Adresse einer gefilterten Suche plus Bezeichnung; Einträge lassen sich wieder entfernen, „Alle Links mit Titel kopieren" nimmt sie mit.
+- Keine neue Datei; geändert: `includes/class-bi-tracking.php`, `igm-bildungsprogramm.php` (Version, DB-Version). Test: `php tests/test-kampagne-seminarlink.php`.
+
+**Bildungswege: schwarze statt rote Rahmen (seit 1.161.1)**
+
+- Die Rahmen, die beim Überfahren der Weg-Knöpfe, der Einstiegs-Fragen und der Band-Knöpfe erscheinen, sind jetzt schwarz statt rot. Ebenso der Rahmen um „in deiner Trefferliste“ im Band über der Suche.
+- Auch die Bahnlinie, die Ringe der Haltepunkte, die Gleisbögen an Weichen und das Schild der gewählten Richtung sind jetzt schwarz.
+- Unverändert rot: gewählte Knöpfe (rot gefüllt) und die Farbe „Politische Bildung“.
+- Keine neue Datei; geändert: `assets/css/fahrplan.css`, `igm-bildungsprogramm.php` (Version).
+
+**Bildungswege: Farben je Bereich wie in der Orientierungshilfe (seit 1.162.0)**
+
+- Die Farbe eines Halts kommt jetzt aus dem **Bereich** seines Seminars, wie in der „Orientierungshilfe zur Seminarsuche“ im Heft: Einführungsseminare gelb, Grundlagenbildung für BR und SBV hellgrün, Vertrauensleute dunkelgrün, Spezialisierung/Schwerpunktthemen und JAV hellblau, Politische (Jugend-)Bildung rot, Forum Politische Bildung dunkelrot, Referent*innen orange, Fachakademie für Arbeitsrecht graublau, BR-Vorsitzende/Aufsichtsrat/Gremien blau.
+- Neues Feld **Bereich** je Halt (Auswahl im Editor neben „Art“). Leer = automatisch aus der Art: Einstieg und optional → Einführung, Grundlage → Grundlagen (bei „VL kompakt“, „Vertrauensleute“, „VK-Leitung“ → Vertrauensleute), Spezialisierung → Schwerpunkt (bei „JAV“ → JAV), Politisch → Politische Bildung (bei „Jugend“ → Politische Jugendbildung), Referent → Referent*innen. So bekommen auch schon angelegte Wege sofort die neuen Farben.
+- Die **Art** bleibt: Sie steht weiter als Beschriftung im Kasten und steuert die Einstiegshilfe; „optional“ bleibt gestrichelt, „Referent*in“ doppelt.
+- Die Legende zeigt nur die Bereiche, die auf der Seite vorkommen, in der Reihenfolge der Orientierungshilfe, dazu „optional, hilfreich“ als gestricheltes Feld. Gleiches gilt fürs Band über der Suche.
+- Startbelegung mit gepflegtem Bereich je Halt. Abweichend von „automatisch“: JAV-Seminar (J01) → JAV, „Politische Bildung“ im JAV-Weg (J06) → Politische Jugendbildung, „Beteiligung und weiterführende Angebote“ (V04) → Vertrauensleute. Wer das auf einer Installation haben will, setzt diese drei im Editor von Hand oder importiert die Wege neu.
+- Export und Import tragen den Bereich mit. Ältere Dateien ohne Bereich gehen weiter (automatisch).
+- Keine neue Datei; geändert: `includes/class-bi-fahrplan.php`, `assets/css/fahrplan.css`, `assets/js/fahrplan.js`, `assets/js/fahrplan-admin.js`, `assets/data/fahrplan-startbelegung.json`, `igm-bildungsprogramm.php` (Version). Test: `php tests/test-fahrplan.php`. Vorschau: `php handoff/vorschau-bereiche.php > handoff/vorschau/bildungswege-farben.html`.
+
+**Bildungswege: über der Suche auch bei eigenen Chips (seit 1.163.0)**
+
+- Im Weg unter „Über der Suche zeigen bei“ steht unter den Themenfeldern eine zweite Liste: **„… oder bei diesen eigenen Chips“**. Sie zeigt die Chips aus *Einstellungen → Suche → Eigene Chips* (mit Link dorthin). Ist einer der angekreuzten Chips in der Suche aktiv, steht der Weg über der Trefferliste – genauso wie bei einem gewählten Themenfeld.
+- „Aktiv“ heißt wie bei der Hervorhebung des Chips in der Leiste: Jeder Filter des Chips ist gesetzt; Suchbegriff und Zeitraum genau gleich, bei Mehrfachwerten jeder Wert dabei. Weitere Filter daneben stören nicht (`BI_Filter::chip_aktiv`).
+- Gespeichert wird der Name des Chips (Meta `_bil_chips`). Wird ein Chip umbenannt oder gelöscht, steht er im Weg mit „(gibt es nicht mehr)“ und lässt sich dort abwählen. Die Spalte „Über der Suche bei“ in der Liste der Wege zeigt die Chips als „Chip „…““.
+- Chips gehören zur Installation. Deshalb tragen **Export und Import sie nicht mit**, und ein Import mit „ersetzen“ lässt die Chip-Auswahl des Weges stehen. „Duplizieren“ übernimmt sie.
+- Keine neue Datei; geändert: `includes/class-bi-fahrplan.php`, `includes/class-bi-filter.php`, `igm-bildungsprogramm.php` (Version). Tests: `php tests/test-fahrplan.php`, `php tests/test-filterleiste-chips.php`.
+
+**Anmeldungen werden 30 Tage nach Eingang gelöscht (seit 1.164.0)**
+
+- Die automatische Bereinigung zählt jetzt **ab Anmeldedatum**, nicht mehr ab Seminarende. Eine Anmeldung, die älter als die Frist ist, wird gelöscht (oder anonymisiert) – auch wenn das Seminar erst noch stattfindet. Geschäftsstelle und Bildungszentrum haben sie beim Absenden per Mail bekommen.
+- Voreinstellung 30 Tage (vorher 90 ab Seminarende). Einstellbar wie bisher unter *Einstellungen → Datenschutz*, Feld „Frist ab Anmeldung“; 0 schaltet ab.
+- **Einmalige Umstellung beim Update** (`BI_Retention::umstellen`, vermerkt in Option `bi_retention_basis`): Eine gespeicherte Frist wird auf 30 Tage gesetzt, weil die alte Zahl etwas anderes meinte, und die **Schonfrist von 7 Tagen beginnt neu**. In dieser Woche wird nichts gelöscht; der Hinweis im Backend nennt die Zahl der betroffenen Anmeldungen. Wer sofort bereinigen will, nutzt „Bereinigung jetzt ausführen“. Eine danach geänderte Frist bleibt stehen.
+- Der Textbaustein für die Datenschutzerklärung sagt jetzt „… Tage nach Eingang der Anmeldung“. **Eine schon veröffentlichte Datenschutzerklärung muss von Hand angepasst werden.**
+- Keine neue Datei; geändert: `includes/class-bi-retention.php`, `includes/class-bi-settings.php`, `igm-bildungsprogramm.php` (Version). Test: `php tests/test-retention.php` (ersetzt `tests/test-retention.py`, das noch die alte Regel prüft).

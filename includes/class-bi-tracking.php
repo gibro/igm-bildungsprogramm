@@ -18,6 +18,17 @@
  * `kampagne` von wp_bi_anmeldungen: Die Zahl „echte Anmeldungen je Kampagne" bleibt
  * dadurch auch dann gültig, wenn Ereignisse später aufgeräumt werden.
  *
+ * Ein Newsletter, mehrere Seminare (seit 1.160.0): Statt je beworbenem Seminar eine
+ * eigene Kampagne anzulegen, bekommt jeder Link derselben Kampagne das Seminar als
+ * Zusatz  &bi_s=<Seminar-ID> . Der Link führt dann auf dieses Seminar, der Klick wird
+ * mit dem Seminar gespeichert – so zeigt die Auswertung Klicks je Link und trotzdem
+ * eine Gesamtzahl für das ganze Werbemittel.
+ *
+ * Gefilterte Suchen und andere Seiten (seit 1.161.0): Zusatz  &bi_z=<Pfad>  plus die
+ * Filter der Suche als normale Parameter (?bi_k=…&bi_z=/seminare/&thema=…). Der Klick
+ * speichert sein Ziel (Pfad + Filter) in der Spalte `ziel`; die Auswertung zeigt dazu
+ * Klicks und Anmeldungen je Ziel.
+ *
  * Tabellen: wp_bi_kampagnen (Definitionen), wp_bi_events (Ereignisse).
  */
 
@@ -30,6 +41,8 @@ class BI_Tracking {
 	const COOKIE      = 'bi_track';
 	const COOKIE_DAYS = 30;
 	const PARAM       = 'bi_k';
+	const PARAM_SEM   = 'bi_s'; // optional: Seminar-ID als Ziel dieses einen Links
+	const PARAM_ZIEL  = 'bi_z'; // optional: Pfad auf dieser Website als Ziel dieses einen Links
 	const KEEP_DAYS   = 365; // Aufbewahrung der Ereignisse; danach automatisch gelöscht
 	const CRON_HOOK   = 'bi_tracking_cleanup';
 
@@ -121,6 +134,7 @@ class BI_Tracking {
 			typ VARCHAR(20) NOT NULL DEFAULT '',
 			seminar_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
 			anmeldung_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			ziel VARCHAR(190) NOT NULL DEFAULT '',
 			PRIMARY KEY  (id),
 			KEY kampagne_id (kampagne_id),
 			KEY token (token),
@@ -157,9 +171,90 @@ class BI_Tracking {
 		), ARRAY_A );
 	}
 
-	/** Der Link, der in den Newsletter kommt */
-	public static function link( $kampagne ) {
-		return add_query_arg( self::PARAM, $kampagne['slug'], home_url( '/' ) );
+	/**
+	 * Der Link, der in den Newsletter kommt.
+	 *
+	 * @param array $kampagne   Kampagne.
+	 * @param int   $seminar_id Optional: Seminar, auf das genau dieser Link führen soll.
+	 */
+	public static function link( $kampagne, $seminar_id = 0 ) {
+		$args = array( self::PARAM => $kampagne['slug'] );
+		if ( (int) $seminar_id > 0 ) {
+			$args[ self::PARAM_SEM ] = (int) $seminar_id;
+		}
+		return add_query_arg( $args, home_url( '/' ) );
+	}
+
+	/**
+	 * Pfad aus dem Link-Zusatz bi_z – nur ein Pfad auf dieser Website, ohne Filter
+	 * (die stehen als eigene Parameter am Link) und ohne Tricks wie //fremd.de.
+	 *
+	 * @return string Pfad mit führendem / oder ''.
+	 */
+	public static function clean_path( $raw ) {
+		$raw = trim( (string) $raw );
+		$raw = preg_replace( '/[?#].*$/s', '', $raw );
+		if ( '' === $raw || '/' !== $raw[0] || 0 === strpos( $raw, '//' ) || false !== strpos( $raw, '\\' ) || strlen( $raw ) > 190 ) {
+			return '';
+		}
+		if ( ! preg_match( '#^/[A-Za-z0-9/_\-.~%]*$#', $raw ) || preg_match( '#(^|/)\.\.(/|$)#', $raw ) ) {
+			return '';
+		}
+		return $raw;
+	}
+
+	/** Schema und Host dieser Website, ohne Pfad (Pfade aus bi_z sind absolut). */
+	private static function site_origin() {
+		$home = home_url( '/' );
+		return preg_match( '#^(https?://[^/]+)#i', $home, $m ) ? $m[1] : untrailingslashit( $home );
+	}
+
+	/** Ziel als „Pfad?Filter" (für die Spalte `ziel`), Parameter sortiert, ohne bi_*. */
+	public static function ziel_key( $url ) {
+		$path  = (string) wp_parse_url( $url, PHP_URL_PATH );
+		$query = (string) wp_parse_url( $url, PHP_URL_QUERY );
+		$args  = array();
+		if ( '' !== $query ) {
+			parse_str( $query, $args );
+		}
+		foreach ( array_keys( $args ) as $k ) {
+			if ( 0 === strpos( (string) $k, 'bi_' ) || ! is_scalar( $args[ $k ] ) ) {
+				unset( $args[ $k ] );
+			}
+		}
+		ksort( $args );
+		$key = ( '' !== $path ? $path : '/' ) . ( $args ? '?' . http_build_query( $args, '', '&', PHP_QUERY_RFC3986 ) : '' );
+		return function_exists( 'mb_substr' ) ? mb_substr( $key, 0, 190, 'UTF-8' ) : substr( $key, 0, 190 );
+	}
+
+	/** Ziel lesbar: „/seminare/ – thema: Digitalisierung · form: online, präsenz" */
+	public static function ziel_label( $key ) {
+		$parts = explode( '?', (string) $key, 2 );
+		$out   = $parts[0];
+		if ( isset( $parts[1] ) ) {
+			parse_str( $parts[1], $args );
+			$f = array();
+			foreach ( $args as $k => $v ) {
+				$f[] = $k . ': ' . str_replace( '|', ', ', (string) $v );
+			}
+			if ( $f ) {
+				$out .= ' – ' . implode( ' · ', $f );
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Seminar aus dem Link-Zusatz bi_s – nur, wenn es ein veröffentlichtes Seminar ist.
+	 *
+	 * @return int Seminar-ID oder 0.
+	 */
+	private static function link_seminar() {
+		$sid = absint( bi_get( self::PARAM_SEM ) );
+		if ( $sid && bi_is_seminar_post( $sid ) && 'publish' === get_post_status( $sid ) ) {
+			return $sid;
+		}
+		return 0;
 	}
 
 	/**
@@ -191,14 +286,33 @@ class BI_Tracking {
 		$slug     = sanitize_title( bi_get( self::PARAM ) );
 		$kampagne = $slug ? self::get_by_slug( $slug ) : null;
 		$target   = $kampagne ? self::target_url( $kampagne ) : BI_Registration::uebersicht_url();
+
+		// Für welches Seminar der Klick zählt: das feste Ziel-Seminar der Kampagne, sofern
+		// der Link wirklich dorthin führt.
+		$ziel_post     = $kampagne ? (int) $kampagne['ziel_post'] : 0;
+		$klick_seminar = ( $ziel_post && 'publish' === get_post_status( $ziel_post ) ) ? $ziel_post : 0;
+
+		// Vorrang: Seminar am Link (&bi_s=<ID>) vor Pfad am Link (&bi_z=/…) vor dem Ziel
+		// der Kampagne. Ist das Seminar nicht (mehr) veröffentlicht, gilt der nächste
+		// Schritt – der Link läuft nie ins Leere.
+		$link_seminar = self::link_seminar();
+		$link_pfad    = self::clean_path( bi_get( self::PARAM_ZIEL ) );
+		if ( $link_seminar && get_permalink( $link_seminar ) ) {
+			$target        = get_permalink( $link_seminar );
+			$klick_seminar = $link_seminar;
+		} elseif ( '' !== $link_pfad ) {
+			$target        = self::site_origin() . $link_pfad;
+			$klick_seminar = 0;
+		}
+
 		// Ziel darf den Kampagnen-Parameter nicht erneut enthalten – sonst Endlosschleife.
-		$target   = remove_query_arg( self::PARAM, $target );
+		$target   = remove_query_arg( array( self::PARAM, self::PARAM_SEM, self::PARAM_ZIEL ), $target );
 
 		// Zusätzliche Parameter am Kampagnen-Link mitnehmen – so lässt sich ein Link
 		// im Newsletter noch nachschärfen (z. B. &programm=2026), ohne neue Kampagne.
 		$extra = array();
 		foreach ( (array) $_GET as $key => $value ) {
-			if ( self::PARAM === $key || ! is_scalar( $value ) ) {
+			if ( in_array( $key, array( self::PARAM, self::PARAM_SEM, self::PARAM_ZIEL ), true ) || ! is_scalar( $value ) ) {
 				continue;
 			}
 			$extra[ sanitize_key( $key ) ] = sanitize_text_field( wp_unslash( $value ) );
@@ -207,15 +321,18 @@ class BI_Tracking {
 			$target = add_query_arg( $extra, $target );
 		}
 
+		// Ziele außerhalb der eigenen Domain werden nicht bedient (kein offener Redirect);
+		// stattdessen landet der Besuch auf der Seminarübersicht statt im wp-admin.
+		$final = wp_validate_redirect( $target, BI_Registration::uebersicht_url() );
+
 		if ( $kampagne && ! empty( $kampagne['aktiv'] ) && ! self::is_bot() ) {
 			$token = wp_generate_password( 24, false, false );
 			self::set_cookie( (int) $kampagne['id'], $token );
-			self::log( (int) $kampagne['id'], $token, 'klick', (int) $kampagne['ziel_post'] );
+			// Der Klick merkt sich Seminar und Ziel des Links – daraus entstehen die Klicks je Link.
+			self::log( (int) $kampagne['id'], $token, 'klick', $klick_seminar, 0, self::ziel_key( $final ) );
 		}
 
-		// Ziele außerhalb der eigenen Domain werden nicht bedient (kein offener Redirect);
-		// stattdessen landet der Besuch auf der Seminarübersicht statt im wp-admin.
-		wp_redirect( wp_validate_redirect( $target, BI_Registration::uebersicht_url() ), 302 );
+		wp_redirect( $final, 302 );
 		exit;
 	}
 
@@ -256,7 +373,7 @@ class BI_Tracking {
 		return $kampagne ? $kampagne['slug'] : '';
 	}
 
-	private static function log( $kampagne_id, $token, $typ, $seminar_id = 0, $anmeldung_id = 0 ) {
+	private static function log( $kampagne_id, $token, $typ, $seminar_id = 0, $anmeldung_id = 0, $ziel = '' ) {
 		global $wpdb;
 		$wpdb->insert( self::table_events(), array(
 			'created'      => current_time( 'mysql' ),
@@ -265,7 +382,8 @@ class BI_Tracking {
 			'typ'          => $typ,
 			'seminar_id'   => (int) $seminar_id,
 			'anmeldung_id' => (int) $anmeldung_id,
-		), array( '%s', '%d', '%s', '%s', '%d', '%d' ) );
+			'ziel'         => (string) $ziel,
+		), array( '%s', '%d', '%s', '%s', '%d', '%d', '%s' ) );
 	}
 
 	private static function has_event( $kampagne_id, $token, $typ, $seminar_id ) {
@@ -409,11 +527,15 @@ class BI_Tracking {
 		return $wpdb->get_results( $wpdb->prepare( $sql, $args ), ARRAY_A ) ?: array();
 	}
 
-	/** Meistgesehene Seminare einer Kampagne */
-	public static function top_seminare( $kampagne_id, $days = 0, $limit = 10 ) {
+	/**
+	 * Seminare einer Kampagne: Klicks auf Links zu diesem Seminar (Ziel der Kampagne
+	 * oder &bi_s=…), Aufrufe der Detailseite und Anmeldungen.
+	 */
+	public static function top_seminare( $kampagne_id, $days = 0, $limit = 30 ) {
 		global $wpdb;
 		$since = self::range_start( $days );
 		$sql   = "SELECT seminar_id,
+				COUNT(DISTINCT CASE WHEN typ = 'klick'   THEN token END) AS klicks,
 				COUNT(DISTINCT CASE WHEN typ = 'seminar' THEN token END) AS ansichten,
 				SUM(CASE WHEN typ = 'anmeldung' THEN 1 ELSE 0 END)       AS anmeldungen
 			FROM " . self::table_events() . ' WHERE kampagne_id = %d AND seminar_id > 0';
@@ -422,7 +544,32 @@ class BI_Tracking {
 			$sql   .= ' AND created >= %s';
 			$args[] = $since;
 		}
-		$sql   .= ' GROUP BY seminar_id ORDER BY anmeldungen DESC, ansichten DESC LIMIT %d';
+		$sql   .= ' GROUP BY seminar_id ORDER BY anmeldungen DESC, klicks DESC, ansichten DESC LIMIT %d';
+		$args[] = (int) $limit;
+		return $wpdb->get_results( $wpdb->prepare( $sql, $args ), ARRAY_A ) ?: array();
+	}
+
+	/**
+	 * Suchen und Seiten einer Kampagne: Klicks auf Links, die nicht auf ein Seminar
+	 * führen, gruppiert nach Ziel (Pfad + Filter). „mit Seminar" = Besuche, die danach
+	 * mindestens ein Seminar angesehen haben; Anmeldungen = im selben Besuch abgeschickt.
+	 */
+	public static function top_ziele( $kampagne_id, $days = 0, $limit = 30 ) {
+		global $wpdb;
+		$e     = self::table_events();
+		$since = self::range_start( $days );
+		$sql   = "SELECT k.ziel,
+				COUNT(*) AS klicks,
+				SUM( EXISTS ( SELECT 1 FROM $e s WHERE s.token = k.token AND s.kampagne_id = k.kampagne_id AND s.typ = 'seminar' ) ) AS mit_seminar,
+				SUM( ( SELECT COUNT(*) FROM $e a WHERE a.token = k.token AND a.kampagne_id = k.kampagne_id AND a.typ = 'anmeldung' ) ) AS anmeldungen
+			FROM $e k
+			WHERE k.kampagne_id = %d AND k.typ = 'klick' AND k.seminar_id = 0 AND k.ziel <> ''";
+		$args  = array( (int) $kampagne_id );
+		if ( $since ) {
+			$sql   .= ' AND k.created >= %s';
+			$args[] = $since;
+		}
+		$sql   .= ' GROUP BY k.ziel ORDER BY anmeldungen DESC, klicks DESC LIMIT %d';
 		$args[] = (int) $limit;
 		return $wpdb->get_results( $wpdb->prepare( $sql, $args ), ARRAY_A ) ?: array();
 	}
@@ -570,15 +717,11 @@ class BI_Tracking {
 		<?php
 	}
 
-	private static function form_box( $edit = null ) {
-		$is_edit = is_array( $edit );
-		$k       = wp_parse_args( $is_edit ? $edit : array(), array(
-			'id' => 0, 'name' => '', 'slug' => '', 'quelle' => '', 'ziel_post' => 0, 'ziel_url' => '', 'notiz' => '', 'aktiv' => 1,
-		) );
-
-		$seminare = get_posts( array(
+	/** Veröffentlichte Seminare ab heute, nach Beginn sortiert */
+	private static function upcoming_seminare( $limit = 200 ) {
+		return get_posts( array(
 			'post_type'   => bi_seminar_post_types(),
-			'numberposts' => 200,
+			'numberposts' => (int) $limit,
 			'post_status' => 'publish',
 			'orderby'     => 'meta_value',
 			'meta_key'    => '_bi_startdatum',
@@ -587,6 +730,15 @@ class BI_Tracking {
 				array( 'key' => '_bi_startdatum', 'value' => current_time( 'Y-m-d' ), 'compare' => '>=', 'type' => 'DATE' ),
 			),
 		) );
+	}
+
+	private static function form_box( $edit = null ) {
+		$is_edit = is_array( $edit );
+		$k       = wp_parse_args( $is_edit ? $edit : array(), array(
+			'id' => 0, 'name' => '', 'slug' => '', 'quelle' => '', 'ziel_post' => 0, 'ziel_url' => '', 'notiz' => '', 'aktiv' => 1,
+		) );
+
+		$seminare = self::upcoming_seminare( 200 );
 
 		ob_start();
 		?>
@@ -707,6 +859,7 @@ class BI_Tracking {
 		$s     = $stats[ (int) $k['id'] ] ?? array( 'klick' => 0, 'seminar' => 0, 'formular' => 0, 'anmeldung' => 0 );
 		$anm   = self::anmeldungen( $k['slug'], $range );
 		$tops  = self::top_seminare( $k['id'], $range );
+		$ziele = self::top_ziele( $k['id'], $range );
 		$paths = self::paths( $k['id'] );
 		$steps = self::steps();
 		?>
@@ -720,11 +873,16 @@ class BI_Tracking {
 			<table class="widefat" style="max-width:900px;margin-bottom:16px"><tbody>
 				<tr><th style="width:180px">Link für den Newsletter</th>
 					<td><input type="text" readonly value="<?php echo esc_attr( self::link( $k ) ); ?>" style="width:100%" onclick="this.select()"></td></tr>
-				<tr><th>Leitet weiter auf</th><td><a href="<?php echo esc_url( self::target_url( $k ) ); ?>" target="_blank" rel="noreferrer"><?php echo esc_html( self::target_url( $k ) ); ?></a></td></tr>
+				<tr><th>Leitet weiter auf</th><td><a href="<?php echo esc_url( self::target_url( $k ) ); ?>" target="_blank" rel="noreferrer"><?php echo esc_html( self::target_url( $k ) ); ?></a>
+					<p class="description" style="margin:4px 0 0">Mit dem Zusatz <code>&amp;<?php echo esc_html( self::PARAM_SEM ); ?>=&lt;Seminar-ID&gt;</code>
+						führt derselbe Link auf ein bestimmtes Seminar, mit <code>&amp;<?php echo esc_html( self::PARAM_ZIEL ); ?>=/pfad/&amp;filter=…</code>
+						auf eine gefilterte Suche oder andere Seite – siehe „Links für mehrere Seminare und Suchen" unten.</p></td></tr>
 				<?php if ( $k['quelle'] ) : ?><tr><th>Quelle / Kanal</th><td><?php echo esc_html( $k['quelle'] ); ?></td></tr><?php endif; ?>
 				<?php if ( $k['notiz'] ) : ?><tr><th>Notiz</th><td><?php echo nl2br( esc_html( $k['notiz'] ) ); ?></td></tr><?php endif; ?>
 				<tr><th>Angelegt</th><td><?php echo esc_html( date_i18n( 'd.m.Y', strtotime( $k['created'] ) ) ); ?></td></tr>
 			</tbody></table>
+
+			<?php echo self::link_generator( $k ); // phpcs:ignore – intern escaped ?>
 
 			<?php echo self::range_form( array( 'view' => (int) $k['id'] ) ); // phpcs:ignore – intern escaped ?>
 
@@ -784,22 +942,49 @@ class BI_Tracking {
 
 			<h2>Seminare in dieser Kampagne</h2>
 			<table class="widefat striped" style="max-width:900px">
-				<thead><tr><th>Seminar</th><th style="width:140px">angesehen</th><th style="width:140px">Anmeldungen</th></tr></thead>
+				<thead><tr><th>Seminar</th><th style="width:110px" title="Klicks auf einen Link, der auf dieses Seminar führt">Link-Klicks</th><th style="width:110px">angesehen</th><th style="width:110px">Anmeldungen</th></tr></thead>
 				<tbody>
 				<?php if ( ! $tops ) : ?>
-					<tr><td colspan="3">Noch keine Seminaraufrufe erfasst.</td></tr>
+					<tr><td colspan="4">Noch keine Seminaraufrufe erfasst.</td></tr>
 				<?php endif; ?>
 				<?php foreach ( $tops as $t ) :
 					$titel = get_the_title( (int) $t['seminar_id'] );
 					$edit  = get_edit_post_link( (int) $t['seminar_id'] ); ?>
 					<tr>
 						<td><?php echo $edit ? '<a href="' . esc_url( $edit ) . '">' . esc_html( $titel ) . '</a>' : esc_html( $titel ?: '#' . (int) $t['seminar_id'] ); ?></td>
+						<td><?php echo (int) $t['klicks']; ?></td>
 						<td><?php echo (int) $t['ansichten']; ?></td>
 						<td><?php echo (int) $t['anmeldungen']; ?></td>
 					</tr>
 				<?php endforeach; ?>
 				</tbody>
 			</table>
+			<p class="description" style="max-width:900px">„Link-Klicks" zählt Klicks auf Links, die direkt auf das Seminar
+				führen (Ziel der Kampagne oder Link mit <code>&amp;<?php echo esc_html( self::PARAM_SEM ); ?>=…</code>).
+				„angesehen" und „Anmeldungen" zählen auch, wer erst über einen anderen Link der Kampagne kam und dann
+				dieses Seminar fand. Die Gesamtzahl der Anmeldungen steht oben im Trichter.</p>
+
+			<h2>Suchen und Seiten in dieser Kampagne</h2>
+			<table class="widefat striped" style="max-width:900px">
+				<thead><tr><th>Ziel des Links</th><th style="width:110px">Link-Klicks</th><th style="width:110px" title="Besuche, die danach mindestens ein Seminar angesehen haben">mit Seminar</th><th style="width:110px">Anmeldungen</th></tr></thead>
+				<tbody>
+				<?php if ( ! $ziele ) : ?>
+					<tr><td colspan="4">Noch keine Klicks auf Such- oder Seiten-Links erfasst.</td></tr>
+				<?php endif; ?>
+				<?php foreach ( $ziele as $z ) : ?>
+					<tr>
+						<td><a href="<?php echo esc_url( self::site_origin() . $z['ziel'] ); ?>" target="_blank" rel="noreferrer"><?php echo esc_html( self::ziel_label( $z['ziel'] ) ); ?></a></td>
+						<td><?php echo (int) $z['klicks']; ?></td>
+						<td><?php echo (int) $z['mit_seminar']; ?></td>
+						<td><?php echo (int) $z['anmeldungen']; ?></td>
+					</tr>
+				<?php endforeach; ?>
+				</tbody>
+			</table>
+			<p class="description" style="max-width:900px">Links, die nicht auf ein einzelnes Seminar führen – gefilterte
+				Suchen, Themenseiten, der allgemeine Link der Kampagne. Anmeldungen zählen hier, wenn sie im selben Besuch
+				nach diesem Klick abgeschickt wurden (für welches Seminar, steht in der Liste der Anmeldungen oben).
+				Klicks vor Version 1.161.0 haben kein gespeichertes Ziel und fehlen hier.</p>
 
 			<h2>Einzelne Wege (letzte 20 Besuche)</h2>
 			<details style="background:#fff;border:1px solid #ccd0d4;padding:12px 16px;max-width:900px">
@@ -831,6 +1016,201 @@ class BI_Tracking {
 			</details>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Link-Generator: ein Newsletter bewirbt mehrere Seminare und gefilterte Suchen –
+	 * jedes Ziel bekommt einen eigenen Link derselben Kampagne (&bi_s=<ID> bzw.
+	 * &bi_z=<Pfad>&<Filter>). Läuft ganz im Browser, speichert nichts.
+	 */
+	private static function link_generator( $k ) {
+		$seminare = self::upcoming_seminare( 1000 );
+		$uid      = 'bi-linkgen-' . (int) $k['id'];
+		$cfg      = array(
+			'basis'  => self::link( $k ),
+			'origin' => self::site_origin(),
+			'pz'     => self::PARAM_ZIEL,
+		);
+		ob_start();
+		?>
+		<details id="<?php echo esc_attr( $uid ); ?>" style="background:#fff;border:1px solid #ccd0d4;border-left:4px solid #2271b1;padding:12px 16px;max-width:900px;margin-bottom:16px">
+			<summary style="cursor:pointer;font-weight:600">Links für mehrere Seminare und Suchen in diesem Werbemittel erzeugen</summary>
+			<p style="margin-top:10px">Jedes Ziel im Newsletter bekommt einen eigenen Link <strong>dieser</strong> Kampagne.
+				Alle Anmeldungen zählen zusammen für die Kampagne, Klicks und Anmeldungen stehen unten je Seminar bzw. je Suche.
+				Hier wird nichts gespeichert – die Links lassen sich jederzeit gleich neu erzeugen.</p>
+
+			<h3 style="margin:14px 0 6px">Gefilterte Suche oder andere Seite</h3>
+			<p class="description" style="margin-top:0">Suche im Frontend wie gewünscht filtern, Adresse aus der Adresszeile kopieren und hier einfügen.
+				Geht mit jeder Seite dieser Website (<?php echo esc_html( self::site_origin() ); ?>).</p>
+			<p style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+				<input type="url" class="bi-lg-url" style="flex:2 1 320px" placeholder="<?php echo esc_attr( self::site_origin() ); ?>/seminare/?thema=…">
+				<input type="text" class="bi-lg-name" style="flex:1 1 180px" placeholder="Bezeichnung (optional), z. B. Digitalisierung online">
+				<button type="button" class="button bi-lg-add">Link erzeugen</button>
+			</p>
+			<p class="bi-lg-err" style="color:#b32d2e;margin:0" hidden></p>
+
+			<h3 style="margin:14px 0 6px">Seminare</h3>
+			<?php if ( ! $seminare ) : ?>
+				<p><em>Keine kommenden Seminare gefunden.</em></p>
+			<?php else : ?>
+				<p><input type="search" class="regular-text bi-lg-filter" placeholder="Filtern nach Titel, Seminarnummer oder Datum …"></p>
+				<div class="bi-lg-list" style="max-height:260px;overflow:auto;border:1px solid #dcdcde;padding:6px 10px;background:#f6f7f7">
+					<?php foreach ( $seminare as $p ) :
+						$d     = get_post_meta( $p->ID, '_bi_startdatum', true );
+						$nr    = get_post_meta( $p->ID, '_bi_seminarnummer', true );
+						$datum = $d ? date_i18n( 'd.m.Y', strtotime( $d ) ) : '';
+						$titel = get_the_title( $p );
+						$info  = trim( $datum . ( $nr ? ' · ' . $nr : '' ) );
+						$such  = $titel . ' ' . $nr . ' ' . $datum; ?>
+						<label style="display:block;padding:3px 0" data-such="<?php echo esc_attr( function_exists( 'mb_strtolower' ) ? mb_strtolower( $such, 'UTF-8' ) : strtolower( $such ) ); ?>">
+							<input type="checkbox" value="<?php echo (int) $p->ID; ?>"
+								data-titel="<?php echo esc_attr( $titel ); ?>"
+								data-info="<?php echo esc_attr( $info ); ?>"
+								data-link="<?php echo esc_attr( self::link( $k, $p->ID ) ); ?>">
+							<?php echo esc_html( $titel ); ?>
+							<?php if ( $info ) : ?><span style="color:#646970">(<?php echo esc_html( $info ); ?>)</span><?php endif; ?>
+						</label>
+					<?php endforeach; ?>
+				</div>
+			<?php endif; ?>
+
+			<div class="bi-lg-out" style="margin-top:14px" hidden>
+				<h3 style="margin:0 0 6px">Fertige Links</h3>
+				<table class="widefat striped"><tbody class="bi-lg-rows"></tbody></table>
+				<p style="margin-top:8px">
+					<button type="button" class="button bi-lg-copyall">Alle Links mit Titel kopieren</button>
+					<span class="bi-lg-msg" style="margin-left:8px;color:#007017"></span>
+				</p>
+			</div>
+			<p class="description">Der Link ohne Zusatz oben führt auf das Ziel der Kampagne – z. B. für „Alle Seminare ansehen".
+				Wird ein Seminar später offline genommen, führt sein Link ebenfalls dorthin.</p>
+			<script>
+			( function () {
+				var box = document.getElementById( <?php echo wp_json_encode( $uid ); ?> );
+				if ( ! box ) { return; }
+				var cfg    = <?php echo wp_json_encode( $cfg ); ?>,
+					filter = box.querySelector( '.bi-lg-filter' ),
+					list   = box.querySelector( '.bi-lg-list' ),
+					out    = box.querySelector( '.bi-lg-out' ),
+					rows   = box.querySelector( '.bi-lg-rows' ),
+					msg    = box.querySelector( '.bi-lg-msg' ),
+					err    = box.querySelector( '.bi-lg-err' ),
+					urlIn  = box.querySelector( '.bi-lg-url' ),
+					nameIn = box.querySelector( '.bi-lg-name' ),
+					extra  = [];
+
+				function copy( text, done ) {
+					function fallback() {
+						var ta = document.createElement( 'textarea' );
+						ta.value = text; document.body.appendChild( ta ); ta.select();
+						try { document.execCommand( 'copy' ); done(); } catch ( e ) {}
+						document.body.removeChild( ta );
+					}
+					if ( navigator.clipboard && window.isSecureContext ) {
+						navigator.clipboard.writeText( text ).then( done, fallback );
+					} else {
+						fallback();
+					}
+				}
+				function flash( t ) { msg.textContent = t; setTimeout( function () { msg.textContent = ''; }, 2000 ); }
+				function fehler( t ) { err.textContent = t; err.hidden = ! t; }
+
+				function eintraege() {
+					var sem = list ? Array.prototype.slice.call( list.querySelectorAll( 'input:checked' ) ).map( function ( cb ) {
+						return { titel: cb.dataset.titel, info: cb.dataset.info, link: cb.dataset.link };
+					} ) : [];
+					return extra.concat( sem );
+				}
+
+				function render() {
+					var alle = eintraege();
+					rows.innerHTML = '';
+					out.hidden = ! alle.length;
+					alle.forEach( function ( e ) {
+						var tr = document.createElement( 'tr' ),
+							td1 = document.createElement( 'td' ),
+							td2 = document.createElement( 'td' ),
+							inp = document.createElement( 'input' ),
+							btn = document.createElement( 'button' );
+						td1.style.width = '40%';
+						td1.textContent = e.titel;
+						if ( e.info ) {
+							var sm = document.createElement( 'span' );
+							sm.style.color = '#646970';
+							sm.textContent = ' (' + e.info + ')';
+							td1.appendChild( sm );
+						}
+						inp.type = 'text'; inp.readOnly = true; inp.value = e.link;
+						inp.style.width = 'calc(100% - ' + ( e.extra ? 190 : 90 ) + 'px)';
+						inp.addEventListener( 'click', function () { this.select(); } );
+						btn.type = 'button'; btn.className = 'button'; btn.textContent = 'Kopieren';
+						btn.style.marginLeft = '6px';
+						btn.addEventListener( 'click', function () { copy( e.link, function () { flash( 'Link kopiert.' ); } ); } );
+						td2.appendChild( inp ); td2.appendChild( btn );
+						if ( e.extra ) {
+							var rm = document.createElement( 'button' );
+							rm.type = 'button'; rm.className = 'button-link'; rm.textContent = 'Entfernen';
+							rm.style.marginLeft = '8px';
+							rm.addEventListener( 'click', function () { extra.splice( extra.indexOf( e ), 1 ); render(); } );
+							td2.appendChild( rm );
+						}
+						tr.appendChild( td1 ); tr.appendChild( td2 );
+						rows.appendChild( tr );
+					} );
+				}
+
+				function suchLink() {
+					var roh = urlIn.value.trim(), u, link;
+					fehler( '' );
+					if ( ! roh ) { return; }
+					try { u = new URL( roh, cfg.origin ); } catch ( e ) { fehler( 'Das ist keine gültige Adresse.' ); return; }
+					if ( u.origin !== cfg.origin ) {
+						fehler( 'Die Adresse muss auf dieser Website liegen (' + cfg.origin + ').' );
+						return;
+					}
+					link = new URL( cfg.basis );
+					link.searchParams.set( cfg.pz, u.pathname || '/' );
+					u.searchParams.forEach( function ( v, key ) {
+						if ( key.indexOf( 'bi_' ) !== 0 && key !== 'paged' ) { link.searchParams.set( key, v ); }
+					} );
+					var filter = [];
+					u.searchParams.forEach( function ( v, key ) {
+						if ( key.indexOf( 'bi_' ) !== 0 && key !== 'paged' ) { filter.push( key + ': ' + v.split( '|' ).join( ', ' ) ); }
+					} );
+					extra.push( {
+						titel: nameIn.value.trim() || ( u.pathname + ( filter.length ? ' – ' + filter.join( ' · ' ) : '' ) ),
+						info: '',
+						link: link.toString(),
+						extra: true
+					} );
+					urlIn.value = ''; nameIn.value = '';
+					render();
+				}
+
+				box.querySelector( '.bi-lg-add' ).addEventListener( 'click', suchLink );
+				[ urlIn, nameIn ].forEach( function ( el ) {
+					el.addEventListener( 'keydown', function ( ev ) { if ( 'Enter' === ev.key ) { ev.preventDefault(); suchLink(); } } );
+				} );
+				if ( list ) { list.addEventListener( 'change', render ); }
+				box.querySelector( '.bi-lg-copyall' ).addEventListener( 'click', function () {
+					var text = eintraege().map( function ( e ) {
+						return e.titel + ( e.info ? ' (' + e.info + ')' : '' ) + '\n' + e.link;
+					} ).join( '\n\n' );
+					copy( text, function () { flash( 'Alle Links kopiert.' ); } );
+				} );
+				if ( filter ) {
+					filter.addEventListener( 'input', function () {
+						var q = this.value.toLowerCase().trim();
+						list.querySelectorAll( 'label' ).forEach( function ( l ) {
+							l.style.display = ( ! q || l.dataset.such.indexOf( q ) !== -1 ) ? 'block' : 'none';
+						} );
+					} );
+				}
+			}() );
+			</script>
+		</details>
+		<?php
+		return ob_get_clean();
 	}
 
 	/** ---------- Speichern ---------- */

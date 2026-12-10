@@ -60,6 +60,7 @@
 				name: wert( k, 'name' ),
 				stufe: parseInt( wert( k, 'stufe' ), 10 ) || 1,
 				art: wert( k, 'art' ),
+				bereich: wert( k, 'bereich' ),
 				regional: wert( k, 'regional' ),
 				pflicht: wert( k, 'pflicht' ),
 				ast: wert( k, 'ast' ),

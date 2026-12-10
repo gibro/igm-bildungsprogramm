@@ -169,6 +169,9 @@
 .igm-badge--rot-voll { border-color: var(--bi-rot); background: var(--bi-rot); color: #fff; }
 .igm-badge a { color: inherit; }
 .igm-badge a:hover { color: inherit; text-decoration: underline; }
+/* Oberzeile der Reihe im Reihen-Hinweis über dem Titel des Seminars:
+   eine eigene, leichtere Zeile über „Teil 2 der Reihe …" (BI_Reihen::hinweis). */
+.igm-badge .igm-reihe-oberzeile { display: block; font-weight: 300; margin-bottom: 2px; }
 
 .igm-trennstrich { border-top: 4px solid var(--bi-rot); }
 
@@ -610,6 +613,10 @@ a.igm-termin__datum:hover { color: var(--bi-rot); text-decoration: underline; }
    Erst der Grund, dann der Weg. */
 .igm-reihe-verweis { margin-top: 18px; }
 .igm-reihe-verweis .igm-buchen-hinweis { margin-top: 0; }
+.igm-reihe-verweis__oberzeile {
+	margin: 0 0 4px; font-family: var(--bi-head); font-weight: 300; text-transform: uppercase;
+	letter-spacing: .03em; font-size: 13px; color: var(--bi-grau);
+}
 
 /* Geschäftsstellen-Anfrage (PLZ-Suche + mailto) */
 .igm-gs-anfrage { margin-top: 18px; }
@@ -887,6 +894,13 @@ a.igm-termin__datum:hover { color: var(--bi-rot); text-decoration: underline; }
 	letter-spacing: .03em; font-size: 13px; padding: 6px 12px;
 }
 .igm-reihen__body { padding: 20px 22px 24px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+/* Oberzeile der Reihe („Ausbildungsreihe Transformation") über dem Titel –
+   wie im Heft leichter und kleiner als der Titel darunter. */
+.igm-reihen__oberzeile {
+	font-family: var(--bi-head); font-weight: 300; text-transform: uppercase;
+	letter-spacing: .03em; font-size: 14px; line-height: 1.2; color: var(--bi-grau);
+	margin: 0 0 -6px;
+}
 .igm-reihen__titel {
 	font-family: var(--bi-head); font-weight: 900; text-transform: uppercase;
 	letter-spacing: .03em; font-size: 22px; line-height: 1.08; margin: 0;

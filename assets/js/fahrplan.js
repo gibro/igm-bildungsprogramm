@@ -474,7 +474,7 @@
 				return;
 			}
 			frageEl.innerHTML =
-				'<p class="bil-frage__wo"><span class="bil-frage__kasten bil-kasten--' + esc( f.kasten.art ) + '">' + esc( f.kasten.name ) + '</span>' +
+				'<p class="bil-frage__wo"><span class="bil-frage__kasten bil-kasten--' + esc( f.kasten.art ) + ' bil-bereich--' + esc( f.kasten.bereich || '' ) + '">' + esc( f.kasten.name ) + '</span>' +
 				'<span class="bil-frage__zaehler">Halt ' + f.kastenNr + ' von ' + f.kastenVon +
 				( f.von > 1 ? ' · Frage ' + f.nr + ' von ' + f.von : '' ) + '</span></p>' +
 				'<p class="bil-frage__text">' + esc( f.text ) + '</p>' +
@@ -662,6 +662,34 @@
 			w.setAttribute( 'data-bil-bereit', '1' );
 			initAuswahl( w );
 			w.querySelectorAll( '[data-bil-weg]' ).forEach( initWeg );
+		} );
+		( wurzel || document ).querySelectorAll( '[data-bil-band]' ).forEach( initBand );
+	}
+
+	/*
+	 * Band über der Trefferliste der Suche: Umschalten zwischen mehreren
+	 * passenden Wegen; auf schmalen Bildschirmen startet es zugeklappt,
+	 * damit die Treffer nicht nach unten rutschen.
+	 */
+	function initBand( band ) {
+		if ( band.getAttribute( 'data-bil-bereit' ) ) {
+			return;
+		}
+		band.setAttribute( 'data-bil-bereit', '1' );
+		if ( global.matchMedia && global.matchMedia( '(max-width: 600px)' ).matches ) {
+			band.open = false;
+		}
+		var knoepfe = Array.prototype.slice.call( band.querySelectorAll( '[data-bil-band-tab]' ) );
+		knoepfe.forEach( function ( k ) {
+			k.addEventListener( 'click', function () {
+				var id = k.getAttribute( 'data-bil-band-tab' );
+				knoepfe.forEach( function ( x ) {
+					x.setAttribute( 'aria-pressed', x === k ? 'true' : 'false' );
+				} );
+				band.querySelectorAll( '[data-bil-band-weg]' ).forEach( function ( w ) {
+					w.hidden = w.id !== id;
+				} );
+			} );
 		} );
 	}
 

@@ -36,7 +36,9 @@
  *      stufe    Abschnitt der Strecke, 1–12 (1 = Einstieg). Mehrere Halte mit gleicher
  *               Stufe folgen nacheinander im selben Abschnitt (z. B. zwei Einstiegs-Halte).
  *      art      einstieg | grundlage | spezialisierung | politisch |
- *               referent | optional  (Farbe wie im Heft)
+ *               referent | optional  (Rolle auf dem Weg; optional = gestrichelt)
+ *      bereich  Bereich der „Orientierungshilfe zur Seminarsuche“ (BEREICHE),
+ *               bestimmt die Farbe. Leer = aus der Art abgeleitet, siehe bereich().
  *      punkte   Aufzählung im Kasten
  *      titel    Seminartitel, an denen die Termine hängen. Ein * am Ende
  *               heißt „beginnt mit“ (Titel tragen im Bestand teils Zusätze
@@ -94,6 +96,14 @@ class BI_Fahrplan {
 	const META_HALTESTELLEN = '_bil_haltestellen';
 	const META_SCHLUESSEL   = '_bil_schluessel';
 	const META_ZIELGRUPPE   = '_bil_zielgruppe';
+	/** Themenfelder der Suche, zu denen der Weg über der Trefferliste erscheint (Namen, Liste) */
+	const META_THEMEN       = '_bil_themen';
+	/**
+	 * Eigene Chips der Suche (Einstellungen → Suche), bei denen der Weg über der
+	 * Trefferliste erscheint (Namen, Liste; seit 1.163.0). Gehören zur
+	 * Installation, deshalb nicht in Export/Import.
+	 */
+	const META_CHIPS        = '_bil_chips';
 
 	/** Mitgelieferte Startbelegung (erzeugt von handoff/bildungswege-startbelegung.py) */
 	const STARTBELEGUNG = 'assets/data/fahrplan-startbelegung.json';
@@ -106,6 +116,24 @@ class BI_Fahrplan {
 		'politisch'       => 'Politische Bildung',
 		'referent'        => 'Ausbildung als Referent*in (optional)',
 		'optional'        => 'optional, hilfreich',
+	);
+
+	/**
+	 * Bereiche der „Orientierungshilfe zur Seminarsuche“ im Heft => Beschriftung.
+	 * Jeder Bereich hat seine Farbe aus dem Heft (fahrplan.css, .bil-bereich--…).
+	 */
+	const BEREICHE = array(
+		'einfuehrung'       => 'Einführungsseminare',
+		'grundlagen'        => 'Grundlagenbildung für BR und SBV',
+		'vl'                => 'Seminare für Vertrauensleute',
+		'schwerpunkt'       => 'Spezialisierung und Schwerpunktthemen',
+		'jav'               => 'Jugend- und Auszubildendenvertretung',
+		'politische_jugend' => 'Politische Jugendbildung',
+		'politisch'         => 'Politische Bildung',
+		'forum'             => 'Forum Politische Bildung',
+		'referent'          => 'Referent*innen und Multiplikator*innen',
+		'fachakademie'      => 'Fachakademie für Arbeitsrecht',
+		'gremien'           => 'BR-Vorsitzende, Aufsichtsrat und Gremien',
 	);
 
 	/** Arten, die nicht abgefragt werden */
@@ -131,6 +159,7 @@ class BI_Fahrplan {
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'admin_assets' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'hinweis_startbelegung' ) );
 		add_action( 'admin_post_bi_fahrplan_start', array( __CLASS__, 'handle_startbelegung' ) );
+		add_action( 'admin_post_bi_fahrplan_themen', array( __CLASS__, 'handle_themen_ergaenzen' ) );
 		add_action( 'admin_post_bi_fahrplan_export', array( __CLASS__, 'handle_export' ) );
 		add_action( 'admin_post_bi_fahrplan_import', array( __CLASS__, 'handle_import' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'render_austausch' ) );
@@ -141,6 +170,8 @@ class BI_Fahrplan {
 		add_filter( 'post_row_actions', array( __CLASS__, 'zeilen_aktionen' ), 10, 2 );
 		add_filter( 'manage_' . self::CPT . '_posts_columns', array( __CLASS__, 'admin_columns' ) );
 		add_action( 'manage_' . self::CPT . '_posts_custom_column', array( __CLASS__, 'admin_column_content' ), 10, 2 );
+		// Seite mit [bi_fahrplan] neu suchen, sobald eine Seite gespeichert wird.
+		add_action( 'save_post_page', array( __CLASS__, 'vergiss_fahrplan_seite' ) );
 	}
 
 	/** Auf einer Quelle des Abgleichs bleibt der Fahrplan aus. */
@@ -246,8 +277,9 @@ class BI_Fahrplan {
 	 * damit ein früher angelegter Entwurf nicht kaputt geht.
 	 */
 	public static function sanitize_kasten( $k ) {
-		$k   = is_array( $k ) ? $k : array();
-		$art = (string) ( $k['art'] ?? '' );
+		$k       = is_array( $k ) ? $k : array();
+		$art     = (string) ( $k['art'] ?? '' );
+		$bereich = (string) ( $k['bereich'] ?? '' );
 
 		$fragen = $k['fragen'] ?? array();
 		if ( is_array( $fragen ) && ( isset( $fragen['einstieg'] ) || isset( $fragen['praxis'] ) ) ) {
@@ -263,6 +295,7 @@ class BI_Fahrplan {
 			'name'     => self::zeile( $k['name'] ?? '' ),
 			'stufe'    => max( 1, min( self::MAX_STUFE, (int) ( $k['stufe'] ?? 1 ) ) ),
 			'art'      => isset( self::ARTEN[ $art ] ) ? $art : 'grundlage',
+			'bereich'  => isset( self::BEREICHE[ $bereich ] ) ? $bereich : '',
 			'punkte'   => self::liste( $k['punkte'] ?? array() ),
 			'titel'    => self::liste( $k['titel'] ?? array() ),
 			'regional' => ! empty( $k['regional'] ),
@@ -270,6 +303,35 @@ class BI_Fahrplan {
 			'fragen'   => array_slice( self::liste( $fragen ), 0, self::MAX_FRAGEN ),
 			'ast'      => mb_substr( self::zeile( $k['ast'] ?? '' ), 0, 40 ),
 		);
+	}
+
+	/**
+	 * Bereich eines Kastens (bestimmt die Farbe). Gepflegt oder aus Art und
+	 * Name abgeleitet – so bekommen auch früher angelegte Wege Heft-Farben.
+	 */
+	public static function bereich( $k ) {
+		$b = (string) ( $k['bereich'] ?? '' );
+		if ( isset( self::BEREICHE[ $b ] ) ) {
+			return $b;
+		}
+		$text = self::norm( ( $k['name'] ?? '' ) . ' ' . implode( ' ', (array) ( $k['titel'] ?? array() ) ) );
+		switch ( $k['art'] ?? '' ) {
+			case 'grundlage':
+				return preg_match( '/\bvl kompakt\b|vertrauensleute|vk-leitung/u', $text ) ? 'vl' : 'grundlagen';
+			case 'spezialisierung':
+				return preg_match( '/\bjav\b/u', $text ) ? 'jav' : 'schwerpunkt';
+			case 'politisch':
+				return preg_match( '/\bjugend/u', $text ) ? 'politische_jugend' : 'politisch';
+			case 'referent':
+				return 'referent';
+			default: // einstieg, optional
+				return 'einfuehrung';
+		}
+	}
+
+	/** CSS-Klassen für Art (Form) und Bereich (Farbe). */
+	private static function farbklassen( $k, $praefix = 'bil-kasten--' ) {
+		return $praefix . $k['art'] . ' bil-bereich--' . self::bereich( $k );
 	}
 
 	/** Ganze Liste säubern; Kästen ohne ID oder Namen fallen weg, doppelte IDs auch. */
@@ -746,6 +808,7 @@ class BI_Fahrplan {
 				'zielgruppe'   => self::zeile( $l['zielgruppe'] ?? '' ),
 				'einleitung'   => (string) ( $l['einleitung'] ?? '' ),
 				'reihenfolge'  => isset( $l['reihenfolge'] ) ? (int) $l['reihenfolge'] : null,
+				'themen'       => self::liste( $l['themen'] ?? array() ),
 				'haltestellen' => self::sanitize_kaesten( $l['haltestellen'] ?? array() ),
 			);
 		}
@@ -787,6 +850,18 @@ class BI_Fahrplan {
 	/* ===================================================================
 	 *  Daten lesen
 	 * =================================================================== */
+
+	/** Themenfelder eines Weges (Namen wie in der Suche). */
+	public static function themen( $post_id ) {
+		$raw = get_post_meta( $post_id, self::META_THEMEN, true );
+		return self::liste( is_array( $raw ) ? $raw : array() );
+	}
+
+	/** Eigene Chips, bei denen der Weg über der Suche steht. */
+	public static function chips( $post_id ) {
+		$raw = get_post_meta( $post_id, self::META_CHIPS, true );
+		return self::liste( is_array( $raw ) ? $raw : array() );
+	}
 
 	/** Kästen eines Weges. */
 	public static function kaesten( $post_id ) {
@@ -924,6 +999,7 @@ class BI_Fahrplan {
 		<p><label for="bil-zielgruppe"><strong>Für wen?</strong></label><br>
 			<input type="text" id="bil-zielgruppe" name="bil_zielgruppe" value="<?php echo esc_attr( $ziel ); ?>" class="widefat">
 			<span class="description">Erscheint als Knopf zur Auswahl, z. B. „Für Betriebsrät*innen“.</span></p>
+		<?php self::render_themen_auswahl( $post ); ?>
 		<p><strong>Auf einer Seite einbinden</strong><br>
 			<code>[bi_fahrplan]</code> – alle veröffentlichten Wege zur Auswahl<br>
 			<?php if ( '' !== $schl ) : ?>
@@ -1038,6 +1114,12 @@ class BI_Fahrplan {
 						<option value="<?php echo esc_attr( $a ); ?>" <?php selected( $k['art'], $a ); ?>><?php echo esc_html( $l ); ?></option>
 					<?php endforeach; ?>
 				</select></label>
+				<label title="Bestimmt die Farbe, wie in der Orientierungshilfe zur Seminarsuche im Heft">Bereich <select data-f="bereich">
+					<option value="" <?php selected( $k['bereich'], '' ); ?>>automatisch (<?php echo esc_html( self::BEREICHE[ self::bereich( array_merge( $k, array( 'bereich' => '' ) ) ) ] ); ?>)</option>
+					<?php foreach ( self::BEREICHE as $b => $l ) : ?>
+						<option value="<?php echo esc_attr( $b ); ?>" <?php selected( $k['bereich'], $b ); ?>><?php echo esc_html( $l ); ?></option>
+					<?php endforeach; ?>
+				</select></label>
 				<label title="Leer = Hauptstrecke. Halte mit verschiedenen Ästen in derselben Stufe bilden eine Weiche.">Ast <input type="text" data-f="ast" value="<?php echo esc_attr( $k['ast'] ); ?>" list="bil-aeste-liste" size="14" placeholder="Hauptstrecke"></label>
 				<label><input type="checkbox" data-f="regional" <?php checked( $k['regional'] ); ?>> regional</label>
 				<label title="Teilnahme ist formale Voraussetzung für den nächsten Schritt"><input type="checkbox" data-f="pflicht" <?php checked( $k['pflicht'] ); ?>> Voraussetzung</label>
@@ -1076,6 +1158,13 @@ class BI_Fahrplan {
 		}
 		update_post_meta( $post_id, self::META_SCHLUESSEL, sanitize_title( wp_unslash( $_POST['bil_schluessel'] ?? '' ) ) );
 		update_post_meta( $post_id, self::META_ZIELGRUPPE, sanitize_text_field( wp_unslash( $_POST['bil_zielgruppe'] ?? '' ) ) );
+		// Themenfelder nur, wenn die Liste im Formular stand (Marker), sonst bleibt alles, wie es ist.
+		if ( isset( $_POST['bil_themen_da'] ) ) {
+			$roh = isset( $_POST['bil_themen'] ) && is_array( $_POST['bil_themen'] ) ? wp_unslash( $_POST['bil_themen'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+			update_post_meta( $post_id, self::META_THEMEN, self::liste( array_map( 'sanitize_text_field', array_map( 'strval', $roh ) ) ) );
+			$roh = isset( $_POST['bil_chips'] ) && is_array( $_POST['bil_chips'] ) ? wp_unslash( $_POST['bil_chips'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+			update_post_meta( $post_id, self::META_CHIPS, self::liste( array_map( 'sanitize_text_field', array_map( 'strval', $roh ) ) ) );
+		}
 
 		// Ohne JavaScript kommt kein JSON an – dann bleiben die Kästen, wie sie sind.
 		$json = isset( $_POST['bil_haltestellen_json'] ) ? (string) wp_unslash( $_POST['bil_haltestellen_json'] ) : '';
@@ -1122,11 +1211,25 @@ class BI_Fahrplan {
 		if ( isset( $_GET['bil_angelegt'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 			printf( '<div class="notice notice-success is-dismissible"><p>%d Bildungswege als Entwurf angelegt. Ansehen, dann veröffentlichen.</p></div>', (int) $_GET['bil_angelegt'] ); // phpcs:ignore
 		}
+		if ( isset( $_GET['bil_themen'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			printf( '<div class="notice notice-success is-dismissible"><p>Themenfelder bei %d Bildungswegen ergänzt. Die Wege stehen jetzt über der Trefferliste, wenn eines ihrer Themenfelder gewählt ist.</p></div>', (int) $_GET['bil_themen'] ); // phpcs:ignore
+		}
 		$paket = self::startbelegung();
 		if ( ! $paket ) {
 			return;
 		}
 		$da     = self::vorhandene_schluessel();
+
+		// Seit 1.159.0: vorhandene Wege ohne Themenfelder → aus der Startbelegung ergänzen.
+		// Nur bis zum ersten Klick: Wer danach Themenfelder bewusst leert, wird nicht wieder gefragt.
+		$ohne = get_option( 'bil_themen_ergaenzt' ) ? array() : self::wege_ohne_themen( $paket, $da );
+		if ( $ohne ) {
+			printf(
+				'<div class="notice notice-info"><p><strong>Neu: Bildungswege über der Trefferliste.</strong> Diese Wege haben noch keine Themenfelder: %s.</p><p><a class="button" href="%s">Themenfelder aus dem Heft-Vorschlag ergänzen</a> <span class="description">Ändert nur Wege ohne Themenfelder. Danach im Weg unter „Über der Suche zeigen bei“ anpassbar.</span></p></div>',
+				esc_html( implode( ', ', array_keys( $ohne ) ) ),
+				esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=bi_fahrplan_themen' ), 'bi_fahrplan_themen' ) )
+			);
+		}
 		$fehlen = array();
 		foreach ( $paket['linien'] as $l ) {
 			if ( empty( $da[ $l['schluessel'] ] ) ) {
@@ -1142,6 +1245,41 @@ class BI_Fahrplan {
 			esc_html( implode( ', ', $fehlen ) ),
 			esc_url( $url )
 		);
+	}
+
+	/**
+	 * Vorhandene Wege ohne Themenfelder, für die die Startbelegung welche hat.
+	 *
+	 * @return array Titel => [ 'pid' => int, 'themen' => [ … ] ]
+	 */
+	private static function wege_ohne_themen( $paket, $da ) {
+		$out = array();
+		foreach ( $paket['linien'] as $l ) {
+			$pid = (int) ( $da[ $l['schluessel'] ] ?? 0 );
+			if ( $pid && $l['themen'] && ! self::themen( $pid ) ) {
+				$out[ get_the_title( $pid ) ] = array( 'pid' => $pid, 'themen' => $l['themen'] );
+			}
+		}
+		return $out;
+	}
+
+	/** Themenfelder aus der Startbelegung bei Wegen ohne Themenfelder eintragen. */
+	public static function handle_themen_ergaenzen() {
+		if ( ! current_user_can( BI_CAP ) ) {
+			wp_die( 'Keine Berechtigung.' );
+		}
+		check_admin_referer( 'bi_fahrplan_themen' );
+		$n     = 0;
+		$paket = self::startbelegung();
+		if ( $paket ) {
+			foreach ( self::wege_ohne_themen( $paket, self::vorhandene_schluessel() ) as $w ) {
+				update_post_meta( $w['pid'], self::META_THEMEN, $w['themen'] );
+				$n++;
+			}
+		}
+		update_option( 'bil_themen_ergaenzt', 1, false );
+		wp_safe_redirect( add_query_arg( 'bil_themen', $n, admin_url( 'edit.php?post_type=' . self::CPT ) ) );
+		exit;
 	}
 
 	/** Fehlende Wege der Startbelegung als Entwurf anlegen. Vorhandene bleiben unberührt. */
@@ -1170,6 +1308,7 @@ class BI_Fahrplan {
 				}
 				update_post_meta( $id, self::META_SCHLUESSEL, $l['schluessel'] );
 				update_post_meta( $id, self::META_ZIELGRUPPE, $l['zielgruppe'] );
+				update_post_meta( $id, self::META_THEMEN, $l['themen'] );
 				self::speichere_kaesten( $id, $l['haltestellen'] );
 				$n++;
 			}
@@ -1212,6 +1351,7 @@ class BI_Fahrplan {
 				'zielgruppe'   => (string) get_post_meta( $p->ID, self::META_ZIELGRUPPE, true ),
 				'einleitung'   => $p->post_content,
 				'reihenfolge'  => (int) $p->menu_order,
+				'themen'       => self::themen( $p->ID ),
 				'haltestellen' => self::kaesten( $p->ID ),
 			);
 		}
@@ -1318,6 +1458,7 @@ class BI_Fahrplan {
 				}
 				update_post_meta( $id, self::META_SCHLUESSEL, $l['schluessel'] );
 				update_post_meta( $id, self::META_ZIELGRUPPE, $l['zielgruppe'] );
+				update_post_meta( $id, self::META_THEMEN, $l['themen'] );
 				self::speichere_kaesten( $id, $l['haltestellen'] );
 				$zeilen[] = '„' . $l['titel'] . '“ (' . $l['schluessel'] . '): neu als Entwurf, ' . count( $l['haltestellen'] ) . ' Halte.';
 			} elseif ( 'ersetzen' === $schritt['aktion'] ) {
@@ -1336,6 +1477,7 @@ class BI_Fahrplan {
 					continue;
 				}
 				update_post_meta( $schritt['pid'], self::META_ZIELGRUPPE, $l['zielgruppe'] );
+				update_post_meta( $schritt['pid'], self::META_THEMEN, $l['themen'] );
 				self::speichere_kaesten( $schritt['pid'], $l['haltestellen'] );
 				$zeilen[] = '„' . $l['titel'] . '“ (' . $l['schluessel'] . '): ersetzt, ' . count( $l['haltestellen'] ) . ' Halte.';
 			} elseif ( 'behalten' === $schritt['aktion'] ) {
@@ -1536,6 +1678,8 @@ class BI_Fahrplan {
 			wp_die( 'Kopie fehlgeschlagen.' );
 		}
 		update_post_meta( $id, self::META_ZIELGRUPPE, (string) get_post_meta( $pid, self::META_ZIELGRUPPE, true ) );
+		update_post_meta( $id, self::META_THEMEN, self::themen( $pid ) );
+		update_post_meta( $id, self::META_CHIPS, self::chips( $pid ) );
 		self::speichere_kaesten( $id, self::kaesten( $pid ) );
 		wp_safe_redirect( admin_url( 'post.php?action=edit&post=' . $id ) );
 		exit;
@@ -1548,6 +1692,7 @@ class BI_Fahrplan {
 			if ( 'title' === $k ) {
 				$neu['bil_schluessel'] = 'Schlüssel';
 				$neu['bil_kaesten']    = 'Halte';
+				$neu['bil_themen']     = 'Über der Suche bei';
 			}
 		}
 		return $neu;
@@ -1558,6 +1703,12 @@ class BI_Fahrplan {
 			echo esc_html( (string) get_post_meta( $post_id, self::META_SCHLUESSEL, true ) );
 		} elseif ( 'bil_kaesten' === $col ) {
 			echo (int) count( self::kaesten( $post_id ) );
+		} elseif ( 'bil_themen' === $col ) {
+			$t = self::themen( $post_id );
+			foreach ( self::chips( $post_id ) as $c ) {
+				$t[] = 'Chip „' . $c . '“';
+			}
+			echo $t ? esc_html( implode( ', ', $t ) ) : '<span aria-hidden="true">–</span>';
 		}
 	}
 
@@ -1623,7 +1774,9 @@ class BI_Fahrplan {
 		$termine = self::kommende_termine();
 		$wahl    = '';
 		$inhalt  = '';
+		$alle    = array();
 		foreach ( $wege as $i => $w ) {
+			$alle = array_merge( $alle, self::kaesten( $w->ID ) );
 			$schl_w = (string) get_post_meta( $w->ID, self::META_SCHLUESSEL, true );
 			$anker  = 'bildungsweg-' . ( '' !== $schl_w ? $schl_w : $w->ID );
 			$ziel   = (string) get_post_meta( $w->ID, self::META_ZIELGRUPPE, true );
@@ -1637,7 +1790,7 @@ class BI_Fahrplan {
 			? '<div class="bil-wahl" role="tablist" aria-label="Bildungsweg wählen">' . $wahl . '</div>'
 			: '';
 
-		return '<div class="bil" data-bil>' . $nav . $inhalt . self::legende() . '</div>';
+		return '<div class="bil" data-bil>' . $nav . $inhalt . self::legende( $alle ) . '</div>';
 	}
 
 	/** Ein Weg aus einem Beitrag. */
@@ -1715,6 +1868,7 @@ class BI_Fahrplan {
 				'name'    => $k['name'],
 				'stufe'   => $k['stufe'],
 				'art'     => $k['art'],
+				'bereich' => self::bereich( $k ),
 				'pflicht' => $k['pflicht'],
 				'fragen'  => self::fragen( $k ),
 				'weiche'  => $lage[ $k['id'] ]['weiche'],
@@ -1843,7 +1997,7 @@ class BI_Fahrplan {
 		foreach ( $k['punkte'] as $p ) {
 			$punkte .= '<li>' . esc_html( $p ) . '</li>';
 		}
-		$html = '<li class="bil-kasten bil-kasten--' . esc_attr( $k['art'] ) . '" data-bil-kasten="' . esc_attr( $k['id'] ) . '">'
+		$html = '<li class="bil-kasten ' . esc_attr( self::farbklassen( $k ) ) . '" data-bil-kasten="' . esc_attr( $k['id'] ) . '">'
 			. '<p class="bil-kasten__marke" data-bil-marke hidden></p>'
 			. '<p class="bil-kasten__art">' . ( '' !== $halt ? '<span class="bil-kasten__halt">' . esc_html( $halt ) . '</span>' : '' )
 			. '<span class="bil-kasten__artname">' . esc_html( self::ARTEN[ $k['art'] ] ) . '</span></p>'
@@ -1862,9 +2016,9 @@ class BI_Fahrplan {
 					. '<span class="bil-seminar__info">' . (int) $s['anzahl'] . ( 1 === (int) $s['anzahl'] ? ' Termin' : ' Termine' )
 					. ', nächster am ' . esc_html( date_i18n( 'd.m.Y', strtotime( $s['naechster'] ) ) ) . '</span></li>';
 			}
-			$n     = count( $t['seminare'] );
+			// Nur die Terminzahl – die Zahl der Seminare steht nicht mehr da (Wunsch des Users 26.11.2026).
 			$html .= '<details class="bil-seminare"><summary><span class="bil-seminare__wort">Abfahrten</span> '
-				. ( 1 === $n ? '1 Seminar' : $n . ' Seminare' ) . ' · ' . (int) $t['anzahl'] . ( 1 === (int) $t['anzahl'] ? ' Termin' : ' Termine' )
+				. (int) $t['anzahl'] . ( 1 === (int) $t['anzahl'] ? ' Termin' : ' Termine' )
 				. '</summary><ul class="bil-seminare__liste">' . $zeilen . '</ul></details>';
 		} elseif ( $k['titel'] && ! $k['regional'] ) {
 			$html .= '<p class="bil-kasten__keine">Zurzeit kein Termin ausgeschrieben.</p>';
@@ -1873,12 +2027,323 @@ class BI_Fahrplan {
 		return $html . '</li>';
 	}
 
-	/** Legende wie im Heft. */
-	private static function legende() {
-		$html = '<ul class="bil-legende" aria-label="Legende">';
-		foreach ( self::ARTEN as $a => $l ) {
-			$html .= '<li><span class="bil-legende__farbe bil-kasten--' . esc_attr( $a ) . '"></span>' . esc_html( $l ) . '</li>';
+	/**
+	 * Legende: die Bereiche der gezeigten Kästen in der Reihenfolge der
+	 * Orientierungshilfe, dazu „optional“ (gestrichelt), wenn es vorkommt.
+	 *
+	 * @param array $kaesten alle Kästen auf der Seite
+	 */
+	private static function legende_html( $kaesten ) {
+		$da       = array();
+		$optional = false;
+		foreach ( $kaesten as $k ) {
+			$da[ self::bereich( $k ) ] = true;
+			$optional                  = $optional || 'optional' === $k['art'];
 		}
-		return $html . '</ul>';
+		$html = '';
+		foreach ( self::BEREICHE as $b => $l ) {
+			if ( isset( $da[ $b ] ) ) {
+				$html .= '<li><span class="bil-legende__farbe bil-bereich--' . esc_attr( $b ) . '"></span>' . esc_html( $l ) . '</li>';
+			}
+		}
+		if ( $optional ) {
+			$html .= '<li><span class="bil-legende__farbe bil-legende__farbe--optional"></span>' . esc_html( self::ARTEN['optional'] ) . '</li>';
+		}
+		return $html;
+	}
+
+	private static function legende( $kaesten ) {
+		return '<ul class="bil-legende" aria-label="Legende">' . self::legende_html( $kaesten ) . '</ul>';
+	}
+
+	/* ===================================================================
+	 *  Band über der Trefferliste der Suche (1.159.0)
+	 * ===================================================================
+	 *
+	 *  Ist im Filter ein Themenfeld gewählt, dem ein Weg zugeordnet ist
+	 *  (Feld „Themenfelder“ am Weg), steht der Weg kurz und waagerecht über
+	 *  den Treffern: nummerierte Halte auf einer Linie, eine Weiche als EINE
+	 *  Karte mit ihren Richtungen. Der volle senkrechte Fahrplan mit
+	 *  Abfahrten und Einstiegshilfe bleibt auf der Seite mit [bi_fahrplan].
+	 *  Passen mehrere Wege, schaltet man oben im Band um.
+	 */
+
+	/** Auswahl der Themenfelder in „Angaben zum Weg“. */
+	private static function render_themen_auswahl( $post ) {
+		$gewaehlt = self::themen( $post->ID );
+		$namen    = array();
+		if ( defined( 'BI_TAX_THEMA' ) ) {
+			$terms = get_terms( array( 'taxonomy' => BI_TAX_THEMA, 'hide_empty' => false, 'orderby' => 'name' ) );
+			if ( ! is_wp_error( $terms ) ) {
+				$namen = wp_list_pluck( $terms, 'name' );
+			}
+		}
+		// Gespeicherte Namen, die es (noch) nicht als Themenfeld gibt, nicht still verlieren.
+		$fehlen = array_diff( $gewaehlt, $namen );
+		$namen  = array_merge( $namen, $fehlen );
+		?>
+		<p><strong>Über der Suche zeigen bei</strong><br>
+			<span class="description">Ist eines dieser Themenfelder im Filter gewählt, steht der Weg kurz über der Trefferliste.</span></p>
+		<input type="hidden" name="bil_themen_da" value="1">
+		<div class="bil-themen-wahl" style="max-height:220px;overflow:auto;border:1px solid #dcdcde;padding:6px 8px;margin-bottom:12px">
+			<?php if ( ! $namen ) : ?>
+				<em>Noch keine Themenfelder angelegt.</em>
+			<?php endif; ?>
+			<?php foreach ( $namen as $n ) : ?>
+				<label style="display:block;margin:2px 0">
+					<input type="checkbox" name="bil_themen[]" value="<?php echo esc_attr( $n ); ?>" <?php checked( in_array( $n, $gewaehlt, true ) ); ?>>
+					<?php echo esc_html( $n ); ?><?php echo in_array( $n, $fehlen, true ) ? ' <em>(gibt es nicht mehr)</em>' : ''; ?>
+				</label>
+			<?php endforeach; ?>
+		</div>
+		<?php
+		$chips_da   = array();
+		// Dieselbe Liste, die die Suche benutzt (ohne Chips ohne Namen oder Filter).
+		if ( class_exists( 'BI_Filter' ) && method_exists( 'BI_Filter', 'shortcuts' ) ) {
+			foreach ( BI_Filter::shortcuts() as $c ) {
+				$l = trim( (string) ( $c['label'] ?? '' ) );
+				if ( '' !== $l ) {
+					$chips_da[] = $l;
+				}
+			}
+		}
+		$chips_da    = array_values( array_unique( $chips_da ) );
+		$chips_gew   = self::chips( $post->ID );
+		$chips_fehlt = array_diff( $chips_gew, $chips_da );
+		$chips_alle  = array_merge( $chips_da, $chips_fehlt );
+		?>
+		<p><strong>… oder bei diesen eigenen Chips</strong><br>
+			<span class="description">Ist einer dieser Chips in der Suche aktiv, steht der Weg ebenfalls über der Trefferliste.
+			<a href="<?php echo esc_url( admin_url( 'admin.php?page=bi-einstellungen&tab=suche#bi-chips' ) ); ?>">Chips verwalten</a></span></p>
+		<div class="bil-themen-wahl" style="max-height:220px;overflow:auto;border:1px solid #dcdcde;padding:6px 8px;margin-bottom:12px">
+			<?php if ( ! $chips_alle ) : ?>
+				<em>Noch keine eigenen Chips angelegt.</em>
+			<?php endif; ?>
+			<?php foreach ( $chips_alle as $n ) : ?>
+				<label style="display:block;margin:2px 0">
+					<input type="checkbox" name="bil_chips[]" value="<?php echo esc_attr( $n ); ?>" <?php checked( in_array( $n, $chips_gew, true ) ); ?>>
+					<?php echo esc_html( $n ); ?><?php echo in_array( $n, $chips_fehlt, true ) ? ' <em>(gibt es nicht mehr)</em>' : ''; ?>
+				</label>
+			<?php endforeach; ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Welche Wege passen zu den gewählten Themenfeldern? Rein, ohne Datenbank.
+	 *
+	 * @param array $wege    [ [ 'themen' => [ Namen ], 'chips' => [ Namen ] ], … ] in Anzeige-Reihenfolge
+	 * @param array $gewaehlt Themenfelder aus dem Filter
+	 * @param array $chips    aktive eigene Chips (Namen)
+	 * @return int[] Indizes der passenden Wege
+	 */
+	public static function passende_wege( $wege, $gewaehlt, $chips = array() ) {
+		$such = array( 'themen' => array(), 'chips' => array() );
+		foreach ( array( 'themen' => $gewaehlt, 'chips' => $chips ) as $art => $namen ) {
+			foreach ( (array) $namen as $g ) {
+				$n = self::norm( $g );
+				if ( '' !== $n ) {
+					$such[ $art ][ $n ] = true;
+				}
+			}
+		}
+		$out = array();
+		if ( ! $such['themen'] && ! $such['chips'] ) {
+			return $out;
+		}
+		foreach ( $wege as $i => $w ) {
+			foreach ( array( 'themen', 'chips' ) as $art ) {
+				foreach ( (array) ( $w[ $art ] ?? array() ) as $t ) {
+					if ( isset( $such[ $art ][ self::norm( $t ) ] ) ) {
+						$out[] = $i;
+						continue 3;
+					}
+				}
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Spalten des Bandes: jeder Halt der Hauptstrecke eine Spalte, jede
+	 * Weiche EINE Spalte mit ihren Ästen. Rein, ohne Datenbank.
+	 *
+	 * @return array [ [ 'typ' => 'halt', 'kasten' => … ] | [ 'typ' => 'weiche', 'aeste' => [ Name => [ kästen ] ] ], … ]
+	 */
+	public static function band_spalten( $kaesten ) {
+		$out = array();
+		foreach ( self::abschnitte( $kaesten ) as $a ) {
+			if ( 'weiche' === $a['typ'] ) {
+				$out[] = array( 'typ' => 'weiche', 'aeste' => $a['aeste'] );
+				continue;
+			}
+			foreach ( $a['kaesten'] as $k ) {
+				$out[] = array( 'typ' => 'halt', 'kasten' => $k );
+			}
+		}
+		return $out;
+	}
+
+	/** Liegt eines der Seminare aus der Trefferliste in diesem Kasten? */
+	private static function kasten_in_treffern( $k, $treffer_titel ) {
+		foreach ( $k['titel'] as $m ) {
+			$mn = self::norm( $m );
+			foreach ( $treffer_titel as $t ) {
+				if ( self::passt_norm( $mn, $t ) ) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Adresse der Seite mit dem vollen Fahrplan: die erste veröffentlichte
+	 * Seite mit [bi_fahrplan] ohne linie=…. 12 Stunden gemerkt, beim
+	 * Speichern einer Seite vergessen. Filter „bi_fahrplan_seite_url“.
+	 */
+	public static function fahrplan_seite_url() {
+		$url = get_transient( 'bil_fahrplan_seite' );
+		if ( false === $url ) {
+			global $wpdb;
+			$url  = '';
+			$rows = $wpdb->get_results( $wpdb->prepare(
+				"SELECT ID, post_content FROM {$wpdb->posts}
+				  WHERE post_type = 'page' AND post_status = 'publish' AND post_content LIKE %s
+				  ORDER BY menu_order ASC, ID ASC LIMIT 20",
+				'%' . $wpdb->esc_like( '[bi_fahrplan' ) . '%'
+			) );
+			foreach ( (array) $rows as $r ) {
+				if ( preg_match_all( '/\[bi_fahrplan([^\]]*)\]/', (string) $r->post_content, $m ) ) {
+					foreach ( $m[1] as $attr ) {
+						if ( ! preg_match( '/\b(linie|weg)\s*=/', $attr ) ) {
+							$url = (string) get_permalink( (int) $r->ID );
+							break 2;
+						}
+					}
+				}
+			}
+			set_transient( 'bil_fahrplan_seite', $url, 12 * HOUR_IN_SECONDS );
+		}
+		return (string) apply_filters( 'bi_fahrplan_seite_url', $url );
+	}
+
+	public static function vergiss_fahrplan_seite() {
+		delete_transient( 'bil_fahrplan_seite' );
+	}
+
+	/**
+	 * Das Band für die Suche.
+	 *
+	 * @param string[] $themen        gewählte Themenfelder (Namen aus ?thema=)
+	 * @param string[] $treffer_titel Titel der Seminare auf der aktuellen Trefferseite
+	 * @return string HTML, leer wenn kein Weg passt
+	 */
+	public static function band_fuer_suche( $themen, $treffer_titel = array(), $chips = array() ) {
+		if ( ! self::aktiv() || ( ! $themen && ! $chips ) ) {
+			return '';
+		}
+		$posts = self::wege( '' );
+		$wege  = array();
+		foreach ( $posts as $p ) {
+			$wege[] = array( 'post' => $p, 'themen' => self::themen( $p->ID ), 'chips' => self::chips( $p->ID ) );
+		}
+		$idx = self::passende_wege( $wege, $themen, $chips );
+		if ( ! $idx ) {
+			return '';
+		}
+
+		wp_enqueue_style( 'bi-fahrplan' );
+		wp_enqueue_script( 'bi-fahrplan' );
+
+		$termine = self::kommende_termine();
+		$titel_n = array_map( array( __CLASS__, 'norm' ), (array) $treffer_titel );
+		$seite   = self::fahrplan_seite_url();
+		$wahl    = '';
+		$inhalt  = '';
+		foreach ( $idx as $nr => $i ) {
+			$p    = $wege[ $i ]['post'];
+			$schl = (string) get_post_meta( $p->ID, self::META_SCHLUESSEL, true );
+			$id   = 'bil-band-' . ( '' !== $schl ? $schl : $p->ID );
+			$wahl .= '<button type="button" class="bil-band__knopf" data-bil-band-tab="' . esc_attr( $id ) . '" aria-pressed="' . ( 0 === $nr ? 'true' : 'false' ) . '">'
+				. esc_html( get_the_title( $p ) ) . '</button>';
+			$link  = '' !== $seite ? $seite . '#bildungsweg-' . ( '' !== $schl ? $schl : $p->ID ) : '';
+			$inhalt .= self::render_band_weg( $p, $id, $termine, $titel_n, $link, 0 !== $nr );
+		}
+
+		return '<details class="bil-band" data-bil-band open>'
+			. '<summary class="bil-band__kopf"><span class="bil-band__ueber">' . ( count( $idx ) > 1 ? 'Passende Bildungswege' : 'Passender Bildungsweg' ) . '</span>'
+			. '<span class="bil-band__zu" aria-hidden="true"></span></summary>'
+			. ( count( $idx ) > 1 ? '<div class="bil-band__wahl" role="group" aria-label="Bildungsweg wählen">' . $wahl . '</div>' : '' )
+			. $inhalt
+			. '</details>';
+	}
+
+	/** Ein Weg im Band. */
+	private static function render_band_weg( $p, $id, $termine, $titel_n, $link, $versteckt ) {
+		$kaesten = self::kaesten( $p->ID );
+		$treffer = self::seminare_je_kasten( $kaesten, $termine );
+		$ziel    = (string) get_post_meta( $p->ID, self::META_ZIELGRUPPE, true );
+		$strecke = '';
+		$nr      = 0;
+		foreach ( self::band_spalten( $kaesten ) as $sp ) {
+			$nr++;
+			if ( 'halt' === $sp['typ'] ) {
+				$k         = $sp['kasten'];
+				$strecke  .= '<li class="bil-band__halt ' . esc_attr( self::farbklassen( $k, 'bil-band-art--' ) ) . '"><span class="bil-band__punkt">' . $nr . '</span>'
+					. self::render_band_karte( $k, $treffer[ $k['id'] ], $titel_n ) . '</li>';
+				continue;
+			}
+			$zeilen = '';
+			$erste  = '';
+			foreach ( $sp['aeste'] as $ast => $liste ) {
+				$hier  = false;
+				$namen = array();
+				foreach ( $liste as $k ) {
+					$namen[] = $k['name'];
+					$hier    = $hier || self::kasten_in_treffern( $k, $titel_n );
+				}
+				$erste   = '' !== $erste ? $erste : self::farbklassen( $liste[0], 'bil-band-art--' );
+				$zeilen .= '<li class="bil-band__richtung ' . esc_attr( self::farbklassen( $liste[0], 'bil-band-art--' ) ) . ( $hier ? ' bil-band__richtung--hier' : '' ) . '">'
+					. '<strong>' . esc_html( (string) $ast ) . '</strong>'
+					. '<span title="' . esc_attr( implode( ' → ', $namen ) ) . '">' . esc_html( implode( ' → ', $namen ) ) . '</span>'
+					. ( $hier ? '<span class="screen-reader-text"> (in deiner Trefferliste)</span>' : '' ) . '</li>';
+			}
+			$strecke .= '<li class="bil-band__halt bil-band__halt--weiche ' . esc_attr( $erste ) . '"><span class="bil-band__punkt">' . $nr . '</span>'
+				. '<div class="bil-band__karte bil-band__karte--weiche"><span class="bil-band__wahlhinweis">' . count( $sp['aeste'] ) . ' Richtungen – eine wählen</span>'
+				. '<ul class="bil-band__richtungen">' . $zeilen . '</ul></div></li>';
+		}
+
+		$legende = self::legende_html( $kaesten );
+
+		return '<section class="bil-band__weg" id="' . esc_attr( $id ) . '" data-bil-band-weg' . ( $versteckt ? ' hidden' : '' ) . '>'
+			. ( 'publish' !== $p->post_status ? '<p class="bil-entwurf">Entwurf – nur für die Redaktion sichtbar.</p>' : '' )
+			. '<h2 class="bil-band__titel">' . esc_html( get_the_title( $p ) ) . '</h2>'
+			. '<p class="bil-band__ziel">' . ( '' !== $ziel ? esc_html( $ziel ) . ' · ' : '' ) . 'So bauen die Seminare aufeinander auf.</p>'
+			. '<ol class="bil-band__strecke" aria-label="Halte des Weges">' . $strecke . '</ol>'
+			. '<div class="bil-band__fuss">'
+			. ( '' !== $link ? '<a class="bil-band__link" href="' . esc_url( $link ) . '">Ganzen Weg ansehen – mit Einstiegshilfe</a>' : '' )
+			. '<ul class="bil-band__legende" aria-label="Legende">' . $legende . '</ul></div>'
+			. '</section>';
+	}
+
+	/** Eine Karte im Band: Name, Hinweis ohne Termin, Markierung „in deiner Trefferliste“. */
+	private static function render_band_karte( $k, $t, $titel_n ) {
+		// Keine Seminarzahl (Wunsch des Users 26.11.2026) – nur Hinweise, wenn es keine Termine gibt.
+		if ( $t['seminare'] ) {
+			$info = '';
+		} elseif ( $k['regional'] ) {
+			$info = 'regional bei der Geschäftsstelle';
+		} elseif ( $k['titel'] ) {
+			$info = 'zurzeit kein Termin';
+		} else {
+			$info = '';
+		}
+		$hier = self::kasten_in_treffern( $k, $titel_n );
+		return '<div class="bil-band__karte' . ( $hier ? ' bil-band__karte--hier' : '' ) . '">'
+			. '<strong class="bil-band__name">' . esc_html( $k['name'] ) . '</strong>'
+			. ( '' !== $info ? '<span class="bil-band__info">' . esc_html( $info ) . '</span>' : '' )
+			. ( $hier ? '<span class="bil-band__hier">in deiner Trefferliste</span>' : '' )
+			. '</div>';
 	}
 }
