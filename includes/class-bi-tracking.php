@@ -143,6 +143,16 @@ class BI_Tracking {
 		) $charset;" );
 	}
 
+	/**
+	 * Hat die Ereignis-Tabelle alle Spalten, die log() beschreibt? Fehlt eine, lehnt
+	 * die Datenbank jedes Ereignis ab. `ziel` ist die jüngste (DB-Version 10); kommt
+	 * eine neue hinzu, hier mitprüfen.
+	 */
+	public static function events_vollstaendig() {
+		global $wpdb;
+		return (bool) $wpdb->get_var( 'SHOW COLUMNS FROM ' . self::table_events() . " LIKE 'ziel'" );
+	}
+
 	/** ---------- Kampagnen lesen/schreiben ---------- */
 
 	public static function get_kampagnen( $only_active = false ) {

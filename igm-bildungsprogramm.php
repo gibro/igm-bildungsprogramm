@@ -3,7 +3,7 @@
  * Plugin Name:       Bildungsprogramm
  * Plugin URI:        https://bildung.igmetall.de/
  * Description:        Eigenständiges Seminar-/Veranstaltungssystem: Such- & Filterleiste, CSV-Import für Präsenz- und Online-Seminare sowie PLZ-Geschäftsstellen, Anmeldeformular mit konfigurierbaren Mail-Triggern. Unabhängig von Formidable.
- * Version:           1.165.1
+ * Version:           1.165.2
  * Author:            IG Metall Bildung
  * Text Domain:       bi-seminarsuche
  * Requires at least: 5.8
@@ -46,8 +46,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Direktaufruf verhindern
 }
 
-define( 'BI_VERSION', '1.165.1' );
-define( 'BI_DB_VERSION', '10' ); // Schema-Version der eigenen Tabellen (Upgrade via dbDelta)
+define( 'BI_VERSION', '1.165.2' );
+define( 'BI_DB_VERSION', '11' ); // Schema-Version der eigenen Tabellen (Upgrade via dbDelta)
 define( 'BI_FILE', __FILE__ );
 define( 'BI_PATH', plugin_dir_path( __FILE__ ) );
 define( 'BI_URL', plugin_dir_url( __FILE__ ) );
@@ -222,13 +222,28 @@ if ( file_exists( $bi_fahrplan_datei ) ) {
 	error_log( 'Bildungsprogramm: includes/class-bi-fahrplan.php fehlt – der Bildungsfahrplan bleibt aus. Datei nachträglich hochladen.' );
 }
 
-/** DB-Schema bei Plugin-Update aktualisieren (Aktivierungshook läuft bei Updates nicht) */
+/**
+ * DB-Schema bei Plugin-Update aktualisieren (Aktivierungshook läuft bei Updates nicht).
+ *
+ * Die neue Version wird erst vermerkt, wenn die Spalten wirklich da sind. Beim
+ * Handdeploy kann diese Datei schon neu sein, während class-bi-tracking.php noch
+ * alt ist: Ein Aufruf dazwischen legte die Tabellen nach altem Stand an, vermerkte
+ * aber die neue Version – die Spalte `ziel` kam dann nie, und kein Ereignis wurde
+ * mehr gespeichert (bis 1.165.1). Eine alte Klasse kennt events_vollstaendig()
+ * nicht; auch das heißt „noch nicht fertig". Neuer Versuch frühestens nach einer
+ * Minute, damit ein dauerhafter Fehler nicht jeden Seitenaufruf bremst.
+ */
 add_action( 'plugins_loaded', function () {
-	if ( get_option( 'bi_db_version' ) !== BI_DB_VERSION ) {
+	if ( get_option( 'bi_db_version' ) !== BI_DB_VERSION && ! get_transient( 'bi_db_upgrade_pause' ) ) {
 		BI_PLZ::create_table();
 		BI_Registration::create_table();
 		BI_Tracking::create_tables();
 		BI_Suche::create_table();
+		if ( ! method_exists( 'BI_Tracking', 'events_vollstaendig' ) || ! BI_Tracking::events_vollstaendig() ) {
+			set_transient( 'bi_db_upgrade_pause', 1, MINUTE_IN_SECONDS );
+			error_log( 'Bildungsprogramm: Datenbank-Update auf Version ' . BI_DB_VERSION . ' unvollständig, neuer Versuch in einer Minute. Bleibt die Meldung: Ist includes/class-bi-tracking.php aktuell, und darf der Datenbank-Benutzer Tabellen ändern (ALTER)?' );
+			return;
+		}
 		bi_migrate_bz_email();
 		bi_ampel_entfernen();
 		update_option( 'bi_db_version', BI_DB_VERSION );

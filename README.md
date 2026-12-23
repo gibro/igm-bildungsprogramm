@@ -4652,3 +4652,11 @@ Zusatzmodul `includes/class-bi-fahrplan.php`. Es zeigt die „Exemplarischen Bil
 - **Einmalige Umstellung beim Update** (`BI_Retention::umstellen`, vermerkt in Option `bi_retention_basis`): Eine gespeicherte Frist wird auf 30 Tage gesetzt, weil die alte Zahl etwas anderes meinte, und die **Schonfrist von 7 Tagen beginnt neu**. In dieser Woche wird nichts gelöscht; der Hinweis im Backend nennt die Zahl der betroffenen Anmeldungen. Wer sofort bereinigen will, nutzt „Bereinigung jetzt ausführen“. Eine danach geänderte Frist bleibt stehen.
 - Der Textbaustein für die Datenschutzerklärung sagt jetzt „… Tage nach Eingang der Anmeldung“. **Eine schon veröffentlichte Datenschutzerklärung muss von Hand angepasst werden.**
 - Keine neue Datei; geändert: `includes/class-bi-retention.php`, `includes/class-bi-settings.php`, `igm-bildungsprogramm.php` (Version). Test: `php tests/test-retention.php` (ersetzt `tests/test-retention.py`, das noch die alte Regel prüft).
+
+**Kampagnen: fehlende Spalte `ziel` wird nachgetragen (seit 1.165.2)**
+
+- Fehler: Kam beim Handdeploy `igm-bildungsprogramm.php` vor `includes/class-bi-tracking.php` an und rief dazwischen jemand die Seite auf, vermerkte das Plugin DB-Version 10, ohne die Spalte `ziel` in `wp_bi_events` anzulegen. Danach wurde **kein** Kampagnen-Ereignis mehr gespeichert (Klick, Seminar, Formular, Anmeldung), im Fehlerprotokoll steht „Unknown column 'ziel'“.
+- DB-Version 10 → 11: Das Update läuft auf jeder Installation noch einmal und trägt die Spalte nach. Vorhandene Ereignisse bleiben.
+- Die DB-Version wird erst vermerkt, wenn die Spalte wirklich da ist. Sonst neuer Versuch nach einer Minute und ein Eintrag im Fehlerprotokoll. Die Reihenfolge beim Hochladen ist damit egal.
+- Nicht gespeicherte Ereignisse lassen sich nicht nachholen. Anmeldungen je Kampagne stammen aus der Anmeldetabelle und sind nicht betroffen.
+- Keine neue Datei; geändert: `includes/class-bi-tracking.php`, `igm-bildungsprogramm.php` (Version, DB-Version).
